@@ -480,7 +480,7 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
       </div>
       <div class="card">
         <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="docQ" placeholder="Tên khách, số điện thoại hoặc mã đơn" autocomplete="off" enterkeyhint="search"></div>
+          <input id="docQ" placeholder="Mã đơn, tên khách, SĐT… (gõ không dấu, đuôi mã đơn cũng được)" autocomplete="off" enterkeyhint="search"></div>
         <div class="row wrap" style="margin-top:.55rem">
           <select id="docRange" onchange="docRangeChange()">
             <option value="today">Hôm nay</option><option value="7">7 ngày qua</option><option value="30">30 ngày qua</option>
@@ -517,7 +517,7 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
       <div class="card">
         <div class="row">
           <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input id="spSearch" placeholder="Tên, mã, mã vạch, nhóm, hãng" oninput="renderProducts()"></div>
+            <input id="spSearch" placeholder="Tên, mã, mã vạch, hãng… (gõ không dấu, VD: opbm)" autocomplete="off" oninput="renderProducts()"></div>
           <button class="auto" id="spAddBtn" onclick="openProduct()">+ Thêm</button>
         </div>
         <div class="row" style="margin-top:.55rem" id="spImpRow"><button class="sec" onclick="openImport()">⬆ Nhập từ Excel</button><button class="sec" id="spExport" onclick="exportProducts()">⬇ Xuất Excel</button></div>
@@ -936,11 +936,12 @@ function prodIndex(p) {
 }
 /* Quy đổi đơn vị: 1 DonVi = TiLeQD DonViQD (VD 1 Ống = 4 M) */
 /** Danh sách ĐVT cho ô xổ: ĐVT của hàng trước, rồi ĐVT thông dụng */
-function unitList(p, cur) { const a = units(p), seen = new Set(a.map(norm)); const rest = [...UNITS, cur].filter(u => u && !seen.has(norm(u)) && (seen.add(norm(u)), true)); return { own: a, rest }; }
-function unitOpts(p, cur, priced, short) {
-  const { own, rest } = unitList(p, cur), lab = u => esc(u) + (!short && p && isQD(p, u) ? ` (1 ${esc(p.DonVi)} = ${qtyStr(p.TiLeQD)} ${esc(u)})` : '') + (priced && p && can('xem_gia') && own.includes(u) ? ' – ' + money(unitPrice(p, u, !!(S.kh && S.kh.LoaiGia === 'SI'))) : '');
-  const o = u => `<option value="${esc(u)}" ${norm(u) === norm(cur) ? 'selected' : ''}>${lab(u)}</option>`;
-  return (own.length ? `<optgroup label="ĐVT của hàng">${own.map(o).join('')}</optgroup><optgroup label="Khác">${rest.map(o).join('')}</optgroup>` : rest.map(o).join('')) + '<option value="__">Khác… (tự nhập)</option>';
+/** ĐVT cho ô xổ: chỉ ĐVT của mặt hàng (ĐVT chính + ĐVT quy đổi nếu có), thêm "Khác…" để tự nhập.
+ *  Hàng chưa có trong danh mục: danh sách ĐVT thông dụng. Chỉ hiện tên ĐVT, không kèm giá. */
+function unitOpts(p, cur) {
+  const own = p ? units(p) : UNITS.slice();
+  if (cur && !own.some(u => norm(u) === norm(cur))) own.push(cur);
+  return own.map(u => `<option value="${esc(u)}" ${norm(u) === norm(cur) ? 'selected' : ''}>${esc(u)}</option>`).join('') + '<option value="__">Khác… (tự nhập)</option>';
 }
 const units = p => p ? [p.DonVi, ...(p.DonViQD && p.TiLeQD ? [p.DonViQD] : [])].filter(Boolean) : [];
 const isQD = (p, dv) => !!(p && p.DonViQD && num(p.TiLeQD) > 0 && norm(dv) === norm(p.DonViQD) && norm(dv) !== norm(p.DonVi));
@@ -990,6 +991,15 @@ function rankCustomers(raw, list, limit = 60) {
     if (sc) out.push([sc + recency(c), c]);
   }
   return out.sort((a, b) => b[0] - a[0] || a[1].TenKH.localeCompare(b[1].TenKH)).slice(0, limit).map(x => x[1]);
+}
+/** Xếp kết quả chứng từ theo độ khớp: mã trùng → mã chứa → SĐT → tên đầu → còn lại; cùng mức thì mới hơn trước */
+function rankDocs(raw, list, key = 'MaDon') {
+  const qn = norm(raw).trim(), qc = qn.replace(/[^a-z0-9]/g, ''), qd = raw.replace(/\D/g, '');
+  if (!qn) return list;
+  const code = x => norm(x[key] || '').replace(/[^a-z0-9]/g, '');
+  const sc = x => code(x) === qc ? 6 : code(x).endsWith(qc) ? 5 : code(x).includes(qc) ? 4
+    : qd.length >= 3 && String(x.SoDienThoai || '').includes(qd) ? 3 : norm(x.TenKH).startsWith(qn) ? 2 : 1;
+  return list.map(x => [sc(x), x]).sort((a, b) => b[0] - a[0] || new Date(b[1].ThoiGian) - new Date(a[1].ThoiGian)).map(x => x[1]);
 }
 function khTouch(ma) { if (!ma) return; S.khRecent = S.khRecent || {}; S.khRecent[ma] = Date.now(); try { ls('bh_khrec', JSON.stringify(S.khRecent)); } catch (e) {} }
 /** Gõ mã đơn (HD…): hỏi máy chủ để ra khách của đơn đó */
@@ -1767,7 +1777,7 @@ async function loadDocs() {
     $('docCus').innerHTML = d.customers.length ? `<div class="card"><h4>Khách hàng khớp tìm kiếm</h4>${d.customers.map(c => `
       <div class="list-item" onclick="viewCustomer('${esc(c.MaKH)}')"><div><div class="t">${esc(c.TenKH)}</div><div class="mut">${esc(c.SoDienThoai)} · ${esc(c.MaKH)}</div></div>
       <div class="r">${c.No > 0 ? `<div class="b red-t">Nợ ${money(c.No)}</div>${can('thu_no') ? `<button class="sm grn" style="margin-top:.3rem" onclick="event.stopPropagation();openCollect('${esc(c.MaKH)}')">Lập phiếu thu</button>` : ''}` : '<span class="badge grn">Hết nợ</span>'}</div></div>`).join('')}</div>` : '';
-    const L = d.list;
+    const L = rankDocs(q, d.list, t === 'HD' ? 'MaDon' : 'MaPhieu');
     $('docList').innerHTML = (d.total > L.length ? `<div class="mut">Hiển thị ${L.length}/${d.total} – lọc thêm để thu hẹp.</div>` : '') + (L.length ? L.map(x => t === 'HD' ? `
       <div class="list-item" onclick="viewOrder('${esc(x.MaDon)}')"><div><div class="t">${esc(x.MaDon)} ${x.TrangThai === 'HUY' ? '<span class="badge gray">Đã huỷ</span>' : ''}${num(x.GhiNo) ? '<span class="badge red">Nợ</span>' : ''}${num(x.TraHang) ? '<span class="badge org">Có trả hàng</span>' : ''}</div>
         <div class="mut">${dt(x.ThoiGian)} · ${esc(x.TenKH)}${x.SoDienThoai ? ' · ' + esc(x.SoDienThoai) : ''} · ${esc(x.NhanVien)}</div></div><div class="r b">${money(x.TongCong)}</div></div>`
@@ -1827,10 +1837,7 @@ async function trLoad() {
   await run(async () => {
     const d = await api('listDocs', { type: 'HD', q, all: true }, true);
     if ($('trQ').value.trim() !== q) return;
-    const L = d.list.filter(x => x.TrangThai !== 'HUY'), qn = norm(q).trim(), qd = q.replace(/\D/g, '');
-    // Ưu tiên: trùng mã đơn → SĐT → tên; cùng mức thì đơn mới hơn trước
-    const sc = x => norm(x.MaDon) === qn ? 5 : norm(x.MaDon).includes(qn.replace(/\s/g, '')) ? 4 : qd.length >= 3 && (x.SoDienThoai || '').includes(qd) ? 3 : norm(x.TenKH).startsWith(qn) ? 2 : 1;
-    S.trData = L.map(x => [sc(x), x]).sort((a, b) => b[0] - a[0] || new Date(b[1].ThoiGian) - new Date(a[1].ThoiGian)).map(x => x[1]).slice(0, 30);
+    S.trData = rankDocs(q, d.list.filter(x => x.TrangThai !== 'HUY')).slice(0, 30);
     $('trList').innerHTML = `<div class="mut" style="margin:.7rem 0 .2rem">${S.trData.length} hoá đơn khớp “${esc(q)}”</div>` + (S.trData.map(x => `
       <div class="list-item" onclick="trPick('${esc(x.MaDon)}')"><div><div class="t">${esc(x.MaDon)} ${num(x.TraHang) ? '<span class="badge org">Đã trả 1 phần</span>' : ''}</div>
         <div class="mut">${dt(x.ThoiGian)} · ${esc(x.TenKH)}${x.SoDienThoai ? ' · ' + esc(x.SoDienThoai) : ''}</div></div>
@@ -2138,9 +2145,9 @@ function spOpen() {
   renderProducts();
 }
 function spFiltered() {
-  const q = norm($('spSearch').value).trim().split(/\s+/).filter(Boolean), g = $('spGroup').value, f = $('spFilter').value;
-  return S.products.filter(p => q.every(t => p._s.includes(t)) && (!g || p.NhomHang === g) &&
-    (f === 'het' ? p.HoatDong && p.TonKho !== null && p.TonKho <= 0 : f === 'ngung' ? !p.HoatDong : true));
+  const raw = $('spSearch').value, g = $('spGroup').value, f = $('spFilter').value;
+  const base = S.products.filter(p => (!g || p.NhomHang === g) && (f === 'het' ? p.HoatDong && p.TonKho !== null && p.TonKho <= 0 : f === 'ngung' ? !p.HoatDong : true));
+  return raw.trim() ? rankProducts(raw, base, 5000) : base; // tìm thông minh: không dấu, đầu từ, chữ cái đầu, mã, mã vạch
 }
 function renderProducts() {
   const list = spFiltered();
