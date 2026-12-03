@@ -943,7 +943,7 @@ function prodIndex(p) {
 function unitOpts(p, cur, _priced, short) {
   const own = p ? units(p) : UNITS.slice();
   if (cur && !own.some(u => norm(u) === norm(cur))) own.push(cur);
-  const lab = u => short || !p || !num(p.TiLeQD) || !p.DonViQD ? esc(u) : isQD(p, u) ? `${esc(u)} (${qtyStr(p.TiLeQD)} ${esc(u)} = 1 ${esc(p.DonVi)})` : norm(u) === norm(p.DonVi) ? `${esc(u)} (1 ${esc(u)} = ${qtyStr(p.TiLeQD)} ${esc(p.DonViQD)})` : esc(u);
+  const lab = u => esc(u); // chỉ tên ĐVT – hệ thống tự quy đổi
   return own.map(u => `<option value="${esc(u)}" ${norm(u) === norm(cur) ? 'selected' : ''}>${lab(u)}</option>`).join('') + '<option value="__">Khác… (tự nhập)</option>';
 }
 const units = p => p ? [p.DonVi, ...(p.DonViQD && p.TiLeQD ? [p.DonViQD] : [])].filter(Boolean) : [];
@@ -1277,9 +1277,7 @@ function pkCalc() {
   if ($('pkUnits')) {
     const u = pkUnitCur(); $('pkUnitLbl').textContent = u;
     const qd = p && p.DonViQD && num(p.TiLeQD) > 0;
-    $('pkQd').innerHTML = !qd ? '' : isQD(p, u)
-      ? `1 ${esc(p.DonVi)} = ${qtyStr(p.TiLeQD)} ${esc(p.DonViQD)}${q > 0 ? ` · ${qtyStr(q)} ${esc(u)} = <b>${qtyStr(q / num(p.TiLeQD))} ${esc(p.DonVi)}</b>` : ''}`
-      : norm(u) === norm(p.DonVi) ? `1 ${esc(p.DonVi)} = ${qtyStr(p.TiLeQD)} ${esc(p.DonViQD)}${q > 0 ? ` · ${qtyStr(q)} ${esc(u)} = <b>${qtyStr(q * num(p.TiLeQD))} ${esc(p.DonViQD)}</b>` : ''}` : '';
+    $('pkQd').innerHTML = ''; // hệ thống tự quy đổi, không hiện ghi chú
     const quick = isQD(p, u) ? [1, 2, 4, 6, 8, 10, 20, 50].map(n => n) : [1, 2, 5, 10, 20, 50, 100];
     $('pkQuick').innerHTML = quick.map(n => `<button class="sec" onclick="$('pkQty').value=${n};pkCalc()">${n}</button>`).join('');
     if (p && $('pkPriceChips')) {
@@ -1331,7 +1329,7 @@ function renderCart() {
   $('cartLines').innerHTML = S.cart.length ? S.cart.map((l, i) => `
     <div class="cline cl2">
       <div class="h"><div class="m" onclick="pickProduct('${esc(l.MaSP)}',${i})"><div class="t">${i + 1}. ${esc(l.TenSP)} ${l.moi ? '<span class="badge org">mới</span>' : ''}</div>
-          ${l.DonGia ? '' : '<span class="badge red pz">chưa có giá</span>'}${(() => { const p = l.MaSP && S.products.find(x => x.MaSP === l.MaSP); return p && isQD(p, p.DonViQD) ? `<div class="qdl">1 ${esc(p.DonVi)} = ${qtyStr(p.TiLeQD)} ${esc(p.DonViQD)}<span class="pz"> · ${money(priceFor(p, p.DonVi, l.Gia))}/${esc(p.DonVi)} · ${money(priceFor(p, p.DonViQD, l.Gia))}/${esc(p.DonViQD)}</span>${norm(l.DonVi) === norm(p.DonViQD) ? ` · ${qtyStr(l.SoLuong)} ${esc(l.DonVi)} = ${qtyStr(num(l.SoLuong) / num(p.TiLeQD))} ${esc(p.DonVi)}` : norm(l.DonVi) === norm(p.DonVi) ? ` · = ${qtyStr(num(l.SoLuong) * num(p.TiLeQD))} ${esc(p.DonViQD)}` : ''}</div>` : ''; })()}</div>
+          ${l.DonGia ? '' : '<span class="badge red pz">chưa có giá</span>'}</div>
         <button class="x" title="Xoá hàng này" onclick="rmLineAsk(${i})">✕</button></div>
       <div class="b"><select class="lu" title="Đơn vị tính" onchange="lineUnit(${i},this)">${unitOpts(l.MaSP && S.products.find(x => x.MaSP === l.MaSP), l.DonVi, false, true)}</select><div class="step"><button onclick="lineStep(${i},-1)">−</button><input type="number" inputmode="decimal" step="any" min="0" value="${num(l.SoLuong)}" onfocus="this.select()" onchange="lineQty(${i},this.value)"><button onclick="lineStep(${i},1)">+</button></div>
         ${l.MaSP && hasSi(S.products.find(x => x.MaSP === l.MaSP)) ? `<select class="lg pz" title="Loại giá" onchange="lineGia(${i},this.value)"><option value="LE" ${!l.manual && l.Gia !== 'SI' ? 'selected' : ''}>Lẻ</option><option value="SI" ${!l.manual && l.Gia === 'SI' ? 'selected' : ''}>Sỉ</option><option value="TU" ${l.manual ? 'selected' : ''}>Tự nhập</option></select>` : ''}
