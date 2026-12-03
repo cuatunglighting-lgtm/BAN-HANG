@@ -93,6 +93,8 @@ th{color:var(--mut);font-weight:600;font-size:.78rem;text-transform:uppercase;le
 .tabadge{background:#fff;border-radius:.7rem;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 
 /* ================== ĐĂNG NHẬP ================== */
+/* Điện thoại: chừa thêm ~1cm trên đầu để không bị thanh trạng thái / tai thỏ che mờ */
+@media(max-width:899px){:root{--safe-t:calc(env(safe-area-inset-top,0px) + 1cm)}#toast{top:calc(var(--safe-t) + .4rem);bottom:auto!important}.login{padding-top:calc(1.5rem + var(--safe-t))!important}}
 .login{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1.5rem 1rem calc(1.5rem + var(--safe-b));background:var(--hdr)}
 .login .tabig{width:9.5rem;height:9.5rem;padding:.6rem;border-radius:1.6rem;margin-bottom:1.3rem}
 .login .logo-ct{width:min(22rem,86vw);margin-bottom:1.6rem}
@@ -125,6 +127,10 @@ button.org{background:var(--org);color:#fff}
 .paybox input{font-size:1.25rem;font-weight:800}
 .paybtns button{font-weight:800}
 .askbox{border:2px solid var(--org);background:rgba(194,65,12,.06);border-radius:.8rem;padding:.6rem .7rem;margin-top:.5rem}.askbox .btns{flex-wrap:wrap;margin-top:.5rem}.askbox .btns button{flex:1 1 9rem}
+.lbqty{max-height:30vh;overflow:auto;border:1px solid var(--bd);border-radius:.7rem;padding:0 .5rem}
+.lbrow{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid var(--bd)}.lbrow:last-child{border-bottom:0}.lbrow .m{flex:1;min-width:0}
+.qty.sm{flex:0 0 auto}.qty.sm button{min-width:2.2rem;padding:.3rem}.qty.sm input{width:3.6rem;text-align:center;padding:.3rem}
+.khthu{width:100%;margin-bottom:.7rem;font-size:1.1rem;white-space:normal;display:flex;flex-direction:column;align-items:center;gap:.15rem;line-height:1.2}.khthu span{font-weight:600;opacity:.9;font-size:.82rem;text-transform:none}
 .hmr{display:flex;align-items:center;gap:.45rem}
 .gear{width:2.3rem;height:2.3rem;padding:0;border-radius:.7rem;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);color:var(--hdrInk);border:1px solid rgba(255,255,255,.3);flex:0 0 auto}
 .gear svg{width:1.2rem;height:1.2rem}.gear.on{background:rgba(255,255,255,.32)}
@@ -149,7 +155,14 @@ button.org{background:var(--org);color:#fff}
 main{padding:.8rem;max-width:1200px;margin:0 auto;padding-bottom:calc(6rem + var(--safe-b))}
 
 /* ================== BÁN HÀNG ================== */
-.posTabs{position:sticky;top:3.4rem;z-index:12;margin-bottom:.6rem}
+.custtop{margin-bottom:.6rem;background:var(--card);border:1px solid var(--bd);box-shadow:var(--shadow)}.custtop .ch{color:var(--accT);font-weight:700;font-size:.9rem;white-space:nowrap}
+.carthead{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.2rem}.carthead .back{padding:.4rem .6rem;font-size:.95rem}
+.cartbtns{flex-wrap:nowrap!important}.cartbtns button{font-weight:800;flex:1 1 0;min-width:0;padding:.8rem .3rem;font-size:.92rem;white-space:normal;line-height:1.15}
+.pkpr{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.6rem;font-size:.95rem}.pkpr a{color:var(--accT);font-weight:600}
+#pkPriceBox{margin-top:.4rem}
+@media(max-width:899px){.cartbtns{position:sticky;bottom:0;background:var(--card);padding:.55rem 0 calc(.55rem + var(--safe-b));margin:0 -.2rem;z-index:5;box-shadow:0 -8px 12px -8px rgba(0,0,0,.15)}
+  .pos[data-tab=cart] .pane-cart{padding-bottom:0}}
+@media(min-width:900px){.carthead .back{display:none}}
 .pos{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem}.pos>*{min-width:0}
 .pos[data-tab=cart]~.mbar{display:none}
 .pos[data-tab=pick] .pane-cart,.pos[data-tab=cart] .pane-pick{display:none}
@@ -264,7 +277,7 @@ body.nosell .sell{display:none!important}
   .kpis{grid-template-columns:repeat(auto-fill,minmax(13rem,1fr))}
   #toast{bottom:1.5rem;left:calc(50% + 7.75rem)}
 }
-@media(min-width:1500px){.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}.pos{grid-template-columns:minmax(0,1fr) 31rem!important}}
+@media(min-width:1500px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.pos{grid-template-columns:minmax(0,1fr) 31rem!important}}
 #alertBox{position:fixed;inset:0;z-index:90;background:rgba(120,10,10,.55);display:flex;align-items:center;justify-content:center;padding:1rem}
 #alertBox .al-card{background:var(--card);color:var(--txt);border-radius:1.1rem;padding:1.1rem;width:100%;max-width:34rem;max-height:90vh;overflow:auto;border-top:6px solid var(--red);box-shadow:0 20px 60px rgba(0,0,0,.4)}
 #alertBox h3{color:var(--red);text-align:center;margin:.2rem 0 .6rem}
@@ -276,7 +289,7 @@ body.nosell .sell{display:none!important}
 /* ================== MODAL / SHEET ================== */
 .modal{position:fixed;inset:0;background:rgba(2,20,24,.55);display:flex;align-items:flex-end;justify-content:center;z-index:50}
 @media(min-width:700px){.modal{align-items:center}}
-.modal .box{background:var(--card);width:100%;max-width:36rem;max-height:94vh;max-height:94dvh;overflow:auto;border-radius:1.1rem 1.1rem 0 0;padding:1rem 1rem calc(1rem + var(--safe-b));border-top:4px solid var(--pri)}
+.modal .box{background:var(--card);width:100%;max-width:36rem;max-height:calc(100vh - var(--safe-t) - .5rem);max-height:calc(100dvh - var(--safe-t) - .5rem);overflow:auto;border-radius:1.1rem 1.1rem 0 0;padding:1rem 1rem calc(1rem + var(--safe-b));border-top:4px solid var(--pri)}
 .modal .box.wide{max-width:52rem}
 @media(min-width:700px){.modal .box{border-radius:1.1rem}}
 .modal h3{margin:0 0 .4rem}
@@ -386,10 +399,8 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
   <main>
     <!-- BÁN HÀNG -->
     <section data-sc="ban">
-      <div class="seg posTabs" id="posTabs">
-        <button data-t="pick" class="on" onclick="posTab('pick')">Chọn hàng</button>
-        <button data-t="cart" onclick="posTab('cart')">Đơn hàng <span class="badge" id="tabCount">0</span></button>
-      </div>
+      <div class="custrow custtop" onclick="openCustPicker()"><div class="av" id="custAv">KL</div>
+        <div class="m"><div class="t" id="custName">Khách lẻ</div><div class="mut" id="khInfo">Chạm để chọn khách hàng</div></div><span class="ch">Chọn khách ›</span></div>
       <div class="pos" id="posBox" data-tab="pick">
         <div class="pane-pick">
           <div class="search big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -400,8 +411,7 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
           <div class="pgrid" id="posResults"></div>
         </div>
         <div class="pane-cart card" id="cartCard">
-          <div class="custrow" onclick="openCustPicker()"><div class="av" id="custAv">KL</div>
-            <div class="m"><div class="t" id="custName">Khách lẻ</div><div class="mut" id="khInfo">Chạm để chọn khách hàng</div></div><span style="color:var(--mut);font-size:1.4rem">›</span></div>
+          <div class="carthead"><button class="ghost back" onclick="posTab('pick')">‹ Chọn thêm hàng</button><b>ĐƠN HÀNG <span class="badge" id="tabCount">0</span></b></div>
           <div class="gmode pz" id="gMode"><span>Giá cả đơn</span><div class="seg"><button data-m="LE" class="on" onclick="setPriceMode('LE')">Giá lẻ</button><button data-m="SI" onclick="setPriceMode('SI')">Giá sỉ</button></div></div>
           <div id="draftTag" class="mut" style="margin-top:.45rem"></div>
           <div id="cartLines"></div>
@@ -409,30 +419,57 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
           <div class="row pz" style="margin-top:.2rem"><a href="#" id="ckLink" onclick="$('ckRow').classList.remove('hide');this.classList.add('hide');$('ckInput').focus();return false" class="mut">+ Chiết khấu</a></div>
           <div class="row hide pz" id="ckRow" style="margin-top:.3rem"><span class="mut">Chiết khấu (đ)</span><input id="ckInput" type="number" inputmode="numeric" min="0" class="r" style="max-width:9.5rem" value="0" oninput="renderTotals()"></div>
           <div class="row total-line pz"><span class="b">TỔNG CỘNG</span><span class="r total" id="sumTotal">0</span></div>
-          <div class="btns">
-            <button class="ghost" onclick="clearCart()">Xoá đơn</button>
-            <button class="sec" id="btnDraft" onclick="saveDraft()">Lưu nháp</button>
-            <button class="grn sell" style="flex:1.6" onclick="openPay()">Thanh toán</button>
+          <div class="btns cartbtns">
+            <button class="sec" id="btnDraft" onclick="saveDraft()">LƯU NHÁP</button>
+            <button class="grn sell" onclick="openPay()">THANH TOÁN</button>
+            <button class="org sell" onclick="openDebt()">GHI CÔNG NỢ</button>
           </div>
-          <div class="cartx pz"><a href="#" onclick="printOrderForm();return false">🖨 In / gửi ĐƠN ĐẶT HÀNG cho khách</a></div>
+          <div class="cartx"><a href="#" onclick="clearCart();return false">Xoá đơn</a><span class="pz"> · <a href="#" onclick="printOrderForm();return false">🖨 In / gửi ĐƠN ĐẶT HÀNG</a></span></div>
         </div>
       </div>
       <div class="mbar" id="mbar">
         <div class="sum" onclick="posTab('cart')"><div class="mut" id="mbCount">Chưa có hàng</div><div class="total pz" id="mbTotal">0</div></div>
-        <button class="sec" id="mbDraft" onclick="saveDraft()">Nháp</button>
-        <button class="grn lg sell" onclick="openPay()">Thanh toán</button>
+        <button class="sec" id="mbDraft" onclick="posTab('cart')">TẠO ĐƠN</button>
+        <button class="grn sell" onclick="if(!S.cart.length)return toast('Đơn chưa có hàng',true);posTab('cart');openPay()">THANH TOÁN</button>
       </div>
     </section>
 
     <!-- HOÁ ĐƠN -->
-    <section data-sc="trahang">
+    <section data-sc="thuno">
       <div class="card">
-        <div class="mut" style="margin-bottom:.45rem">Tìm hoá đơn khách mua: gõ <b>mã đơn</b>, <b>tên</b> hoặc <b>số điện thoại</b> khách → chọn đơn → nhập số lượng trả.</div>
         <div class="search big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-          <input id="trQ" placeholder="Mã đơn, tên khách, số điện thoại…" autocomplete="off" enterkeyhint="search"></div>
-        <div class="row wrap" style="margin-top:.55rem"><select id="trRange" onchange="trLoad()"><option value="7">7 ngày qua</option><option value="30" selected>30 ngày qua</option><option value="m">Tháng này</option><option value="pm">Tháng trước</option><option value="all">Tất cả thời gian</option></select></div>
+          <input id="tnQ" placeholder="Chọn khách: tên, số điện thoại…" autocomplete="off" oninput="tnRender()" onkeydown="if(event.key==='Enter'&&S.tnList&&S.tnList[0])openCollect(S.tnList[0].MaKH)"></div>
+        <div class="row" style="margin-top:.5rem;justify-content:space-between"><div class="mut" id="tnSum"></div>
+          <label class="auto" style="display:flex;gap:.35rem;align-items:center;margin:0;font-size:.9rem;color:var(--txt)"><input type="checkbox" id="tnAll" onchange="tnRender()"> Hiện cả khách hết nợ</label></div>
       </div>
-      <div class="card" id="trList"></div>
+      <div class="card" id="tnList"></div>
+    </section>
+
+    <section data-sc="trahang">
+      <div class="card" id="trHome">
+        <div class="search big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="trQ" placeholder="Tìm hoá đơn: mã đơn, tên khách, số điện thoại…" autocomplete="off" enterkeyhint="search">
+          <button class="clr hide" id="trClr" onclick="$('trQ').value='';trLoad();$('trQ').focus()">✕</button></div>
+        <button class="grn lg" style="width:100%;margin-top:.7rem" onclick="rtNew()">＋ TẠO ĐƠN TRẢ</button>
+        <div class="mut" style="margin-top:.5rem">Có hoá đơn: gõ mã đơn / tên / SĐT để chọn đơn → <b>trả toàn đơn</b> hoặc <b>chọn hàng trả</b>. Không có hoá đơn: bấm <b>Tạo đơn trả</b>, chọn khách và hàng trả.</div>
+        <div id="trList"></div>
+      </div>
+      <div id="rtBox" class="hide">
+        <div class="custrow custtop" onclick="rtPickKh()"><div class="av" id="rtAv">?</div>
+          <div class="m"><div class="t" id="rtKhName">Chọn khách hàng trả</div><div class="mut" id="rtKhInfo">Chạm để chọn – trừ vào công nợ của khách này</div></div><span class="ch">Chọn khách ›</span></div>
+        <div class="card">
+          <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="rtQ" placeholder="Tìm hàng khách trả: tên, mã, mã vạch…" autocomplete="off" enterkeyhint="search">
+            <div class="sug hide" id="rtSug"></div></div>
+          <div id="rtLines" style="margin-top:.4rem"></div>
+          <div class="row total-line"><span class="b">TỔNG TIỀN TRẢ</span><span class="r total" id="rtTotal">0</span></div>
+          <div class="row"><div><label>Hình thức</label><select id="rtHT" onchange="rtCalc()"><option value="CN">Trừ vào công nợ khách</option><option value="TM">Hoàn tiền mặt</option><option value="CK">Hoàn chuyển khoản</option></select></div>
+            <div><label>Khổ in phiếu</label><select id="rtPaper"></select></div></div>
+          <label>Lý do / ghi chú</label><input id="rtNote" placeholder="VD: hàng lỗi, thợ mua dư…">
+          <div id="rtInfo" class="mut" style="margin-top:.4rem"></div>
+          <div class="btns cartbtns"><button class="sec" onclick="rtClose()">Huỷ</button><button class="grn" onclick="rtSave(false)">LƯU ĐƠN TRẢ</button><button class="grn" onclick="rtSave(true)">🖨 LƯU &amp; IN</button></div>
+        </div>
+      </div>
     </section>
 
     <section data-sc="hoadon">
@@ -460,6 +497,7 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
 
     <!-- KHÁCH HÀNG -->
     <section data-sc="khach">
+      <button class="grn lg khthu" id="khThuBtn" onclick="go('thuno')"><b>💵 THU NỢ KHÁCH HÀNG</b><span id="khThuSum"></span></button>
       <div class="card">
         <div class="row">
           <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -641,6 +679,7 @@ const IC = {
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.6a3.4 3.4 0 0 1 0 6.8M18 14.8c1.8.7 3 2.4 3.5 5.2"/>',
   box: '<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/>',
   chart: '<path d="M3 20h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="9" width="3" height="9" rx="1"/>',
+  cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
   ret: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
   gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>',
   store: '<path d="M3 9.5 4.5 4h15L21 9.5"/><path d="M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8M10 20v-5h4v5"/>',
@@ -690,7 +729,7 @@ async function api(action, data, quiet) {
 }
 async function run(fn) { try { return await fn(); } catch (e) { toast(e.message, true); } }
 function openModal(html, wide) { const b = $('modalBox'); b.className = 'box' + (wide ? ' wide' : ''); b.innerHTML = html; $('modal').classList.remove('hide'); const f = b.querySelector('[autofocus]'); if (f && matchMedia('(min-width:700px)').matches) setTimeout(() => f.focus(), 60); }
-function closeModal() { $('modal').classList.add('hide'); $('modalBox').innerHTML = ''; }
+function closeModal() { S.cpSet = S.cpCb = null; $('modal').classList.add('hide'); $('modalBox').innerHTML = ''; }
 const paperOpts = sel => Object.entries(PAPERS).map(([k, p]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${p.name}</option>`).join('');
 S.pr = (() => { try { return JSON.parse(localStorage.getItem('bh_printer') || '{}'); } catch (e) { return {}; } })();
 const defPaper = () => PAPERS[S.pr.paper] ? S.pr.paper : PAPERS[S.config.KhoGiay] ? S.config.KhoGiay : '80';
@@ -807,6 +846,8 @@ function code128Bits(s) {
   v.push(sum % 103, 106);
   return v.map(x => C128[x].split('').map((w, i) => (i % 2 ? '0' : '1').repeat(+w)).join('')).join('');
 }
+/** Hình thức của phiếu thu (có thể vừa tiền mặt vừa chuyển khoản) */
+const ptHT = p => p.HinhThuc === 'TMCK' ? `Tiền mặt ${money(p.TienMat)} + Chuyển khoản ${money(p.ChuyenKhoan)}` : p.HinhThuc === 'CK' ? 'Chuyển khoản' : 'Tiền mặt';
 /** Ảnh QR chuyển khoản VietQR (tạo ngay trên máy, không cần mạng) */
 const QR_MEMO = {};
 function qrUrl(amount, info) {
@@ -850,7 +891,7 @@ function applyBoot(d) {
   $('loginView').classList.add('hide');
 }
 function cacheBoot(d) { try { localStorage.setItem('bh_boot', JSON.stringify(d)); } catch (e) { /* đầy bộ nhớ -> bỏ qua */ } }
-const tapMode = () => ls('bh_tap') || 'add';
+const tapMode = () => ls('bh_tap') || 'open';
 async function loadAll(quiet, fresh) { const d = await api('bootstrap', fresh ? { fresh: true } : null, quiet); applyBoot(d); cacheBoot(d); return d; }
 async function afterLogin(r, password) {
   S.token = r.token; ls('bh_token', r.token);
@@ -980,6 +1021,7 @@ function forcePw(oldPw) {
 const SCREENS = {
   ban:        { t: 'Bán hàng', ok: () => canAny('ban_hang', 'lap_nhap'), open: () => posOpen() },
   trahang:    { t: 'Trả hàng', ok: () => can('tra_hang'), open: () => trOpen() },
+  thuno:      { t: 'Thu nợ', back: 'khach', ok: () => can('thu_no'), open: () => tnOpen() },
   hoadon:     { t: 'Hoá đơn', ok: () => can('hoa_don'), open: () => docsOpen() },
   khach:      { t: 'Khách hàng', ok: () => canAny('khach_hang', 'thu_no', 'hoa_don'), open: () => khOpen() },
   hang:       { t: 'Hàng hoá', ok: () => canAny('hang_hoa', 'sua_hang'), open: () => spOpen() },
@@ -1059,16 +1101,23 @@ function posOpen() {
   $('scAct').innerHTML = `<button class="act" onclick="openDrafts()">${sell ? 'Nháp' : 'Đơn đã tạo'} <span class="badge" id="draftCount2">${S.draftCountN}</span></button>`;
   // Nhân viên chỉ lên đơn: nút chính là "Tạo đơn" (lưu thành đơn nháp để quầy thu tiền & in)
   $('btnDraft').className = sell ? 'sec' : 'grn'; $('btnDraft').style.flex = sell ? '' : '2';
-  $('mbDraft').className = sell ? 'sec' : 'grn lg'; $('mbDraft').style.flex = sell ? '' : '0 0 auto';
+  $('mbDraft').className = sell ? 'sec' : 'grn lg';
   draftBtnLabel();
   setDraftCount(S.draftCountN);
   renderGroups(); searchProducts(); renderCart(); renderKhInfo(); renderPriceMode();
   if (matchMedia('(min-width:900px)').matches) setTimeout(() => $('posSearch').focus(), 80);
 }
+/* 2 bước: 'pick' chọn hàng → 'cart' trang ĐƠN HÀNG (Lưu nháp / Thanh toán / Ghi công nợ) */
 function posTab(t) {
-  $('posBox').dataset.tab = t;
-  document.querySelectorAll('#posTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  $('posBox').dataset.tab = t; document.body.dataset.pos = t;
   window.scrollTo({ top: 0 });
+}
+/** Nút GHI CÔNG NỢ ở trang đơn hàng */
+function openDebt() {
+  if (!S.cart.length) return toast('Đơn chưa có hàng', true);
+  if (!can('ghi_no')) return toast('Tài khoản của bạn không được bán ghi nợ', true);
+  if (!S.kh) { toast('Chọn khách hàng để ghi công nợ', true); return openCustPicker(() => openDebt()); }
+  openPay('no');
 }
 function renderGroups() {
   const gs = [...new Set(S.products.filter(p => p.HoatDong).map(p => p.NhomHang).filter(Boolean))].sort();
@@ -1188,17 +1237,18 @@ function pickProduct(ma, idx) {
     <input id="pkUnitX" class="hide" placeholder="Nhập đơn vị khác (VD: Cuộn, Hộp, Cây)" style="margin-top:.4rem" oninput="pkCalc()">
     <div class="qdhint" id="pkQd"></div>
     <label>Số lượng</label>
-    <div class="qty big"><button class="sec" onclick="pkStep(-1)">−</button><input id="pkQty" type="number" inputmode="decimal" step="any" min="0" value="${qty}" oninput="pkCalc()" onfocus="this.select()"><button class="sec" onclick="pkStep(1)">+</button></div>
+    <div class="qty big"><button class="sec" onclick="pkStep(-1)">−</button><input id="pkQty" type="number" inputmode="decimal" step="any" min="0" value="${qty}" oninput="pkCalc()" onfocus="this.select()" onkeydown="if(event.key==='Enter'&&!$('pkOk').disabled)pkSave()"><button class="sec" onclick="pkStep(1)">+</button></div>
     <div class="chips" id="pkQuick" style="margin-top:.4rem"></div>
-    <div class="pz"><label>Đơn giá (đ) / <span id="pkUnitLbl">${esc(unit)}</span></label><input id="pkPrice" type="number" inputmode="numeric" min="0" value="${num(price)}" oninput="S.pk.manual=true;pkCalc()"></div>
-    <div class="pricechips pz" id="pkPriceChips"></div>
+    <div class="pkpr pz"><span>Đơn giá <b id="pkPriceTxt"></b> / <span id="pkUnitLbl">${esc(unit)}</span></span><a href="#" onclick="$('pkPriceBox').classList.toggle('hide');return false">sửa giá</a></div>
+    <div id="pkPriceBox" class="hide pz"><input id="pkPrice" type="number" inputmode="numeric" min="0" value="${num(price)}" oninput="S.pk.manual=true;pkCalc()">
+      <div class="pricechips" id="pkPriceChips"></div></div>
     <div id="pkWarn" class="red-t mut" style="margin-top:.35rem"></div>
     <div class="row total-line pz" style="margin-top:.8rem"><span class="b">Thành tiền</span><span class="r total" id="pkTotal">0</span></div>
     <div class="btns">
       ${line ? `<button class="red" onclick="rmLine(${idx});closeModal()">Xoá dòng</button>` : `<button class="sec" onclick="closeModal()">Huỷ</button>`}
       <button id="pkOk" class="grn" style="flex:2" onclick="pkSave()">${line ? 'Cập nhật' : 'Thêm vào đơn'}</button>
     </div>`);
-  pkCalc();
+  pkCalc(); setTimeout(() => { const q = $('pkQty'); if (q) { q.focus(); q.select(); } }, 80);
 }
 function pkStep(d) { $('pkQty').value = Math.max(0, Math.round((num($('pkQty').value) + d) * 1000) / 1000); pkCalc(); }
 const pkUnitCur = () => S.pk.unit === '__' ? ($('pkUnitX').value.trim() || 'Cái') : S.pk.unit;
@@ -1210,7 +1260,7 @@ function pkUnit(u) {
 }
 function pkCalc() {
   const q = num($('pkQty').value), pr = num($('pkPrice').value), p = S.pk.p;
-  $('pkTotal').textContent = money(q * pr);
+  $('pkTotal').textContent = money(q * pr); if ($('pkPriceTxt')) $('pkPriceTxt').textContent = money(pr) + (S.pk.manual ? ' (sửa tay)' : S.pk.gia === 'SI' ? ' (sỉ)' : ' (lẻ)');
   if ($('pkUnits')) {
     const u = pkUnitCur(); $('pkUnitLbl').textContent = u;
     const qd = p && p.DonViQD && num(p.TiLeQD) > 0;
@@ -1323,12 +1373,14 @@ function restoreCart() {
 }
 
 /* Chọn khách (bảng chọn) */
-function openCustPicker() {
-  openModal(`<h3>Chọn khách hàng</h3>
+/** Bảng chọn khách. set: hàm gán khách (mặc định cho đơn bán), cb: chạy sau khi chọn */
+function openCustPicker(cb, set, title) {
+  S.cpCb = cb || null; S.cpSet = set || (c => setKh(c));
+  openModal(`<h3>${title || 'Chọn khách hàng'}</h3>
     <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="cpQ" placeholder="Tên, số điện thoại hoặc mã đơn" autocomplete="off" oninput="renderCustPicker()" onkeydown="if(event.key==='Enter'&&S.cpList&&S.cpList[0])pickKh(S.cpList[0].MaKH)" autofocus></div>
     <div id="cpList" style="margin-top:.5rem;max-height:52vh;overflow:auto"></div>
-    <div class="btns"><button class="sec" onclick="setKh(null);closeModal()">Khách lẻ</button>${canAny('khach_hang', 'ban_hang', 'lap_nhap') ? `<button onclick="openCustomer(null,$('cpQ').value)">+ Khách mới</button>` : ''}</div>`);
+    <div class="btns"><button class="sec" onclick="cpChoose(null)">Khách lẻ</button>${canAny('khach_hang', 'ban_hang', 'lap_nhap') ? `<button onclick="openCustomer(null,$('cpQ').value)">+ Khách mới</button>` : ''}</div>`);
   renderCustPicker();
 }
 let cpOrdT, cpOrd = [];
@@ -1343,7 +1395,8 @@ function renderCustPicker() {
     <div><div class="t">${esc(c.TenKH)} <span class="badge">${esc(c.LoaiKhach)}</span>${c._don ? ` <span class="badge org">đơn ${esc(c._don)}</span>` : ''}</div><div class="mut">${esc(c.SoDienThoai)}${c.LoaiGia === 'SI' ? ' · giá sỉ' : ''}</div></div>
     <div class="r pz">${c.No > 0 ? `<span class="b red-t">nợ ${money(c.No)}</span>` : ''}</div></div>`).join('') || `<div class="empty">Không tìm thấy “${esc(v)}”.</div>`;
 }
-function pickKh(ma) { khTouch(ma); setKh(S.customers.find(x => x.MaKH === ma)); closeModal(); }
+function pickKh(ma) { khTouch(ma); cpChoose(S.customers.find(x => x.MaKH === ma) || null); }
+function cpChoose(c, set0, cb0) { const set = set0 || S.cpSet || (k => setKh(k)), cb = cb0 || S.cpCb; closeModal(); set(c); if (cb && c) cb(c); }
 const khLabel = c => `${c.TenKH}${c.SoDienThoai ? ' · ' + c.SoDienThoai : ''}`;
 function setKh(c, silent) {
   const prevSi = S.kh && S.kh.LoaiGia === 'SI', nowSi = c && c.LoaiGia === 'SI';
@@ -1367,8 +1420,8 @@ function renderDraftTag() {
 }
 function draftBtnLabel() {
   const sell = can('ban_hang'), ed = !!S.draftId;
-  $('btnDraft').textContent = sell ? (ed ? 'Lưu nháp' : 'Lưu nháp') : (ed ? 'Cập nhật đơn' : 'Tạo đơn');
-  $('mbDraft').textContent = sell ? 'Nháp' : (ed ? 'Cập nhật' : 'Tạo đơn');
+  $('btnDraft').textContent = sell ? 'LƯU NHÁP' : (ed ? 'CẬP NHẬT ĐƠN' : 'TẠO ĐƠN');
+  $('mbDraft').textContent = sell ? 'TẠO ĐƠN' : 'XEM ĐƠN ›';
 }
 async function saveDraft() {
   if (!S.cart.length) return toast('Đơn chưa có hàng', true);
@@ -1424,12 +1477,13 @@ async function delDraft(ma) {
 setInterval(async () => { if (S.token && S.user && S.screen === 'ban' && can('ban_hang') && !document.hidden) { try { setDraftCount((await api('listDrafts', null, true)).length); } catch (e) {} } }, 60000);
 
 /* ================= THANH TOÁN ================= */
-function openPay() {
+function openPay(mode) {
   if (!S.cart.length) return toast('Đơn chưa có hàng', true);
   const t = cartTotals(), ed = S.editOrder;
   S.payRef = ed ? ed.MaDon.replace(/\W/g, '') : 'DH' + Date.now().toString().slice(-7);
   const canNo = S.kh && can('ghi_no');
-  openModal(`<h3>${ed ? 'Lưu sửa hoá đơn ' + esc(ed.MaDon) : S.draftId ? 'Xuất hoá đơn từ nháp ' + esc(S.draftId) : 'Thanh toán'}</h3>
+  openModal(`<h3>${ed ? 'Lưu sửa hoá đơn ' + esc(ed.MaDon) : mode === 'no' ? 'Ghi công nợ' : S.draftId ? 'Xuất hoá đơn từ nháp ' + esc(S.draftId) : 'Thanh toán'}</h3>
+    ${mode === 'no' ? '<div class="mut">Nhập số tiền khách trả trước (nếu có), phần còn lại ghi vào công nợ của khách.</div>' : ''}
     <div class="row"><span>Khách</span><span class="r b">${esc(S.kh ? S.kh.TenKH : 'Khách lẻ')}</span></div>
     <div class="row"><span>Tổng cộng</span><span class="r total">${money(t.total)}</span></div>
     <div class="mut" style="font-style:italic">${docSo(t.total)}</div>
@@ -1613,14 +1667,14 @@ function docBody(doc, paper) {
       <div style="margin:2mm 0">Lý do thu: <b>Thanh toán công nợ</b>${p.GhiChu ? ' – ' + esc(p.GhiChu) : ''}</div>
       <div class="c" style="margin:2mm 0">Số tiền: <span class="money">${money(p.SoTien)} đ</span></div>
       <div><i>Bằng chữ: ${docSo(p.SoTien)}</i></div>
-      <div>Hình thức: <b>${p.HinhThuc === 'CK' ? 'Chuyển khoản' : 'Tiền mặt'}</b></div>
+      <div>Hình thức: <b>${esc(ptHT(p))}</b></div>
       ${p.NoTruoc !== undefined ? `<table style="margin-top:1.5mm"><tr><td>Nợ trước khi thu</td><td class="r">${money(p.NoTruoc)}</td></tr><tr><td class="b">Còn nợ lại</td><td class="r b">${money(p.NoSau)}</td></tr></table>` : ''}
       ${sign('Người nộp tiền', 'Người thu tiền')}${thanks}`;
   }
   // TH – phiếu nhận trả hàng
   const p = doc.phieu, items = doc.items || [];
   const ht = { TM: 'Hoàn tiền mặt', CK: 'Hoàn chuyển khoản', CN: 'Trừ vào công nợ' }[p.HinhThuc] || p.HinhThuc;
-  const head = info([['Số phiếu', esc(p.MaPhieu)], ['Ngày', dt(p.ThoiGian)], ['Theo hoá đơn', esc(p.MaDon)], ['Khách hàng', esc(p.TenKH)], ['Nhân viên', esc(p.NhanVien)], ['Điện thoại', esc(kh.SoDienThoai || '')]]);
+  const head = info([['Số phiếu', esc(p.MaPhieu)], ['Ngày', dt(p.ThoiGian)], ['Theo hoá đơn', esc(p.MaDon || 'Không theo HĐ')], ['Khách hàng', esc(p.TenKH)], ['Nhân viên', esc(p.NhanVien)], ['Điện thoại', esc(kh.SoDienThoai || '')]]);
   const tbl = thermal ? `<div class="line"></div><table>${items.map(l => `<tr><td colspan="2">${esc(l.TenSP)}</td></tr><tr><td>${qtyStr(l.SoLuong)} ${esc(l.DonVi)} × ${money(l.DonGia)}</td><td class="r">${money(l.ThanhTien)}</td></tr>`).join('')}</table><div class="line"></div>`
     : `<table class="aitems"><thead><tr><th style="width:7%">STT</th><th>Tên hàng</th><th style="width:9%">ĐVT</th><th style="width:9%">SL trả</th><th style="width:15%">Đơn giá</th><th style="width:17%">Thành tiền</th></tr></thead>
       <tbody>${items.map((l, i) => `<tr><td class="c">${i + 1}</td><td>${esc(l.TenSP)}</td><td class="c">${esc(l.DonVi)}</td><td class="r">${qtyStr(l.SoLuong)}</td><td class="r">${money(l.DonGia)}</td><td class="r">${money(l.ThanhTien)}</td></tr>`).join('')}</tbody></table>`;
@@ -1717,14 +1771,15 @@ async function loadDocs() {
     $('docList').innerHTML = (d.total > L.length ? `<div class="mut">Hiển thị ${L.length}/${d.total} – lọc thêm để thu hẹp.</div>` : '') + (L.length ? L.map(x => t === 'HD' ? `
       <div class="list-item" onclick="viewOrder('${esc(x.MaDon)}')"><div><div class="t">${esc(x.MaDon)} ${x.TrangThai === 'HUY' ? '<span class="badge gray">Đã huỷ</span>' : ''}${num(x.GhiNo) ? '<span class="badge red">Nợ</span>' : ''}${num(x.TraHang) ? '<span class="badge org">Có trả hàng</span>' : ''}</div>
         <div class="mut">${dt(x.ThoiGian)} · ${esc(x.TenKH)}${x.SoDienThoai ? ' · ' + esc(x.SoDienThoai) : ''} · ${esc(x.NhanVien)}</div></div><div class="r b">${money(x.TongCong)}</div></div>`
-      : `<div class="list-item" onclick="viewPhieu('${t}','${esc(x.MaPhieu)}')"><div><div class="t">${esc(x.MaPhieu)} ${t === 'TH' ? '<span class="mut">← ' + esc(x.MaDon) + '</span>' : ''}</div>
-        <div class="mut">${dt(x.ThoiGian)} · ${esc(x.TenKH)} · ${{ TM: 'Tiền mặt', CK: 'Chuyển khoản', CN: 'Trừ công nợ' }[x.HinhThuc] || ''} · ${esc(x.NhanVien)}</div></div><div class="r b ${t === 'PT' ? 'grn-t' : 'org-t'}">${money(x.SoTien || x.TongTien)}</div></div>`).join('')
+      : `<div class="list-item" onclick="viewPhieu('${t}','${esc(x.MaPhieu)}')"><div><div class="t">${esc(x.MaPhieu)} ${t === 'TH' ? '<span class="mut">← ' + esc(x.MaDon || 'không theo HĐ') + '</span>' : ''}</div>
+        <div class="mut">${dt(x.ThoiGian)} · ${esc(x.TenKH)} · ${t === 'PT' ? esc(ptHT(x)) : { TM: 'Tiền mặt', CK: 'Chuyển khoản', CN: 'Trừ công nợ' }[x.HinhThuc] || ''} · ${esc(x.NhanVien)}</div></div><div class="r b ${t === 'PT' ? 'grn-t' : 'org-t'}">${money(x.SoTien || x.TongTien)}</div></div>`).join('')
       : '<div class="empty">Không có chứng từ nào.</div>');
   });
 }
 async function viewPhieu(t, ma) {
   const x = S.docData.list.find(y => y.MaPhieu === ma); if (!x) return;
   if (t === 'PT') return previewDoc({ kind: 'PT', phieu: x });
+  if (!x.MaDon) return run(async () => { const g = await api('getReturn', { MaPhieu: ma }); previewDoc({ kind: 'TH', phieu: x, items: g.items, customer: g.customer }); });
   await run(async () => { const g = await api('getOrder', { MaDon: x.MaDon });
     previewDoc({ kind: 'TH', phieu: x, items: (g.returnLines || []).filter(l => l.MaPhieu === ma), customer: g.customer }); });
 }
@@ -1761,38 +1816,126 @@ async function cancelOrder(ma) {
 }
 async function refreshLists() { const d = await api('bootstrap', null, true); S.customers = d.customers; setProducts(d.products); }
 
-/* ===== Màn TRẢ HÀNG: tìm hoá đơn → trả ===== */
+/* ===== Màn TRẢ HÀNG: chỉ có ô tìm hoá đơn + nút TẠO ĐƠN TRẢ ===== */
 let trTimer;
-function trOpen() { setTimeout(() => $('trQ').focus(), 80); trLoad(); }
-$('trQ').addEventListener('input', () => { clearTimeout(trTimer); trTimer = setTimeout(trLoad, 350); });
-$('trQ').addEventListener('keydown', e => { if (e.key === 'Enter') { const f = (S.trData || [])[0]; if (f) startReturn(f.MaDon); } });
+function trOpen() { rtClose(true); $('trQ').value = ''; $('trList').innerHTML = ''; $('trClr').classList.add('hide'); setTimeout(() => $('trQ').focus(), 80); }
+$('trQ').addEventListener('input', () => { $('trClr').classList.toggle('hide', !$('trQ').value); clearTimeout(trTimer); trTimer = setTimeout(trLoad, 350); });
+$('trQ').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(trTimer); const f = (S.trData || [])[0]; if (f) trPick(f.MaDon); else trLoad(); } });
 async function trLoad() {
   const q = $('trQ').value.trim();
+  if (!q) { $('trList').innerHTML = ''; S.trData = []; return; }
   await run(async () => {
-    const d = await api('listDocs', { type: 'HD', q, ...rangeOf(q ? 'all' : $('trRange').value) }, true);
-    const L = d.list.filter(x => x.TrangThai !== 'HUY'), qn = norm(q).trim();
-    // Ưu tiên: trùng mã đơn → trùng SĐT → tên; cùng mức thì đơn mới hơn trước
-    const sc = x => !q ? 0 : norm(x.MaDon) === qn ? 5 : norm(x.MaDon).endsWith(qn.replace(/\s/g, '')) ? 4 : (x.SoDienThoai || '').includes(q.replace(/\D/g, '') || '§') ? 3 : norm(x.TenKH).startsWith(qn) ? 2 : 1;
-    S.trData = L.map(x => [sc(x), x]).sort((a, b) => b[0] - a[0] || new Date(b[1].ThoiGian) - new Date(a[1].ThoiGian)).map(x => x[1]).slice(0, 100);
-    $('trList').innerHTML = `<div class="mut" style="margin-bottom:.3rem">${S.trData.length} hoá đơn${q ? ' khớp “' + esc(q) + '”' : ' gần đây'} · chạm để trả hàng</div>` + (S.trData.map(x => `
-      <div class="list-item" onclick="startReturn('${esc(x.MaDon)}')"><div><div class="t">${esc(x.MaDon)} ${num(x.TraHang) ? '<span class="badge org">Đã trả 1 phần</span>' : ''}</div>
+    const d = await api('listDocs', { type: 'HD', q, all: true }, true);
+    if ($('trQ').value.trim() !== q) return;
+    const L = d.list.filter(x => x.TrangThai !== 'HUY'), qn = norm(q).trim(), qd = q.replace(/\D/g, '');
+    // Ưu tiên: trùng mã đơn → SĐT → tên; cùng mức thì đơn mới hơn trước
+    const sc = x => norm(x.MaDon) === qn ? 5 : norm(x.MaDon).includes(qn.replace(/\s/g, '')) ? 4 : qd.length >= 3 && (x.SoDienThoai || '').includes(qd) ? 3 : norm(x.TenKH).startsWith(qn) ? 2 : 1;
+    S.trData = L.map(x => [sc(x), x]).sort((a, b) => b[0] - a[0] || new Date(b[1].ThoiGian) - new Date(a[1].ThoiGian)).map(x => x[1]).slice(0, 30);
+    $('trList').innerHTML = `<div class="mut" style="margin:.7rem 0 .2rem">${S.trData.length} hoá đơn khớp “${esc(q)}”</div>` + (S.trData.map(x => `
+      <div class="list-item" onclick="trPick('${esc(x.MaDon)}')"><div><div class="t">${esc(x.MaDon)} ${num(x.TraHang) ? '<span class="badge org">Đã trả 1 phần</span>' : ''}</div>
         <div class="mut">${dt(x.ThoiGian)} · ${esc(x.TenKH)}${x.SoDienThoai ? ' · ' + esc(x.SoDienThoai) : ''}</div></div>
-        <div class="r"><div class="b">${money(x.TongCong)}</div><button class="sm grn" style="margin-top:.3rem">${icon('ret')} Trả hàng</button></div></div>`).join('') || '<div class="empty">Không tìm thấy hoá đơn.</div>');
+        <div class="r b">${money(x.TongCong)}</div></div>`).join('') || '<div class="empty">Không tìm thấy hoá đơn. Có thể bấm Tạo đơn trả.</div>');
   });
 }
-async function startReturn(ma) {
-  await viewOrder(ma);
-  const v = S.viewing; if (!v || v.order.MaDon !== ma) return;
-  if (!v.items.some(l => num(l.SoLuong) > num(l.DaTra))) return toast('Hoá đơn này đã trả hết hàng', true);
-  openReturn();
+/** Chọn 1 hoá đơn: Trả toàn đơn / Chọn hàng trả / Sửa đơn */
+async function trPick(ma) {
+  await run(async () => {
+    const g = await api('getOrder', { MaDon: ma }), o = g.order;
+    S.viewing = { kind: 'HD', order: o, items: g.items, customer: g.customer, No: g.No };
+    const left = g.items.filter(l => num(l.SoLuong) > num(l.DaTra));
+    openModal(`<h3>${esc(o.MaDon)}</h3><div class="mut">${dt(o.ThoiGian)} · ${esc(o.TenKH)}${g.customer && g.customer.SoDienThoai ? ' · ' + esc(g.customer.SoDienThoai) : ''} · ${money(o.TongCong)}</div>
+      <table style="margin-top:.5rem">${g.items.map(l => `<tr><td>${esc(l.TenSP)}${num(l.DaTra) ? ` <span class="mut org-t">(đã trả ${qtyStr(l.DaTra)})</span>` : ''}</td><td class="r">${qtyStr(l.SoLuong)} ${esc(l.DonVi)}</td><td class="r">${money(l.ThanhTien)}</td></tr>`).join('')}</table>
+      ${!left.length ? '<div class="empty">Hoá đơn này đã trả hết hàng.</div>' : ''}
+      <div class="btns" style="flex-wrap:wrap">
+        ${left.length ? `<button class="org" onclick="openReturn(true)">↩ TRẢ TOÀN ĐƠN</button><button class="grn" onclick="openReturn()">Chọn hàng trả</button>` : ''}
+        ${can('sua_don') && can('ban_hang') && !num(o.TraHang) ? `<button class="sec" onclick="editOrder('${esc(o.MaDon)}')">✎ Sửa đơn</button>` : ''}
+      </div><div class="btns" style="margin-top:.4rem"><button class="ghost" onclick="closeModal()">Đóng</button></div>`);
+  });
+}
+async function startReturn(ma) { await trPick(ma); }
+
+/* ===== TẠO ĐƠN TRẢ (không theo hoá đơn): chọn khách + chọn hàng như bán hàng ===== */
+S.rt = { kh: null, lines: [] };
+function rtNew() {
+  S.rt = { kh: null, lines: [] }; $('trHome').classList.add('hide'); $('rtBox').classList.remove('hide');
+  $('rtPaper').innerHTML = paperOpts(defPaper()); $('rtNote').value = ''; $('rtQ').value = '';
+  rtKh(null); rtRender(); setTimeout(() => rtPickKh(), 100);
+}
+function rtClose(silent) { if (!silent && S.rt.lines.length && !confirm('Huỷ đơn trả đang lập?')) return; $('rtBox').classList.add('hide'); $('trHome').classList.remove('hide'); S.rt = { kh: null, lines: [] }; }
+function rtPickKh() { openCustPicker(null, c => rtKh(c), 'Khách trả hàng'); }
+function rtKh(c) {
+  S.rt.kh = c || null;
+  $('rtKhName').textContent = c ? c.TenKH : 'Khách lẻ (chưa chọn khách)';
+  $('rtAv').textContent = c ? c.TenKH.trim().split(/\s+/).slice(-2).map(w => w[0]).join('').toUpperCase() : 'KL';
+  $('rtKhInfo').innerHTML = c ? `${esc(c.SoDienThoai || c.LoaiKhach)}${c.No ? ` · nợ hiện tại <b class="red-t">${money(c.No)}</b>` : ''}` : 'Chạm để chọn khách – đơn trả trừ vào công nợ của khách';
+  $('rtHT').value = c ? 'CN' : 'TM'; $('rtHT').querySelector('option[value=CN]').disabled = !c;
+  S.rt.lines.forEach(l => { const p = l.MaSP && S.products.find(x => x.MaSP === l.MaSP); if (p && !l.manual) l.DonGia = unitPrice(p, l.DonVi, !!(c && c.LoaiGia === 'SI')); });
+  rtRender();
+}
+function rtAdd(p) {
+  const si = !!(S.rt.kh && S.rt.kh.LoaiGia === 'SI'), ex = S.rt.lines.find(l => l.MaSP === p.MaSP && norm(l.DonVi) === norm(p.DonVi));
+  if (ex) ex.SoLuong = Math.round((num(ex.SoLuong) + 1) * 1000) / 1000;
+  else S.rt.lines.push({ MaSP: p.MaSP, TenSP: p.TenSP, DonVi: p.DonVi, SoLuong: 1, DonGia: unitPrice(p, p.DonVi, si) });
+  $('rtQ').value = ''; $('rtSug').classList.add('hide'); rtRender(); toast('+1 ' + p.DonVi + ' ' + p.TenSP);
+}
+$('rtQ').addEventListener('input', () => rtSug());
+$('rtQ').addEventListener('blur', () => setTimeout(() => $('rtSug').classList.add('hide'), 180));
+$('rtQ').addEventListener('keydown', e => { if (e.key === 'Enter') { const v = $('rtQ').value.trim(); const ex = S.products.find(p => String(p.MaVach) === v || norm(p.MaSP) === norm(v)); const p = ex || (S.rtSug || [])[0]; if (p) rtAdd(p); } });
+function rtSug() {
+  const raw = $('rtQ').value, box = $('rtSug');
+  if (!raw.trim()) { box.classList.add('hide'); return; }
+  S.rtSug = rankProducts(raw, S.products, 8);
+  box.innerHTML = S.rtSug.map((p, i) => `<div class="it" onmousedown="event.preventDefault()" onclick="rtAdd(S.rtSug[${i}])"><div class="m"><div class="t">${hl(p.TenSP, raw)}</div><div class="d">${esc(p.MaSP)}${p.ThuongHieu ? ' · ' + esc(p.ThuongHieu) : ''}</div></div><div class="p"><b class="pz">${money(unitPrice(p, p.DonVi, false))}</b>${esc(units(p).join(' / '))}</div></div>`).join('') || '<div class="foot">Không tìm thấy hàng</div>';
+  box.classList.remove('hide');
+}
+function rtRender() {
+  const L = S.rt.lines;
+  $('rtLines').innerHTML = L.length ? L.map((l, i) => { const p = l.MaSP && S.products.find(x => x.MaSP === l.MaSP); return `<div class="cline cl2">
+      <div class="h"><div class="m"><div class="t">${i + 1}. ${esc(l.TenSP)}</div></div><button class="x" title="Xoá" onclick="S.rt.lines.splice(${i},1);rtRender()">✕</button></div>
+      <div class="b"><select class="lu" onchange="rtUnit(${i},this.value)">${unitOpts(p, l.DonVi, false, true)}</select>
+        <div class="step"><button onclick="rtQty(${i},${num(l.SoLuong) - 1})">−</button><input type="number" inputmode="decimal" step="any" min="0" value="${num(l.SoLuong)}" onfocus="this.select()" onchange="rtQty(${i},this.value)"><button onclick="rtQty(${i},${num(l.SoLuong) + 1})">+</button></div>
+        <div class="pr pz"><span>×</span><input type="number" inputmode="numeric" min="0" value="${num(l.DonGia)}" onfocus="this.select()" onchange="S.rt.lines[${i}].DonGia=Math.max(0,Math.round(num(this.value)));S.rt.lines[${i}].manual=true;rtRender()"></div>
+        <div class="tt pz">${money(num(l.SoLuong) * num(l.DonGia))}</div></div></div>`; }).join('')
+    : '<div class="empty">Chưa có hàng trả. Tìm hàng ở ô phía trên (gõ tên, mã hoặc quét mã vạch).</div>';
+  rtCalc();
+}
+function rtUnit(i, u) { const l = S.rt.lines[i], p = l.MaSP && S.products.find(x => x.MaSP === l.MaSP);
+  if (u === '__') { u = (prompt('Nhập đơn vị tính:', '') || '').trim(); if (!u) return rtRender(); }
+  l.DonVi = u; if (p && !l.manual) l.DonGia = unitPrice(p, u, !!(S.rt.kh && S.rt.kh.LoaiGia === 'SI')); rtRender(); }
+function rtQty(i, v) { const q = Math.round(num(v) * 1000) / 1000; if (q > 0) S.rt.lines[i].SoLuong = q; else toast('Bấm ✕ để bỏ hàng', true); rtRender(); }
+function rtCalc() {
+  const t = S.rt.lines.reduce((s, l) => s + Math.round(num(l.SoLuong) * num(l.DonGia)), 0), k = S.rt.kh, ht = $('rtHT').value;
+  $('rtTotal').textContent = money(t);
+  $('rtInfo').innerHTML = !t ? '' : ht === 'CN' && k ? `Công nợ của <b>${esc(k.TenKH)}</b>: ${money(k.No)} → <b>${money(k.No - t)}</b>${k.No - t < 0 ? ' (khách trả dư)' : ''}` : `Hoàn cho khách <b>${money(t)}</b> bằng ${ht === 'CK' ? 'chuyển khoản' : 'tiền mặt'}.`;
+}
+async function rtSave(print) {
+  if (!S.rt.lines.length) return toast('Chưa chọn hàng trả', true);
+  if ($('rtHT').value === 'CN' && !S.rt.kh) { toast('Chọn khách để trừ công nợ', true); return rtPickKh(); }
+  const t = S.rt.lines.reduce((s, l) => s + Math.round(num(l.SoLuong) * num(l.DonGia)), 0);
+  if (!confirm(`Lưu đơn trả ${money(t)}${$('rtHT').value === 'CN' ? ' – trừ vào công nợ ' + S.rt.kh.TenKH : ''}?`)) return;
+  const paper = $('rtPaper').value;
+  await run(async () => {
+    const r = await api('returnFree', { MaKH: S.rt.kh ? S.rt.kh.MaKH : '', HinhThuc: $('rtHT').value, GhiChu: $('rtNote').value,
+      items: S.rt.lines.map(l => ({ MaSP: l.MaSP, TenSP: l.TenSP, DonVi: l.DonVi, SoLuong: l.SoLuong, DonGia: l.DonGia })) });
+    const kh = S.rt.kh; if (kh) { const c = S.customers.find(x => x.MaKH === kh.MaKH); if (c) c.No = r.No; }
+    refreshLists().catch(() => {});
+    const doc = { kind: 'TH', phieu: r.phieu, items: r.items, customer: kh }; S.lastDoc = doc;
+    if (print) printDoc(doc, paper);
+    rtClose(true);
+    openModal(`<div class="c" style="padding:.6rem 0"><div style="font-size:3rem;line-height:1">↩️</div><h3 style="margin-top:.4rem">Đã lưu đơn trả ${esc(r.phieu.MaPhieu)}</h3>
+      <div class="total org-t">${money(r.phieu.TongTien)}</div>${kh ? `<div class="b">${r.phieu.HinhThuc === 'CN' ? 'Đã trừ công nợ' : 'Đã hoàn tiền'} · Nợ hiện tại của ${esc(kh.TenKH)}: <span class="${r.No > 0 ? 'red-t' : 'grn-t'}">${money(r.No)}</span></div>` : ''}</div>
+      <div class="btns"><button class="sec" onclick="printDoc(S.lastDoc)">${icon('print')} In</button><button class="sec" onclick="previewDoc(S.lastDoc)">${icon('share')} Gửi / PDF</button></div>
+      <div class="btns" style="margin-top:.5rem"><button class="grn" onclick="closeModal()">Xong</button></div>`);
+  });
 }
 
 /* Trả hàng */
-function openReturn() {
+function openReturn(all) {
   const v = S.viewing, o = v.order, ratio = num(o.TongTienHang) ? num(o.TongCong) / num(o.TongTienHang) : 1;
   S.retRatio = ratio;
   openModal(`<h3>Trả hàng – ${esc(o.MaDon)}</h3>
     <div class="mut">Nhập số lượng khách trả. Giá hoàn đã tính theo chiết khấu của hoá đơn.</div>
+    <div class="row" style="margin:.4rem 0"><button class="org sm auto" onclick="document.querySelectorAll('.rtq').forEach(i=>{if(!i.disabled)i.value=i.dataset.max});retCalc()">↩ Trả toàn đơn</button><button class="sec sm auto" onclick="document.querySelectorAll('.rtq').forEach(i=>i.value=0);retCalc()">Bỏ chọn</button></div>
     ${v.items.map((l, i) => { const con = Math.round((num(l.SoLuong) - num(l.DaTra)) * 1000) / 1000; return `
       <div class="list-item" style="cursor:default"><div><div class="t">${esc(l.TenSP)}</div><div class="mut">Đã mua ${qtyStr(l.SoLuong)} ${esc(l.DonVi)} · còn được trả ${qtyStr(con)} · ${money(Math.round(l.DonGia * ratio))}/${esc(l.DonVi)}</div></div>
       <div class="row auto" style="gap:.3rem"><input type="number" inputmode="decimal" step="any" min="0" max="${con}" value="0" data-i="${i}" data-max="${con}" data-g="${l.DonGia}" class="rtq r" style="width:5.5rem" oninput="retCalc()" ${con <= 0 ? 'disabled' : ''}>
@@ -1801,7 +1944,8 @@ function openReturn() {
     <label>Lý do</label><input id="retNote" placeholder="VD: hàng lỗi, mua dư…">
     <div class="row total-line" style="margin-top:.7rem"><span class="b">Tổng tiền hoàn</span><span class="r total" id="retTotal">0</span></div>
     <label>Khổ in phiếu trả</label><select id="retPaper">${paperOpts(defPaper())}</select>
-    <div class="btns"><button class="sec" onclick="viewOrder('${esc(o.MaDon)}')">Quay lại</button><button class="grn" id="retOk" onclick="submitReturn(false)">Xác nhận</button><button class="grn" onclick="submitReturn(true)">${icon('print')} Xác nhận & In</button></div>`);
+    <div class="btns"><button class="sec" onclick="${S.screen === 'trahang' ? `trPick('${esc(o.MaDon)}')` : `viewOrder('${esc(o.MaDon)}')`}">Quay lại</button><button class="grn" id="retOk" onclick="submitReturn(false)">Xác nhận</button><button class="grn" onclick="submitReturn(true)">${icon('print')} Xác nhận & In</button></div>`);
+  if (all) document.querySelectorAll('.rtq').forEach(i => { if (!i.disabled) i.value = i.dataset.max; });
   retCalc();
 }
 function retCalc() {
@@ -1815,16 +1959,19 @@ async function submitReturn(print) {
   await run(async () => {
     const r = await api('returnOrder', { MaDon: S.viewing.order.MaDon, lines, HinhThuc: $('retHT').value, GhiChu: $('retNote').value });
     toast(`Đã lập phiếu ${r.phieu.MaPhieu} · hoàn ${money(r.phieu.TongTien)}`);
-    await refreshLists(); if (S.screen === 'trahang') trLoad();
+    await refreshLists();
     const doc = { kind: 'TH', phieu: r.phieu, items: r.items, customer: S.viewing.customer };
     if (print) printDoc(doc, paper);
-    await viewOrder(S.viewing.order.MaDon);
+    if (S.screen === 'trahang') { closeModal(); trLoad(); } else await viewOrder(S.viewing.order.MaDon);
   });
 }
 </script>
 <script>
 /* ================= KHÁCH HÀNG ================= */
 function khOpen() {
+  $('khThuBtn').classList.toggle('hide', !can('thu_no'));
+  const tong = S.customers.reduce((s, c) => s + Math.max(0, num(c.No)), 0), nk = S.customers.filter(c => c.No > 0).length;
+  $('khThuSum').textContent = tong ? `${nk} khách đang nợ · tổng ${money(tong)}` : 'Chưa có khách nợ';
   $('khAddBtn').classList.toggle('hide', !canAny('khach_hang', 'ban_hang'));
   $('khExport').classList.toggle('hide', !can('xuat_file'));
   renderCustomers();
@@ -1843,7 +1990,7 @@ function renderCustomers() {
     (list.slice(0, 300).map(c => `<div class="list-item" onclick="khTouch('${esc(c.MaKH)}');viewCustomer('${esc(c.MaKH)}')">
       <div><div class="t">${esc(c.TenKH)} <span class="badge">${esc(c.LoaiKhach)}</span>${c._don ? ` <span class="badge org">đơn ${esc(c._don)}</span>` : ''}</div><div class="mut">${esc(c.SoDienThoai)} ${c.DiaChi ? '· ' + esc(c.DiaChi) : ''}</div></div>
       <div class="r pz">${c.No > 0 ? `<div class="b red-t">${money(c.No)}</div><div class="mut">đang nợ</div>` : c.No < 0 ? `<div class="b grn-t">${money(-c.No)}</div><div class="mut">trả dư</div>` : '<span class="badge grn">Hết nợ</span>'}</div>
-      ${rowActs(can('khach_hang') ? `openCustomer('${esc(c.MaKH)}')` : '', can('xoa_du_lieu') ? `delCustomer('${esc(c.MaKH)}')` : '')}</div>`).join('') || '<div class="empty">Không có khách nào.</div>');
+      ${c.No > 0 && can('thu_no') ? `<button class="sm grn auto" style="margin-left:.4rem" onclick="event.stopPropagation();openCollect('${esc(c.MaKH)}')">💵 Thu</button>` : ''}${rowActs(can('khach_hang') ? `openCustomer('${esc(c.MaKH)}')` : '', can('xoa_du_lieu') ? `delCustomer('${esc(c.MaKH)}')` : '')}</div>`).join('') || '<div class="empty">Không có khách nào.</div>');
 }
 function openCustomer(ma, presetName) {
   const c = ma ? S.customers.find(x => x.MaKH === ma) : { TenKH: presetName && !/^\d+$/.test(presetName.replace(/\s/g, '')) ? presetName : '', SoDienThoai: presetName && /^[\d\s+]+$/.test(presetName) ? presetName : '' };
@@ -1886,8 +2033,8 @@ async function saveCustomer(ma) {
     const c = await api('saveCustomer', { MaKH: ma, TenKH: $('cuTen').value, SoDienThoai: $('cuSdt').value, DiaChi: $('cuDc').value,
       LoaiKhach: $('cuLoai').value, LoaiGia: $('cuGia').value, HanMucNo: $('cuHm').value, GhiChu: $('cuGc').value });
     const i = S.customers.findIndex(x => x.MaKH === c.MaKH); if (i >= 0) S.customers[i] = c; else S.customers.push(c);
-    closeModal(); toast('Đã lưu khách ' + c.TenKH);
-    if (S.screen === 'ban' || (S.kh && S.kh.MaKH === c.MaKH)) setKh(c);
+    const cpSet = S.cpSet, cpCb = S.cpCb; closeModal(); toast('Đã lưu khách ' + c.TenKH);
+    if (cpSet) cpChoose(c, cpSet, cpCb); else if (S.screen === 'ban' || (S.kh && S.kh.MaKH === c.MaKH)) setKh(c);
     if (S.screen === 'khach') renderCustomers();
   });
 }
@@ -1912,31 +2059,71 @@ async function viewCustomer(ma) {
     if (S.screen === 'khach') renderCustomers();
   });
 }
+/* ===== THU NỢ: phiếu thu có 2 ô Tiền mặt + Chuyển khoản ===== */
 function openCollect(ma) {
-  const c = S.customers.find(x => x.MaKH === ma);
-  openModal(`<h3>Lập phiếu thu – ${esc(c.TenKH)}</h3>
-    <div>Đang nợ: <b class="red-t">${money(c.No)}</b></div>
-    <label>Số tiền thu</label><input id="tnTien" type="number" inputmode="numeric" min="0" value="${c.No}" oninput="collectQR('${esc(ma)}')" autofocus>
-    <label>Hình thức</label><select id="tnHt" onchange="collectQR('${esc(ma)}')"><option value="TM">Tiền mặt</option><option value="CK">Chuyển khoản</option></select>
-    <div id="tnQR"></div>
-    <label>Ghi chú</label><input id="tnGc">
-    <label>Khổ in phiếu thu</label><select id="tnPaper">${paperOpts(defPaper())}</select>
-    <div class="btns"><button class="sec" onclick="viewCustomer('${esc(ma)}')">Quay lại</button><button class="grn" onclick="collectDebt('${esc(ma)}',false)">Lưu phiếu</button><button class="grn" onclick="collectDebt('${esc(ma)}',true)">${icon('print')} Lưu & In</button></div>`);
+  const c = S.customers.find(x => x.MaKH === ma); if (!c) return;
+  khTouch(ma); S.tnRef = 'TT no ' + ma;
+  openModal(`<h3>Thu nợ – ${esc(c.TenKH)}</h3>
+    <div class="mut">${esc(c.SoDienThoai || '')}${c.SoDienThoai ? ' · ' : ''}${esc(c.MaKH)}</div>
+    <div class="card" style="margin-top:.5rem;background:rgba(217,45,45,.06);border-color:rgba(217,45,45,.25)"><div class="mut">Đang nợ</div><div class="total red-t">${money(c.No)}</div></div>
+    <div class="paybox">
+      <div class="row"><div><label>Tiền mặt</label><input id="tnTM" type="number" inputmode="numeric" min="0" value="0" oninput="collectCalc()" onfocus="this.select()"></div>
+        <div><label>Chuyển khoản</label><input id="tnCK" type="number" inputmode="numeric" min="0" value="0" oninput="collectCalc()" onfocus="this.select()"></div></div>
+      <div class="chips" style="margin-top:.5rem"><button class="sec" onclick="$('tnTM').value=${Math.max(0, c.No)};$('tnCK').value=0;collectCalc()">Tiền mặt hết nợ</button><button class="sec" onclick="$('tnCK').value=${Math.max(0, c.No)};$('tnTM').value=0;collectCalc()">Chuyển khoản hết nợ</button></div>
+    </div>
+    <div id="tnInfo" style="margin-top:.5rem"></div><div id="tnQR"></div>
+    <label>Ghi chú</label><input id="tnGc" placeholder="VD: trả nợ tháng 11…">
+    <div class="row" style="align-items:flex-end"><div><label>Khổ in phiếu thu</label><select id="tnPaper">${paperOpts(defPaper())}</select></div>
+      <label class="auto" style="display:flex;gap:.4rem;align-items:center;margin:0 0 .6rem;color:var(--txt)"><input type="checkbox" id="tnPrint" ${ls('bh_tnprint') === '0' ? '' : 'checked'} onchange="ls('bh_tnprint',this.checked?'1':'0')"> In phiếu</label></div>
+    <div class="btns"><button class="sec" onclick="closeModal()">Huỷ</button><button class="grn" id="tnOk" style="flex:2" onclick="collectDebt('${esc(ma)}')">LẬP PHIẾU THU</button></div>`);
+  collectCalc(); setTimeout(() => { if (matchMedia('(min-width:700px)').matches) $('tnTM').focus(); }, 80);
 }
-function collectQR(ma) { const v = num($('tnTien').value), u = $('tnHt').value === 'CK' && v > 0 ? qrUrl(v, 'TT no ' + ma) : ''; $('tnQR').innerHTML = u ? `<img class="qr" src="${u}">` : ''; }
-async function collectDebt(ma, print) {
-  const v = num($('tnTien').value); if (v <= 0) return toast('Nhập số tiền', true);
-  const paper = $('tnPaper').value;
+function collectCalc() {
+  const tm = Math.max(0, num($('tnTM').value)), ck = Math.max(0, num($('tnCK').value)), t = tm + ck;
+  const c = S.customers.find(x => x.MaKH === S.tnRef.slice(6)) || { No: 0 }, con = c.No - t;
+  $('tnInfo').innerHTML = `<div class="row"><span>Tổng thu</span><span class="r b big">${money(t)}</span></div>
+    <div class="row"><span>${con < 0 ? 'Khách trả dư (thành tiền trả trước)' : 'Còn nợ lại'}</span><span class="r b ${con > 0 ? 'red-t' : 'grn-t'}">${money(Math.abs(con))}</span></div>`;
+  const u = ck > 0 ? qrUrl(ck, S.tnRef) : '';
+  $('tnQR').innerHTML = ck > 0 ? (u ? `<img class="qr" src="${u}"><div class="mut c">Quét để chuyển khoản ${money(ck)} · nội dung <b>${esc(S.tnRef)}</b></div>` : '<div class="mut">Chưa cài tài khoản ngân hàng trong Setting nên chưa có QR.</div>') : '';
+  $('tnOk').disabled = !(t > 0);
+}
+async function collectDebt(ma) {
+  const tm = Math.max(0, num($('tnTM').value)), ck = Math.max(0, num($('tnCK').value)), t = tm + ck; if (t <= 0) return toast('Nhập số tiền khách trả', true);
+  const c0 = S.customers.find(x => x.MaKH === ma), du = t > c0.No;
+  if (du && !confirm(`Khách trả ${money(t)}, nhiều hơn số nợ ${money(c0.No)}. Ghi phần dư ${money(t - Math.max(0, c0.No))} thành tiền trả trước?`)) return;
+  const paper = $('tnPaper').value, print = $('tnPrint').checked;
+  $('tnOk').disabled = true;
   await run(async () => {
-    const r = await api('collectDebt', { MaKH: ma, SoTien: v, HinhThuc: $('tnHt').value, GhiChu: $('tnGc').value });
+    const r = await api('collectDebt', { MaKH: ma, TienMat: tm, ChuyenKhoan: ck, GhiChu: $('tnGc').value, TraTruoc: du });
     const c = S.customers.find(x => x.MaKH === ma); c.No = r.No; if (S.kh && S.kh.MaKH === ma) { S.kh = c; renderKhInfo(); }
-    toast(`Đã lập ${r.phieu.MaPhieu}: thu ${money(v)}. Còn nợ ${money(r.No)}`);
-    const doc = { kind: 'PT', phieu: r.phieu, customer: c };
+    const doc = { kind: 'PT', phieu: r.phieu, customer: c }; S.lastDoc = doc;
     if (print) printDoc(doc, paper);
     if (S.screen === 'hoadon') loadDocs();
     if (S.screen === 'khach') renderCustomers();
-    previewDoc(doc, paper);
+    if (S.screen === 'thuno') tnRender();
+    if (S.screen === 'khach') khOpen();
+    openModal(`<div class="c" style="padding:.6rem 0"><div style="font-size:3rem;line-height:1">💵</div><h3 style="margin-top:.4rem">Đã lập phiếu thu ${esc(r.phieu.MaPhieu)}</h3>
+      <div class="total grn-t">${money(r.phieu.SoTien)}</div><div class="mut">${esc(ptHT(r.phieu))}</div>
+      <div class="b" style="margin-top:.3rem">${esc(c.TenKH)} · ${r.No < 0 ? 'trả trước ' + money(-r.No) : 'còn nợ <span class="' + (r.No > 0 ? 'red-t' : 'grn-t') + '">' + money(r.No) + '</span>'}</div></div>
+      <label>Khổ in</label><select id="okPaper">${paperOpts(paper)}</select>
+      <div class="btns"><button class="sec" onclick="printDoc(S.lastDoc,$('okPaper').value)">${icon('print')} In</button><button class="sec" onclick="previewDoc(S.lastDoc,$('okPaper').value)">${icon('share')} Gửi / PDF</button></div>
+      <div class="btns" style="margin-top:.5rem"><button class="grn" onclick="closeModal()">Xong</button></div>`);
   });
+  if ($('tnOk')) $('tnOk').disabled = false;
+}
+/* Màn THU NỢ: tìm khách (ưu tiên khách đang nợ) → lập phiếu thu */
+function tnOpen() { $('tnQ').value = ''; tnRender(); setTimeout(() => { if (matchMedia('(min-width:700px)').matches) $('tnQ').focus(); }, 80); }
+function tnRender() {
+  const raw = $('tnQ').value, all = $('tnAll').checked;
+  let list = rankCustomers(raw, S.customers.filter(c => all || raw.trim() || c.No > 0), 200);
+  if (!raw.trim()) list.sort((a, b) => b.No - a.No);
+  const tong = S.customers.reduce((s, c) => s + Math.max(0, c.No), 0), nk = S.customers.filter(c => c.No > 0).length;
+  $('tnSum').innerHTML = `<b>${nk}</b> khách đang nợ · tổng <b class="red-t">${money(tong)}</b>`;
+  S.tnList = list;
+  $('tnList').innerHTML = list.map((c, i) => `<div class="list-item${i === 0 && raw.trim() ? ' on' : ''}" onclick="openCollect('${esc(c.MaKH)}')">
+    <div><div class="t">${esc(c.TenKH)}</div><div class="mut">${esc(c.SoDienThoai || '')}${c.SoDienThoai ? ' · ' : ''}${esc(c.MaKH)}</div></div>
+    <div class="r">${c.No > 0 ? `<div class="b red-t">${money(c.No)}</div>` : c.No < 0 ? `<div class="grn-t">trả trước ${money(-c.No)}</div>` : '<span class="badge grn">Hết nợ</span>'}<button class="sm grn" style="margin-top:.3rem">💵 Thu nợ</button></div></div>`).join('')
+    || `<div class="empty">${raw.trim() ? 'Không tìm thấy khách “' + esc(raw) + '”' : 'Không có khách nào đang nợ 🎉'}</div>`;
 }
 
 /* ================= HÀNG HOÁ ================= */
@@ -2014,16 +2201,19 @@ async function genAllBarcodes() {
 /* ===== In tem mã vạch: tên, giá, mã vạch ===== */
 const LABELS = { '50x30': [50, 30], '40x30': [40, 30], '35x22': [35, 22], 'A4': [70, 37] };
 function openLabels(mas) {
-  S.lbl = mas || spFiltered().map(p => p.MaSP);
+  S.lbl = mas || spFiltered().map(p => p.MaSP); S.lblQ = {}; S.lbl.forEach(m => S.lblQ[m] = 1);
   const L = S.lbl.map(m => S.products.find(p => p.MaSP === m)).filter(Boolean), miss = L.filter(p => !p.MaVach).length;
   openModal(`<h3>In tem mã vạch (${L.length} mặt hàng)</h3>
     ${miss ? `<div class="mut org-t">${miss} hàng chưa có mã vạch${can('sua_hang') ? ` – <a href="#" onclick="closeModal();genAllBarcodes();return false">tạo mã tự động</a>` : ''} (tem vẫn in mã hàng dạng Code 128).</div>` : ''}
     <div class="row"><div><label>Khổ tem</label><select id="lbSize" onchange="lbPrev()">${Object.keys(LABELS).map(k => `<option value="${k}" ${k === (ls('bh_lbl') || '50x30') ? 'selected' : ''}>${k === 'A4' ? 'Giấy A4 (24 tem 70×37mm)' : 'Tem cuộn ' + k.replace('x', '×') + 'mm'}</option>`).join('')}</select></div>
-      <div><label>Số tem mỗi hàng</label><input id="lbN" type="number" min="1" max="200" value="1" oninput="lbPrev()"></div></div>
+      <div><label>Số bản in (in lặp cả bộ)</label><div class="qty"><button class="sec" onclick="lbStep('lbN',-1)">−</button><input id="lbN" type="number" min="1" max="50" value="1" oninput="lbPrev()"><button class="sec" onclick="lbStep('lbN',1)">+</button></div></div></div>
+    <label>Số tem từng mặt hàng</label>
+    <div class="row" style="margin:.2rem 0 .4rem;gap:.4rem;flex-wrap:wrap"><span class="mut">Đặt tất cả:</span>${[1, 2, 5, 10].map(n => `<button class="sec sm auto" onclick="lbAll(${n})">${n}</button>`).join('')}<button class="sec sm auto" onclick="lbAll('ton')">= tồn kho</button></div>
+    <div class="lbqty" id="lbQty"></div>
     <div class="row"><div><label>Giá in trên tem</label><select id="lbGia" onchange="lbPrev()"><option value="LE">Giá lẻ</option><option value="LESI">Giá lẻ + giá sỉ</option><option value="0">Không in giá</option></select></div>
       <div><label>Tên cửa hàng</label><select id="lbShop" onchange="lbPrev()"><option value="1">Có</option><option value="0">Không</option></select></div></div>
     <div class="lbprev" id="lbPrev"></div>
-    <div class="btns"><button class="sec" onclick="closeModal()">Đóng</button><button onclick="printLabels()">${icon('print')} In tem</button></div>`, true);
+    <div class="btns"><span class="b auto" id="lbTot" style="align-self:center"></span><button class="sec" onclick="closeModal()">Đóng</button><button onclick="printLabels()">${icon('print')} In tem</button></div>`, true);
   lbPrev();
 }
 function labelHTML(p, o) {
@@ -2037,14 +2227,22 @@ const LBL_CSS = `.lbl{box-sizing:border-box;padding:1.2mm 1.6mm;display:flex;fle
   .lbl .ln{font-size:2.7mm;font-weight:700;line-height:1.15;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-align:center}
   .lbl .lp{font-size:3.3mm;font-weight:800;text-align:center;white-space:nowrap}.lbl .lp small{font-size:2.2mm;font-weight:600}
   .lbl .lb{flex:1;min-height:6mm;margin-top:.6mm}.lbl .lb svg{width:100%!important;height:100%!important}`;
-function lbOpts() { const o = { size: $('lbSize').value, n: Math.max(1, Math.min(200, num($('lbN').value) || 1)), gia: $('lbGia').value, shop: $('lbShop').value === '1' }; ls('bh_lbl', o.size); return o; }
-function lbPrev() {
+function lbStep(id, d) { $(id).value = Math.max(1, (num($(id).value) || 1) + d); lbPrev(); }
+function lbAll(n) { S.lbl.forEach(m => { const p = S.products.find(x => x.MaSP === m); S.lblQ[m] = n === 'ton' ? Math.max(0, Math.ceil(num(p && p.TonKho))) : n; }); lbPrev(); }
+function lbSet(m, v) { S.lblQ[m] = Math.max(0, Math.min(500, Math.round(num(v)))); lbPrev(true); }
+function lbOpts() { const o = { size: $('lbSize').value, n: Math.max(1, Math.min(50, num($('lbN').value) || 1)), gia: $('lbGia').value, shop: $('lbShop').value === '1' }; ls('bh_lbl', o.size); return o; }
+function lbPrev(keepList) {
   const o = lbOpts(), L = S.lbl.map(m => S.products.find(p => p.MaSP === m)).filter(Boolean);
+  if (!keepList) $('lbQty').innerHTML = L.map(p => `<div class="lbrow"><div class="m"><b>${esc(p.TenSP)}</b><div class="mut">${esc(p.MaVach || p.MaSP)}${p.TonKho !== null ? ' · tồn ' + qtyStr(p.TonKho) : ''}</div></div>
+    <div class="qty sm"><button class="sec" onclick="lbSet('${esc(p.MaSP)}',${(S.lblQ[p.MaSP] || 0) - 1});lbPrev()">−</button><input type="number" min="0" value="${S.lblQ[p.MaSP] || 0}" oninput="lbSet('${esc(p.MaSP)}',this.value)"><button class="sec" onclick="lbSet('${esc(p.MaSP)}',${(S.lblQ[p.MaSP] || 0) + 1});lbPrev()">+</button></div></div>`).join('');
+  const tot = L.reduce((s, p) => s + (S.lblQ[p.MaSP] || 0), 0) * o.n;
+  $('lbTot').textContent = `Tổng: ${tot} tem${o.n > 1 ? ` (${o.n} bản)` : ''}`;
   $('lbPrev').innerHTML = `<style>${LBL_CSS}.lbprev .lbl{border:1px dashed #aaa;margin:.3rem;display:inline-flex}</style>` + L.slice(0, 6).map(p => labelHTML(p, o)).join('') + (L.length > 6 ? `<div class="mut">… và ${L.length - 6} hàng nữa</div>` : '');
 }
 async function printLabels() {
   const o = lbOpts(), L = S.lbl.map(m => S.products.find(p => p.MaSP === m)).filter(Boolean), all = [];
-  L.forEach(p => { for (let i = 0; i < o.n; i++) all.push(labelHTML(p, o)); });
+  for (let c = 0; c < o.n; c++) L.forEach(p => { for (let i = 0; i < (S.lblQ[p.MaSP] || 0); i++) all.push(labelHTML(p, o)); });
+  if (!all.length) return toast('Chưa có tem nào để in – nhập số tem cho từng hàng', true);
   const [w, h] = LABELS[o.size];
   let ps = $('pageStyle'); if (!ps) { ps = document.createElement('style'); ps.id = 'pageStyle'; document.head.appendChild(ps); }
   ps.textContent = o.size === 'A4' ? '@page{size:A4 portrait;margin:6mm 0 0 0}' : `@page{size:${w}mm ${h}mm;margin:0}`;
@@ -2165,7 +2363,7 @@ async function saveConfig() {
 }
 function renderUI() {
   const fs = ls('bh_fs') || '15', th = document.documentElement.dataset.theme, tm = tapMode();
-  $('tapSeg').innerHTML = [['add', '⚡ Thêm ngay (1 chạm)'], ['open', 'Mở bảng chọn']].map(([v, t]) => `<button class="${v === tm ? 'on' : ''}" onclick="ls('bh_tap','${v}');renderUI()">${t}</button>`).join('');
+  $('tapSeg').innerHTML = [['open', 'Mở ô ĐVT + số lượng'], ['add', '⚡ Thêm ngay (1 chạm)']].map(([v, t]) => `<button class="${v === tm ? 'on' : ''}" onclick="ls('bh_tap','${v}');renderUI()">${t}</button>`).join('');
   $('fsSeg').innerHTML = FONT_SIZES.map(([v, t]) => `<button class="${v === fs ? 'on' : ''}" onclick="applyFont('${v}')" style="font-size:${v / 15}rem">${t}</button>`).join('');
   $('themeList').innerHTML = THEMES.map(([k, n]) => `<button class="theme-opt ${k === th ? 'on' : ''}" data-theme="${k}" onclick="applyTheme('${k}')">
     <div class="pv" style="background:var(--hdr)">${UI_CT(false)}</div><div class="nm" style="background:var(--card);color:var(--txt)"><span style="display:inline-block;width:.7rem;height:.7rem;border-radius:50%;background:var(--pri);margin-right:.4rem"></span>${n}</div></button>`).join('');
@@ -2342,7 +2540,7 @@ function exportDocs() {
   const rows = t === 'HD'
     ? [['Mã HĐ', 'Thời gian', 'Khách hàng', 'SĐT', 'Nhân viên', 'Tiền hàng', 'Chiết khấu', 'Tổng cộng', 'Tiền mặt', 'Chuyển khoản', 'Ghi nợ', 'Trả hàng', 'Trạng thái', 'Ghi chú'],
        ...L.map(o => [o.MaDon, dt(o.ThoiGian), o.TenKH, o.SoDienThoai, o.NhanVien, num(o.TongTienHang), num(o.ChietKhau), num(o.TongCong), num(o.TienMat), num(o.ChuyenKhoan), num(o.GhiNo), num(o.TraHang), o.TrangThai === 'HUY' ? 'Đã huỷ' : 'Hoàn thành', o.GhiChu || ''])]
-    : t === 'PT' ? [['Mã phiếu', 'Thời gian', 'Khách hàng', 'SĐT', 'Số tiền', 'Hình thức', 'Người thu', 'Ghi chú'], ...L.map(p => [p.MaPhieu, dt(p.ThoiGian), p.TenKH, p.SoDienThoai, num(p.SoTien), p.HinhThuc === 'CK' ? 'Chuyển khoản' : 'Tiền mặt', p.NhanVien, p.GhiChu || ''])]
+    : t === 'PT' ? [['Mã phiếu', 'Thời gian', 'Khách hàng', 'SĐT', 'Số tiền', 'Hình thức', 'Người thu', 'Ghi chú'], ...L.map(p => [p.MaPhieu, dt(p.ThoiGian), p.TenKH, p.SoDienThoai, num(p.SoTien), ptHT(p), p.NhanVien, p.GhiChu || ''])]
     : [['Mã phiếu', 'Thời gian', 'Theo HĐ', 'Khách hàng', 'SĐT', 'Tổng hoàn', 'Hình thức', 'Nhân viên', 'Lý do'], ...L.map(p => [p.MaPhieu, dt(p.ThoiGian), p.MaDon, p.TenKH, p.SoDienThoai, num(p.TongTien), { TM: 'Tiền mặt', CK: 'Chuyển khoản', CN: 'Trừ công nợ' }[p.HinhThuc], p.NhanVien, p.GhiChu || ''])];
   downloadBlob(makeXlsx([{ name: { HD: 'Hoá đơn', PT: 'Phiếu thu', TH: 'Trả hàng' }[t], rows }]), `${{ HD: 'HoaDon', PT: 'PhieuThu', TH: 'TraHang' }[t]}_${stamp()}.xlsx`);
 }
@@ -2549,13 +2747,13 @@ function buildBlocks(doc, paper, k, qrImg) {
     if (thermal) dash(); else gap(1.5);
     text('Lý do thu: Thanh toán công nợ' + (p.GhiChu ? ' – ' + p.GhiChu : '')); gap(1.5);
     text('Số tiền: ' + money(p.SoTien) + ' đ', { b: true, al: 'c', sz: 1.5 }); gap(1);
-    text('Bằng chữ: ' + docSo(p.SoTien), { i: true }); text('Hình thức: ' + (p.HinhThuc === 'CK' ? 'Chuyển khoản' : 'Tiền mặt'));
+    text('Bằng chữ: ' + docSo(p.SoTien), { i: true }); text('Hình thức: ' + ptHT(p));
     if (p.NoTruoc !== undefined) { gap(1); kv('Nợ trước khi thu', money(p.NoTruoc)); kv('Còn nợ lại', money(p.NoSau), { b: true }); }
     if (!thermal) { gap(3); sign('Người nộp tiền', 'Người thu tiền'); }
     thanks();
   } else {
     const p = doc.phieu, items = doc.items || [];
-    info([['Số phiếu', p.MaPhieu], ['Ngày', dt(p.ThoiGian)], ['Theo hoá đơn', p.MaDon], ['Khách hàng', p.TenKH], ['Nhân viên', p.NhanVien], ['Điện thoại', kh.SoDienThoai]]);
+    info([['Số phiếu', p.MaPhieu], ['Ngày', dt(p.ThoiGian)], ['Theo hoá đơn', p.MaDon || 'Không theo HĐ'], ['Khách hàng', p.TenKH], ['Nhân viên', p.NhanVien], ['Điện thoại', kh.SoDienThoai]]);
     if (thermal) { dash(); items.forEach(l => { text(l.TenSP); kv(`${qtyStr(l.SoLuong)} ${l.DonVi} × ${money(l.DonGia)}`, money(l.ThanhTien)); }); dash(); }
     else { gap(1); table(['STT', 'Tên hàng', 'ĐVT', 'SL trả', 'Đơn giá', 'Thành tiền'], [.07, .43, .09, .09, .15, .17], ['c', 'l', 'c', 'r', 'r', 'r'],
       items.map((l, i) => [String(i + 1), l.TenSP, l.DonVi, qtyStr(l.SoLuong), money(l.DonGia), money(l.ThanhTien)])); gap(1); }
