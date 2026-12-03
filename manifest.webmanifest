@@ -4,6 +4,11 @@
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
+ "display_override": [
+  "standalone",
+  "fullscreen"
+ ],
+ "orientation": "any",
  "background_color": "#eef7f8",
  "theme_color": "#0a8f9c",
  "lang": "vi",
