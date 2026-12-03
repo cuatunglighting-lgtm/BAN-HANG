@@ -131,6 +131,7 @@ button.org{background:var(--org);color:#fff}
 .lbrow{display:flex;align-items:center;gap:.6rem;padding:.45rem 0;border-bottom:1px solid var(--bd)}.lbrow:last-child{border-bottom:0}.lbrow .m{flex:1;min-width:0}
 .qty.sm{flex:0 0 auto}.qty.sm button{min-width:2.2rem;padding:.3rem}.qty.sm input{width:3.6rem;text-align:center;padding:.3rem}
 .khthu{width:100%;margin-bottom:.7rem;font-size:1.1rem;white-space:normal;display:flex;flex-direction:column;align-items:center;gap:.15rem;line-height:1.2}.khthu span{font-weight:600;opacity:.9;font-size:.82rem;text-transform:none}
+.qdl{font-size:.8rem;color:var(--accT);font-weight:600;margin-top:.15rem}
 .hmr{display:flex;align-items:center;gap:.45rem}
 .gear{width:2.3rem;height:2.3rem;padding:0;border-radius:.7rem;display:inline-flex;align-items:center;justify-content:center;background:rgba(255,255,255,.16);color:var(--hdrInk);border:1px solid rgba(255,255,255,.3);flex:0 0 auto}
 .gear svg{width:1.2rem;height:1.2rem}.gear.on{background:rgba(255,255,255,.32)}
@@ -522,6 +523,7 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
         </div>
         <div class="row" style="margin-top:.55rem" id="spImpRow"><button class="sec" onclick="openImport()">⬆ Nhập từ Excel</button><button class="sec" id="spExport" onclick="exportProducts()">⬇ Xuất Excel</button></div>
         <div class="row" style="margin-top:.55rem" id="spBcRow"><button class="sec" onclick="openLabels()">🏷 In tem mã vạch</button><button class="sec" id="spGenBc" onclick="genAllBarcodes()">▦ Tạo mã vạch còn thiếu</button></div>
+        <div class="row" style="margin-top:.55rem" id="spQdRow"><button class="sec" onclick="applyQDAll()">⇄ Áp quy ước quy đổi (VD 1 Ống = 4 M) cho hàng chưa có</button></div>
         <div class="row" style="margin-top:.55rem">
           <select id="spGroup" onchange="renderProducts()"></select>
           <select id="spFilter" onchange="renderProducts()"><option value="">Tất cả</option><option value="het">Hết / âm kho</option><option value="ngung">Ngừng bán</option></select>
@@ -938,10 +940,11 @@ function prodIndex(p) {
 /** Danh sách ĐVT cho ô xổ: ĐVT của hàng trước, rồi ĐVT thông dụng */
 /** ĐVT cho ô xổ: chỉ ĐVT của mặt hàng (ĐVT chính + ĐVT quy đổi nếu có), thêm "Khác…" để tự nhập.
  *  Hàng chưa có trong danh mục: danh sách ĐVT thông dụng. Chỉ hiện tên ĐVT, không kèm giá. */
-function unitOpts(p, cur) {
+function unitOpts(p, cur, _priced, short) {
   const own = p ? units(p) : UNITS.slice();
   if (cur && !own.some(u => norm(u) === norm(cur))) own.push(cur);
-  return own.map(u => `<option value="${esc(u)}" ${norm(u) === norm(cur) ? 'selected' : ''}>${esc(u)}</option>`).join('') + '<option value="__">Khác… (tự nhập)</option>';
+  const lab = u => short || !p || !num(p.TiLeQD) || !p.DonViQD ? esc(u) : isQD(p, u) ? `${esc(u)} (${qtyStr(p.TiLeQD)} ${esc(u)} = 1 ${esc(p.DonVi)})` : norm(u) === norm(p.DonVi) ? `${esc(u)} (1 ${esc(u)} = ${qtyStr(p.TiLeQD)} ${esc(p.DonViQD)})` : esc(u);
+  return own.map(u => `<option value="${esc(u)}" ${norm(u) === norm(cur) ? 'selected' : ''}>${lab(u)}</option>`).join('') + '<option value="__">Khác… (tự nhập)</option>';
 }
 const units = p => p ? [p.DonVi, ...(p.DonViQD && p.TiLeQD ? [p.DonViQD] : [])].filter(Boolean) : [];
 const isQD = (p, dv) => !!(p && p.DonViQD && num(p.TiLeQD) > 0 && norm(dv) === norm(p.DonViQD) && norm(dv) !== norm(p.DonVi));
@@ -1265,7 +1268,7 @@ const pkUnitCur = () => S.pk.unit === '__' ? ($('pkUnitX').value.trim() || 'Cái
 function pkUnit(u) {
   S.pk.unit = u;
   $('pkUnitX').classList.toggle('hide', u !== '__'); if (u === '__') $('pkUnitX').focus();
-  if (S.pk.p && u !== '__' && !S.pk.manual) $('pkPrice').value = priceFor(S.pk.p, u, S.pk.gia);
+  if (S.pk.p && u !== '__') { S.pk.manual = false; $('pkPrice').value = priceFor(S.pk.p, u, S.pk.gia); } // giá luôn theo ĐVT vừa chọn
   pkCalc();
 }
 function pkCalc() {
@@ -1328,7 +1331,7 @@ function renderCart() {
   $('cartLines').innerHTML = S.cart.length ? S.cart.map((l, i) => `
     <div class="cline cl2">
       <div class="h"><div class="m" onclick="pickProduct('${esc(l.MaSP)}',${i})"><div class="t">${i + 1}. ${esc(l.TenSP)} ${l.moi ? '<span class="badge org">mới</span>' : ''}</div>
-          ${l.DonGia ? '' : '<span class="badge red pz">chưa có giá</span>'}</div>
+          ${l.DonGia ? '' : '<span class="badge red pz">chưa có giá</span>'}${(() => { const p = l.MaSP && S.products.find(x => x.MaSP === l.MaSP); return p && isQD(p, p.DonViQD) ? `<div class="qdl">1 ${esc(p.DonVi)} = ${qtyStr(p.TiLeQD)} ${esc(p.DonViQD)}<span class="pz"> · ${money(priceFor(p, p.DonVi, l.Gia))}/${esc(p.DonVi)} · ${money(priceFor(p, p.DonViQD, l.Gia))}/${esc(p.DonViQD)}</span>${norm(l.DonVi) === norm(p.DonViQD) ? ` · ${qtyStr(l.SoLuong)} ${esc(l.DonVi)} = ${qtyStr(num(l.SoLuong) / num(p.TiLeQD))} ${esc(p.DonVi)}` : norm(l.DonVi) === norm(p.DonVi) ? ` · = ${qtyStr(num(l.SoLuong) * num(p.TiLeQD))} ${esc(p.DonViQD)}` : ''}</div>` : ''; })()}</div>
         <button class="x" title="Xoá hàng này" onclick="rmLineAsk(${i})">✕</button></div>
       <div class="b"><select class="lu" title="Đơn vị tính" onchange="lineUnit(${i},this)">${unitOpts(l.MaSP && S.products.find(x => x.MaSP === l.MaSP), l.DonVi, false, true)}</select><div class="step"><button onclick="lineStep(${i},-1)">−</button><input type="number" inputmode="decimal" step="any" min="0" value="${num(l.SoLuong)}" onfocus="this.select()" onchange="lineQty(${i},this.value)"><button onclick="lineStep(${i},1)">+</button></div>
         ${l.MaSP && hasSi(S.products.find(x => x.MaSP === l.MaSP)) ? `<select class="lg pz" title="Loại giá" onchange="lineGia(${i},this.value)"><option value="LE" ${!l.manual && l.Gia !== 'SI' ? 'selected' : ''}>Lẻ</option><option value="SI" ${!l.manual && l.Gia === 'SI' ? 'selected' : ''}>Sỉ</option><option value="TU" ${l.manual ? 'selected' : ''}>Tự nhập</option></select>` : ''}
@@ -1344,7 +1347,10 @@ function lineUnit(i, sel) {
   const l = S.cart[i]; if (!l) return; let u = sel.value;
   if (u === '__') { u = (prompt('Nhập đơn vị tính:', '') || '').trim(); if (!u) { renderCart(); return; } }
   const p = l.MaSP && S.products.find(x => x.MaSP === l.MaSP);
-  l.DonVi = u; if (p && !l.manual) l.DonGia = priceFor(p, u, l.Gia);
+  l.DonVi = u;
+  // Đổi sang ĐVT của hàng (VD Ống ↔ M) → giá luôn cập nhật theo ĐVT mới (lẻ/sỉ giữ như dòng đang chọn)
+  if (p && units(p).some(x => norm(x) === norm(u))) { l.manual = false; l.DonGia = priceFor(p, u, l.Gia); toast(`Giá theo ${u}: ${money(l.DonGia)}`); }
+  else if (p) l.manual = true;
   const dup = S.cart.findIndex((x, j) => j !== i && x.MaSP && x.MaSP === l.MaSP && norm(x.DonVi) === norm(u) && x.DonGia === l.DonGia);
   if (dup >= 0) { S.cart[dup].SoLuong = Math.round((num(S.cart[dup].SoLuong) + num(l.SoLuong)) * 1000) / 1000; S.cart.splice(i, 1); toast('Đã gộp vào dòng cùng ĐVT'); }
   renderCart(); searchProducts();
@@ -1908,7 +1914,7 @@ function rtRender() {
 }
 function rtUnit(i, u) { const l = S.rt.lines[i], p = l.MaSP && S.products.find(x => x.MaSP === l.MaSP);
   if (u === '__') { u = (prompt('Nhập đơn vị tính:', '') || '').trim(); if (!u) return rtRender(); }
-  l.DonVi = u; if (p && !l.manual) l.DonGia = unitPrice(p, u, !!(S.rt.kh && S.rt.kh.LoaiGia === 'SI')); rtRender(); }
+  l.DonVi = u; if (p && units(p).some(x => norm(x) === norm(u))) { l.manual = false; l.DonGia = unitPrice(p, u, !!(S.rt.kh && S.rt.kh.LoaiGia === 'SI')); } rtRender(); }
 function rtQty(i, v) { const q = Math.round(num(v) * 1000) / 1000; if (q > 0) S.rt.lines[i].SoLuong = q; else toast('Bấm ✕ để bỏ hàng', true); rtRender(); }
 function rtCalc() {
   const t = S.rt.lines.reduce((s, l) => s + Math.round(num(l.SoLuong) * num(l.DonGia)), 0), k = S.rt.kh, ht = $('rtHT').value;
@@ -2139,7 +2145,7 @@ function spOpen() {
   $('spExport').classList.toggle('hide', !can('xuat_file'));
   $('spImpRow').firstElementChild.classList.toggle('hide', !can('sua_hang'));
   $('spImpRow').classList.toggle('hide', !can('sua_hang') && !can('xuat_file'));
-  $('spGenBc').classList.toggle('hide', !can('sua_hang'));
+  $('spGenBc').classList.toggle('hide', !can('sua_hang')); $('spQdRow').classList.toggle('hide', !can('sua_hang'));
   const gs = [...new Set(S.products.map(p => p.NhomHang).filter(Boolean))].sort(), cur = $('spGroup').value;
   $('spGroup').innerHTML = `<option value="">Mọi nhóm hàng</option>` + gs.map(g => `<option ${g === cur ? 'selected' : ''}>${esc(g)}</option>`).join('');
   renderProducts();
@@ -2192,13 +2198,24 @@ function openProduct(ma) {
     <label style="display:flex;gap:.5rem;align-items:center;color:var(--txt)"><input type="checkbox" id="pHd" ${p.HoatDong ? 'checked' : ''} ${dis}> Đang kinh doanh</label>
     <div class="btns">${ma && can('xoa_du_lieu') ? `<button class="red" onclick="delProduct('${esc(ma)}')">Xoá</button>` : ''}<button class="sec" onclick="closeModal()">${edit ? 'Huỷ' : 'Đóng'}</button>${edit ? `<button onclick="saveProduct(${ma ? 'false' : 'true'})">Lưu</button>` : ''}</div>`);
   if (!edit) { $('pDv').disabled = true; }
-  pMvPrev(); $('pDv').addEventListener('change', pQdHint); $('pGl').addEventListener('input', pQdHint); $('pGs').addEventListener('input', pQdHint);
+  pMvPrev(); $('pDv').addEventListener('change', () => { pQdAuto(); pQdHint(); }); $('pGl').addEventListener('input', pQdHint); $('pGs').addEventListener('input', pQdHint);
   pQdHint();
 }
 function pMvPrev() { const v = $('pMv').value.trim(), ma = $('pMa').value.trim();
   $('pMvPrev').innerHTML = v ? `${barcodeSvg(v, { h: 34, w: '12rem' })}${ma ? `<button class="sec sm auto" type="button" onclick="openLabels(['${esc(ma)}'])">🏷 In tem</button>` : ''}` : '<span class="mut">Chưa có mã vạch – khi lưu hàng mới, app tự tạo mã EAN-13 (đầu 20).</span>'; }
 async function genOneBarcode(ma) {
   await run(async () => { const r = await api('genBarcodes', { MaSP: ma }); if (r.products[0]) { setProducts(S.products.map(p => p.MaSP === ma ? r.products[0] : p)); $('pMv').value = r.products[0].MaVach; pMvPrev(); toast('Đã tạo mã vạch ' + r.products[0].MaVach); } else toast('Hàng đã có mã vạch'); });
+}
+/* Quy ước quy đổi chung: mọi hàng ĐVT X chưa có quy đổi → 1 X = N Y */
+async function applyQDAll() {
+  const dv = (prompt('Áp quy ước cho hàng có ĐVT chính là:', 'Ống') || '').trim(); if (!dv) return;
+  const qd = (prompt(`Đơn vị quy đổi của ${dv}:`, 'M') || '').trim(); if (!qd) return;
+  const tl = num(prompt(`1 ${dv} = bao nhiêu ${qd}?`, '4')); if (!(tl > 0)) return toast('Tỉ lệ không hợp lệ', true);
+  const n = S.products.filter(p => norm(p.DonVi) === norm(dv) && !(p.DonViQD && num(p.TiLeQD) > 0)).length;
+  if (!n) return toast(`Không có hàng ĐVT “${dv}” nào chưa có quy đổi`);
+  if (!confirm(`Áp “1 ${dv} = ${qtyStr(tl)} ${qd}” cho ${n} mặt hàng chưa có quy đổi?\nGiá theo ${qd} sẽ tự tính = giá ${dv} ÷ ${qtyStr(tl)} (có thể sửa riêng từng hàng).`)) return;
+  await run(async () => { const r = await api('applyQD', { DonVi: dv, DonViQD: qd, TiLeQD: tl }); const m = {}; r.products.forEach(p => m[p.MaSP] = p);
+    setProducts(S.products.map(p => m[p.MaSP] || p)); toast(`Đã áp quy ước cho ${r.count} mặt hàng`); spOpen(); });
 }
 async function genAllBarcodes() {
   const n = S.products.filter(p => !String(p.MaVach || '').trim()).length; if (!n) return toast('Tất cả hàng đã có mã vạch');
@@ -2256,6 +2273,12 @@ async function printLabels() {
   $('printArea').innerHTML = `<style>${LBL_CSS}.lbgrid{display:grid;grid-template-columns:repeat(3,70mm);justify-content:center}.lbone .lbl{break-after:page;page-break-after:always}</style>` +
     (o.size === 'A4' ? `<div class="lbgrid">${all.join('')}</div>` : `<div class="lbone">${all.join('')}</div>`);
   setTimeout(() => window.print(), 120);
+}
+/** Quy ước: chọn ĐVT chính là Ống mà chưa có quy đổi → tự điền 1 Ống = 4 M */
+function pQdAuto() {
+  if (norm(unitVal('pDv')) === 'ong' && !$('pQdDv').value && !$('pQdTl').value) {
+    $('pQdDv').value = 'M'; $('pQdTl').value = 4; $('pQdBox').open = true; toast('Quy ước: 1 Ống = 4 M (sửa được)');
+  }
 }
 function pQdHint() {
   const base = unitVal('pDv'), dv = $('pQdDv').value.trim() || 'ĐV quy đổi', tl = num($('pQdTl').value);
