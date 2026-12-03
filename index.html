@@ -130,6 +130,19 @@ main{padding:.8rem;max-width:1200px;margin:0 auto;padding-bottom:calc(6rem + var
 .search{position:relative}.search>svg{position:absolute;left:.8rem;top:50%;transform:translateY(-50%);width:1.25rem;height:1.25rem;color:var(--mut)}
 .search input{padding-left:2.6rem}
 .search.big input{min-height:3.1rem;font-size:1.08rem;border-radius:.8rem;box-shadow:var(--shadow)}
+.sug{position:absolute;left:0;right:0;top:calc(100% + .3rem);z-index:30;background:var(--card);border:1px solid var(--bd);border-radius:.9rem;box-shadow:0 12px 32px rgba(0,0,0,.18);max-height:min(60vh,26rem);overflow:auto;padding:.25rem}
+.sug .it{display:flex;gap:.6rem;align-items:center;padding:.6rem .7rem;border-radius:.65rem;cursor:pointer}
+.sug .it.on,.sug .it:hover{background:var(--soft)}
+.sug .it .m{flex:1;min-width:0}.sug .it .t{font-weight:600;line-height:1.25}.sug .it .t mark{background:none;color:var(--pri);font-weight:800}
+.sug .it .d{font-size:.8rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sug .it .p{text-align:right;font-size:.85rem;white-space:nowrap}.sug .it .p b{display:block;font-size:.95rem}
+.sug .foot{padding:.45rem .7rem;font-size:.8rem;color:var(--mut)}
+.uchips{display:flex;gap:.45rem;flex-wrap:wrap}.uchips button{flex:1 1 4.5rem;min-height:3rem;font-size:1.05rem;font-weight:700;background:var(--soft);color:var(--txt);border:2px solid transparent}
+.uchips button.on{background:var(--pri);color:var(--priInk);border-color:var(--pri2)}
+.uchips button small{display:block;font-size:.72rem;font-weight:500;opacity:.85}
+.qdhint{margin-top:.35rem;font-size:.85rem;color:var(--accT);font-weight:600}
+.qty.big input{font-size:1.6rem;font-weight:800;text-align:center;min-height:3.4rem}.qty.big button{min-width:3.6rem;min-height:3.4rem;font-size:1.6rem}
+.pcard .u2{font-size:.78rem;color:var(--accT);font-weight:600}
 .search .clr{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);background:var(--soft);color:var(--mut);padding:.3rem .55rem;font-size:.9rem;border:0}
 .hscroll{display:flex;gap:.4rem;overflow-x:auto;padding:.55rem .05rem;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .hscroll::-webkit-scrollbar{display:none}
@@ -151,6 +164,17 @@ main{padding:.8rem;max-width:1200px;margin:0 auto;padding-bottom:calc(6rem + var
 .custrow .av{width:2.5rem;height:2.5rem;border-radius:50%;background:var(--tileIc);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex:0 0 auto}
 .custrow .m{flex:1;min-width:0}.custrow .m .t{font-weight:700}
 .cline{display:flex;gap:.5rem;align-items:center;padding:.65rem .1rem;border-bottom:1px solid var(--bd)}
+.cl2{display:block;padding:.6rem .1rem .7rem}
+.cl2 .h{display:flex;gap:.5rem;align-items:flex-start}.cl2 .h .m{flex:1;min-width:0;cursor:pointer}
+.cl2 .h .t{font-weight:600;line-height:1.28}.cl2 .un{display:inline-block;margin-top:.2rem;padding:.08rem .5rem;border-radius:99px;background:var(--soft);font-size:.82rem;font-weight:700;color:var(--accT)}
+.cl2 .x{flex:0 0 auto;width:2.1rem;height:2.1rem;padding:0;border-radius:50%;background:transparent;color:var(--mut);border:1px solid var(--bd);font-size:1rem;line-height:1}
+.cl2 .x:hover{background:#fde8e8;color:var(--red);border-color:var(--red)}
+.cl2 .b{display:flex;gap:.45rem;align-items:center;margin-top:.45rem;flex-wrap:wrap}
+.step input{width:3.8rem;border:0;border-radius:0;text-align:center;font-weight:800;padding:.3rem .1rem;min-height:0;background:var(--field);color:var(--txt)}
+.cl2 .pr{display:flex;align-items:center;gap:.25rem;flex:1 1 7rem;min-width:6.5rem}.cl2 .pr span{color:var(--mut)}
+.cl2 .pr input{text-align:right;padding:.35rem .5rem;min-height:0;font-weight:600}
+.cl2 .pr input.man{border-color:var(--org);color:var(--org)}
+.cl2 .tt{margin-left:auto;font-weight:800;min-width:5rem;text-align:right}
 .cline .m{flex:1;min-width:0;cursor:pointer}.cline .m .t{font-weight:600;line-height:1.25}.cline .q{font-size:.85rem;color:var(--mut)}
 .cline .tt{font-weight:700;min-width:5.2rem;text-align:right}
 .step{display:flex;align-items:center;border:1px solid var(--bd);border-radius:.6rem;overflow:hidden;flex:0 0 auto}
@@ -332,7 +356,8 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
         <div class="pane-pick">
           <div class="search big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="posSearch" placeholder="Tìm tên hàng, mã, mã vạch, hãng…" autocomplete="off" enterkeyhint="search">
-            <button class="clr hide" id="posClr" onclick="$('posSearch').value='';searchProducts();$('posSearch').focus()">✕</button></div>
+            <button class="clr hide" id="posClr" onclick="$('posSearch').value='';searchProducts();$('posSearch').focus()">✕</button>
+            <div class="sug hide" id="posSug" role="listbox"></div></div>
           <div class="hscroll" id="posGroups"></div>
           <div class="pgrid" id="posResults"></div>
         </div>
@@ -584,6 +609,7 @@ const dt = iso => { if (!iso) return ''; const p = new Intl.DateTimeFormat('en-G
 const can = p => !!(S.user && S.user.perms.includes(p));
 const canAny = (...ps) => ps.some(can);
 const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+try { S.freq = JSON.parse(ls('bh_freq') || '{}') || {}; } catch (e) { S.freq = {}; }
 
 let toastT;
 function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = err ? 'err' : ''; clearTimeout(toastT); toastT = setTimeout(() => t.className = 'hide', err ? 5000 : 2600); }
@@ -688,7 +714,44 @@ function refreshScreen() {
   if (k === 'hang') renderProducts();
   if (k === 'khach') renderCustomers();
 }
-function setProducts(list) { S.products = list.map(p => ({ ...p, _s: norm([p.MaSP, p.TenSP, p.NhomHang, p.ThuongHieu, p.MaVach].join(' ')) })); }
+function setProducts(list) { S.products = list.map(prodIndex); }
+/* Chỉ mục tìm kiếm: chuỗi không dấu, các từ, chữ cái đầu (VD "Ống PVC Bình Minh 27" -> "opbm27") */
+function prodIndex(p) {
+  const n = norm(p.TenSP), w = n.split(/[^a-z0-9]+/).filter(Boolean);
+  return { ...p, _s: norm([p.MaSP, p.TenSP, p.NhomHang, p.ThuongHieu, p.MaVach].join(' ')), _n: n, _w: w,
+    _i: w.map(x => /^\d/.test(x) ? x : x[0]).join(''), _x: norm([p.NhomHang, p.ThuongHieu].join(' ')) };
+}
+/* Quy đổi đơn vị: 1 DonVi = TiLeQD DonViQD (VD 1 Ống = 4 M) */
+const units = p => p ? [p.DonVi, ...(p.DonViQD && p.TiLeQD ? [p.DonViQD] : [])].filter(Boolean) : [];
+const isQD = (p, dv) => !!(p && p.DonViQD && num(p.TiLeQD) > 0 && norm(dv) === norm(p.DonViQD) && norm(dv) !== norm(p.DonVi));
+const qdFactor = (p, dv) => isQD(p, dv) ? 1 / num(p.TiLeQD) : 1;
+function unitPrice(p, dv, si) {
+  if (!p) return 0;
+  const base = si && num(p.GiaSi) > 0 ? num(p.GiaSi) : num(p.GiaLe);
+  if (!isQD(p, dv)) return base;
+  const q = si && num(p.GiaSiQD) > 0 ? num(p.GiaSiQD) : num(p.GiaLeQD);
+  return q > 0 ? q : Math.round(base / num(p.TiLeQD));
+}
+/* Tìm kiếm thông minh: không dấu, đầu từ, chữ cái đầu, mã/mã vạch; ưu tiên hàng hay bán */
+function rankProducts(raw, list, limit = 80) {
+  const qn = norm(raw).trim(), q = qn.split(/\s+/).filter(Boolean), qc = qn.replace(/\s+/g, '');
+  const freq = S.freq || {};
+  if (!q.length) return list.slice().sort((a, b) => (freq[b.MaSP] || 0) - (freq[a.MaSP] || 0) || a._n.localeCompare(b._n)).slice(0, limit);
+  const out = [];
+  for (const p of list) {
+    let sc = 0;
+    if (String(p.MaVach) === raw.trim() || norm(p.MaSP) === qn) sc = 1000;
+    else if (p._n.startsWith(qn)) sc = 500;
+    else if (q.every(t => p._w.some(w => w.startsWith(t)))) sc = 300 + (p._w[0].startsWith(q[0]) ? 50 : 0);
+    else if (qc.length >= 2 && p._i.startsWith(qc)) sc = 260;
+    else if (qc.length >= 2 && p._i.includes(qc)) sc = 200;
+    else if (q.every(t => p._s.includes(t))) sc = 120;
+    else continue;
+    out.push([sc + Math.min(40, (freq[p.MaSP] || 0) * 4) - p._n.length / 100, p]);
+  }
+  return out.sort((a, b) => b[0] - a[0]).slice(0, limit).map(x => x[1]);
+}
+function bumpFreq(ma) { if (!ma) return; S.freq = S.freq || {}; S.freq[ma] = (S.freq[ma] || 0) + 1; try { ls('bh_freq', JSON.stringify(S.freq)); } catch (e) {} }
 function forcePw(oldPw) {
   openModal(`<h3>Đặt mật khẩu mới</h3>
     <div class="mut">Tài khoản của bạn đang dùng mật khẩu mặc định hoặc do quản trị cấp. Vui lòng đặt mật khẩu riêng để tiếp tục.</div>
@@ -804,7 +867,7 @@ function renderGroups() {
   $('posGroups').querySelectorAll('button').forEach((b, i) => b.onclick = () => { S.posGroup = i ? gs[i - 1] : ''; renderGroups(); searchProducts(); });
   $('posGroups').classList.toggle('hide', !gs.length);
 }
-function priceFor(p) { return S.kh && S.kh.LoaiGia === 'SI' && num(p.GiaSi) > 0 ? num(p.GiaSi) : num(p.GiaLe); }
+function priceFor(p, dv) { return unitPrice(p, dv || p.DonVi, !!(S.kh && S.kh.LoaiGia === 'SI')); }
 function stockBadge(p) {
   if (p.TonKho === null || p.TonKho === undefined) return '';
   return `<span class="badge ${p.TonKho <= 0 ? 'red' : 'grn'}">Tồn ${qtyStr(p.TonKho)}</span>`;
@@ -813,32 +876,58 @@ function inCart(ma) { return S.cart.filter(l => l.MaSP === ma).reduce((s, l) => 
 function searchProducts() {
   const raw = $('posSearch').value, q = norm(raw).trim().split(/\s+/).filter(Boolean);
   $('posClr').classList.toggle('hide', !raw);
-  const list = S.products.filter(p => p.HoatDong && (!S.posGroup || p.NhomHang === S.posGroup) && q.every(t => p._s.includes(t))).slice(0, 80);
+  const list = rankProducts(raw, S.products.filter(p => p.HoatDong && (!S.posGroup || p.NhomHang === S.posGroup)), 80);
+  renderSug(raw);
   $('posResults').innerHTML = list.map(p => { const n = inCart(p.MaSP); return `
     <div class="pcard${n ? ' on' : ''}" data-ma="${esc(p.MaSP)}">${n ? `<span class="inq">${qtyStr(n)}</span>` : ''}
       <div class="n">${esc(p.TenSP)}</div>
       <div class="s">${esc(p.ThuongHieu || p.NhomHang || p.MaSP)}</div>
       <div>${stockBadge(p)}</div>
       <div class="pr"><b class="pz">${money(priceFor(p))}</b><span>/${esc(p.DonVi)}</span></div>
+      ${isQD(p, p.DonViQD) ? `<div class="u2">1 ${esc(p.DonVi)} = ${qtyStr(p.TiLeQD)} ${esc(p.DonViQD)}<span class="pz"> · ${money(priceFor(p, p.DonViQD))}/${esc(p.DonViQD)}</span></div>` : ''}
     </div>`; }).join('') +
     `<div class="pcard add" onclick="openCustomItem($('posSearch').value)"><div class="plus">＋</div><div>${raw ? 'Bán “' + esc(raw) + '”' : 'Hàng chưa có'}<br><span class="mut" style="font-weight:500">tự tạo mã khi lưu</span></div></div>` +
     (!list.length && !q.length ? '<div class="empty" style="grid-column:1/-1">Chưa có hàng hoá. Vào Hàng hoá → Nhập từ Excel, hoặc bán “Hàng chưa có”.</div>' : '');
 }
 $('posResults').addEventListener('click', e => { const c = e.target.closest('.pcard[data-ma]'); if (c) pickProduct(c.dataset.ma); });
-let posT; $('posSearch').addEventListener('input', () => { clearTimeout(posT); posT = setTimeout(searchProducts, 90); });
+let posT; $('posSearch').addEventListener('input', () => { S.sugI = 0; renderSug($('posSearch').value); clearTimeout(posT); posT = setTimeout(searchProducts, 120); });
+$('posSearch').addEventListener('focus', () => renderSug($('posSearch').value));
+$('posSearch').addEventListener('blur', () => setTimeout(() => $('posSug').classList.add('hide'), 180));
 $('posSearch').addEventListener('keydown', e => {
+  const box = $('posSug'), open = !box.classList.contains('hide'), n = (S.sugList || []).length;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (!open || !n) return; e.preventDefault(); S.sugI = (S.sugI + (e.key === 'ArrowDown' ? 1 : n - 1)) % n; paintSug(); return; }
+  if (e.key === 'Escape') { box.classList.add('hide'); return; }
   if (e.key !== 'Enter') return;
   const v = $('posSearch').value.trim(); if (!v) return;
   const exact = S.products.find(p => p.HoatDong && (String(p.MaVach) === v || String(p.MaSP).toLowerCase() === v.toLowerCase()));
-  if (exact) { addLine(exact, 1, exact.DonVi, priceFor(exact)); $('posSearch').value = ''; searchProducts(); return; }
-  const q = norm(v).split(/\s+/), list = S.products.filter(p => p.HoatDong && q.every(t => p._s.includes(t)));
-  if (list.length === 1) pickProduct(list[0].MaSP);
+  if (exact) { addLine(exact, 1, exact.DonVi, priceFor(exact)); $('posSearch').value = ''; box.classList.add('hide'); searchProducts(); return; }
+  if (open && n) { e.preventDefault(); sugPick(S.sugI || 0); }
 });
+/* Gợi ý nổi lên khi gõ chữ */
+const hl = (name, raw) => {
+  const q = norm(raw).trim().split(/\s+/).filter(Boolean); if (!q.length) return esc(name);
+  return name.split(/(\s+)/).map(w => { const nw = norm(w), t = q.find(x => nw.startsWith(x)); return t ? `<mark>${esc(w.slice(0, t.length))}</mark>${esc(w.slice(t.length))}` : esc(w); }).join('');
+};
+function renderSug(raw) {
+  const box = $('posSug'); if (!box) return;
+  if (!raw.trim() || document.activeElement !== $('posSearch')) { box.classList.add('hide'); S.sugList = []; return; }
+  S.sugList = rankProducts(raw, S.products.filter(p => p.HoatDong), 8);
+  if (S.sugI === undefined || S.sugI >= S.sugList.length) S.sugI = 0;
+  box.innerHTML = S.sugList.map((p, i) => { const n = inCart(p.MaSP); return `<div class="it" data-i="${i}" onmousedown="event.preventDefault()" onclick="sugPick(${i})">
+      <div class="m"><div class="t">${hl(p.TenSP, raw)}</div><div class="d">${esc([p.MaSP, p.ThuongHieu, p.NhomHang].filter(Boolean).join(' · '))}${n ? ` · <b style="color:var(--pri)">đã chọn ${qtyStr(n)}</b>` : ''}</div></div>
+      <div class="p"><b class="pz">${money(priceFor(p))}</b>${esc(units(p).join(' / '))}</div></div>`; }).join('') +
+    `<div class="it" onmousedown="event.preventDefault()" onclick="$('posSug').classList.add('hide');openCustomItem($('posSearch').value)"><div class="m"><div class="t">＋ Hàng chưa có: “${esc(raw.trim())}”</div><div class="d">tự tạo mã khi lưu</div></div></div>` +
+    `<div class="foot">↑↓ chọn · Enter mở · gõ chữ cái đầu cũng được (VD: <b>opbm</b> → Ống PVC Bình Minh)</div>`;
+  box.classList.remove('hide'); paintSug();
+}
+function paintSug() { $('posSug').querySelectorAll('.it[data-i]').forEach(e => e.classList.toggle('on', +e.dataset.i === S.sugI)); }
+function sugPick(i) { const p = (S.sugList || [])[i]; if (!p) return; $('posSug').classList.add('hide'); $('posSearch').blur(); pickProduct(p.MaSP); }
 
 function addLine(p, qty, unit, price) {
   const ex = S.cart.find(l => l.MaSP === p.MaSP && l.DonVi === unit && l.DonGia === price);
   if (ex) ex.SoLuong = Math.round((num(ex.SoLuong) + qty) * 1000) / 1000;
-  else S.cart.push({ MaSP: p.MaSP, TenSP: p.TenSP, DonVi: unit, SoLuong: qty, DonGia: price, manual: price !== priceFor(p) });
+  else S.cart.push({ MaSP: p.MaSP, TenSP: p.TenSP, DonVi: unit, SoLuong: qty, DonGia: price, manual: price !== priceFor(p, unit) });
+  bumpFreq(p.MaSP);
   renderCart(); searchProducts(); toast(`+${qtyStr(qty)} ${unit} – ${p.TenSP}`);
 }
 function unitSelect(id, cur, onch = 'pkCalc()') {
@@ -855,17 +944,19 @@ function pickProduct(ma, idx) {
   const p = S.products.find(x => x.MaSP === (line ? line.MaSP : ma)) || null;
   if (!p && !line) return;
   const price = line ? line.DonGia : priceFor(p), unit = line ? line.DonVi : p.DonVi, qty = line ? line.SoLuong : 1;
-  S.pk = { p, idx };
+  S.pk = { p, idx, unit, manual: line ? !!line.manual : false };
+  const us = units(p), known = us.some(u => norm(u) === norm(unit));
   openModal(`<h3>${esc(line ? line.TenSP : p.TenSP)}</h3>
     <div class="mut">${p ? esc(p.MaSP) + (p.ThuongHieu ? ' · ' + esc(p.ThuongHieu) : '') + ' ' + stockBadge(p) : 'Hàng mới – tự tạo mã khi lưu hoá đơn'}</div>
+    <label>Đơn vị tính</label>
+    <div class="uchips" id="pkUnits">${us.map(u => `<button type="button" class="${norm(u) === norm(unit) ? 'on' : ''}" data-u="${esc(u)}" onclick="pkUnit(this.dataset.u)">${esc(u)}<small class="pz">${money(priceFor(p, u))}</small></button>`).join('')}<button type="button" class="${known ? '' : 'on'}" data-u="__" onclick="pkUnit('__')">Khác…</button></div>
+    <input id="pkUnitX" class="${known ? 'hide' : ''}" value="${known ? '' : esc(unit)}" placeholder="Nhập đơn vị khác (VD: Cuộn, Hộp, Cây)" style="margin-top:.4rem" oninput="pkCalc()">
+    <div class="qdhint" id="pkQd"></div>
     <label>Số lượng</label>
-    <div class="qty"><button class="sec" onclick="pkStep(-1)">−</button><input id="pkQty" type="number" inputmode="decimal" step="any" min="0" value="${qty}" oninput="pkCalc()"><button class="sec" onclick="pkStep(1)">+</button></div>
-    <div class="chips" style="margin-top:.4rem">${[5, 10, 20, 50, 100].map(n => `<button class="sec" onclick="$('pkQty').value=${n};pkCalc()">${n}</button>`).join('')}</div>
-    <div class="row" style="align-items:flex-start">
-      <div><label>Đơn vị tính</label>${unitSelect('pkUnit', unit)}</div>
-      <div class="pz"><label>Đơn giá (đ)</label><input id="pkPrice" type="number" inputmode="numeric" min="0" value="${num(price)}" oninput="pkCalc()"></div>
-    </div>
-    ${p ? `<div class="pricechips pz"><button class="sec" onclick="$('pkPrice').value=${num(p.GiaLe)};pkCalc()">Giá lẻ ${money(p.GiaLe)}</button>${num(p.GiaSi) ? `<button class="sec" onclick="$('pkPrice').value=${num(p.GiaSi)};pkCalc()">Giá sỉ ${money(p.GiaSi)}</button>` : ''}</div>` : ''}
+    <div class="qty big"><button class="sec" onclick="pkStep(-1)">−</button><input id="pkQty" type="number" inputmode="decimal" step="any" min="0" value="${qty}" oninput="pkCalc()" onfocus="this.select()"><button class="sec" onclick="pkStep(1)">+</button></div>
+    <div class="chips" id="pkQuick" style="margin-top:.4rem"></div>
+    <div class="pz"><label>Đơn giá (đ) / <span id="pkUnitLbl">${esc(unit)}</span></label><input id="pkPrice" type="number" inputmode="numeric" min="0" value="${num(price)}" oninput="S.pk.manual=true;pkCalc()"></div>
+    <div class="pricechips pz" id="pkPriceChips"></div>
     <div id="pkWarn" class="red-t mut" style="margin-top:.35rem"></div>
     <div class="row total-line pz" style="margin-top:.8rem"><span class="b">Thành tiền</span><span class="r total" id="pkTotal">0</span></div>
     <div class="btns">
@@ -875,18 +966,39 @@ function pickProduct(ma, idx) {
   pkCalc();
 }
 function pkStep(d) { $('pkQty').value = Math.max(0, Math.round((num($('pkQty').value) + d) * 1000) / 1000); pkCalc(); }
+const pkUnitCur = () => S.pk.unit === '__' ? ($('pkUnitX').value.trim() || 'Cái') : S.pk.unit;
+function pkUnit(u) {
+  S.pk.unit = u;
+  $('pkUnits').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.u === u));
+  $('pkUnitX').classList.toggle('hide', u !== '__'); if (u === '__') $('pkUnitX').focus();
+  if (S.pk.p && u !== '__' && !S.pk.manual) $('pkPrice').value = priceFor(S.pk.p, u);
+  pkCalc();
+}
 function pkCalc() {
   const q = num($('pkQty').value), pr = num($('pkPrice').value), p = S.pk.p;
   $('pkTotal').textContent = money(q * pr);
+  if ($('pkUnits')) {
+    const u = pkUnitCur(); $('pkUnitLbl').textContent = u;
+    const qd = p && p.DonViQD && num(p.TiLeQD) > 0;
+    $('pkQd').innerHTML = !qd ? '' : isQD(p, u)
+      ? `1 ${esc(p.DonVi)} = ${qtyStr(p.TiLeQD)} ${esc(p.DonViQD)}${q > 0 ? ` · ${qtyStr(q)} ${esc(u)} = <b>${qtyStr(q / num(p.TiLeQD))} ${esc(p.DonVi)}</b>` : ''}`
+      : norm(u) === norm(p.DonVi) ? `1 ${esc(p.DonVi)} = ${qtyStr(p.TiLeQD)} ${esc(p.DonViQD)}${q > 0 ? ` · ${qtyStr(q)} ${esc(u)} = <b>${qtyStr(q * num(p.TiLeQD))} ${esc(p.DonViQD)}</b>` : ''}` : '';
+    const quick = isQD(p, u) ? [1, 2, 4, 6, 8, 10, 20, 50].map(n => n) : [1, 2, 5, 10, 20, 50, 100];
+    $('pkQuick').innerHTML = quick.map(n => `<button class="sec" onclick="$('pkQty').value=${n};pkCalc()">${n}</button>`).join('');
+    if (p && $('pkPriceChips')) {
+      const gl = unitPrice(p, u, false), gs = unitPrice(p, u, true);
+      $('pkPriceChips').innerHTML = `<button class="sec" onclick="$('pkPrice').value=${gl};S.pk.manual=false;pkCalc()">Giá lẻ ${money(gl)}</button>${gs !== gl ? `<button class="sec" onclick="$('pkPrice').value=${gs};S.pk.manual=false;pkCalc()">Giá sỉ ${money(gs)}</button>` : ''}`;
+    }
+  }
   let w = '';
   if (q <= 0) w = 'Số lượng phải lớn hơn 0.';
-  else if (p && can('xem_gia') && !can('sua_gia')) { const min = Math.min(num(p.GiaLe) || Infinity, num(p.GiaSi) || Infinity); if (pr < min) w = `Bạn không được bán dưới giá niêm yết (${money(min)}).`; }
+  else if (p && can('xem_gia') && !can('sua_gia')) { const u = $('pkUnits') ? pkUnitCur() : p.DonVi; const min = Math.min(unitPrice(p, u, false) || Infinity, unitPrice(p, u, true) || Infinity); if (min !== Infinity && pr < min) w = `Bạn không được bán dưới giá niêm yết (${money(min)}/${u}).`; }
   $('pkWarn').textContent = w; $('pkOk').disabled = !!w;
 }
 function pkSave() {
-  const q = Math.round(num($('pkQty').value) * 1000) / 1000, pr = Math.round(num($('pkPrice').value)), u = unitVal('pkUnit');
+  const q = Math.round(num($('pkQty').value) * 1000) / 1000, pr = Math.round(num($('pkPrice').value)), u = $('pkUnits') ? pkUnitCur() : unitVal('pkUnit');
   const { p, idx } = S.pk;
-  if (idx !== undefined) { Object.assign(S.cart[idx], { SoLuong: q, DonGia: pr, DonVi: u, manual: !p || pr !== priceFor(p) }); renderCart(); searchProducts(); }
+  if (idx !== undefined) { Object.assign(S.cart[idx], { SoLuong: q, DonGia: pr, DonVi: u, manual: !p || pr !== priceFor(p, u) }); renderCart(); searchProducts(); }
   else addLine(p, q, u, pr);
   closeModal();
 }
@@ -920,15 +1032,28 @@ function lineStep(i, d) {
 }
 function renderCart() {
   $('cartLines').innerHTML = S.cart.length ? S.cart.map((l, i) => `
-    <div class="cline">
-      <div class="m" onclick="pickProduct('${esc(l.MaSP)}',${i})"><div class="t">${esc(l.TenSP)} ${l.moi ? '<span class="badge org">mới</span>' : ''}</div>
-        <div class="q">${esc(l.DonVi)}<span class="pz"> × ${money(l.DonGia)}${l.DonGia ? '' : ' <span class="badge red">chưa có giá</span>'}</span> <span style="color:var(--accT)">✎</span></div></div>
-      <div class="step"><button onclick="lineStep(${i},-1)">−</button><span>${qtyStr(l.SoLuong)}</span><button onclick="lineStep(${i},1)">+</button></div>
-      <div class="tt pz">${money(num(l.SoLuong) * num(l.DonGia))}</div>
+    <div class="cline cl2">
+      <div class="h"><div class="m" onclick="pickProduct('${esc(l.MaSP)}',${i})"><div class="t">${i + 1}. ${esc(l.TenSP)} ${l.moi ? '<span class="badge org">mới</span>' : ''}</div>
+          <span class="un">${esc(l.DonVi)} ✎</span>${l.DonGia ? '' : ' <span class="badge red pz">chưa có giá</span>'}</div>
+        <button class="x" title="Xoá hàng này" onclick="rmLineAsk(${i})">✕</button></div>
+      <div class="b"><div class="step"><button onclick="lineStep(${i},-1)">−</button><input type="number" inputmode="decimal" step="any" min="0" value="${num(l.SoLuong)}" onfocus="this.select()" onchange="lineQty(${i},this.value)"><button onclick="lineStep(${i},1)">+</button></div>
+        <div class="pr pz"><span>×</span><input type="number" inputmode="numeric" min="0" value="${num(l.DonGia)}" class="${l.manual && l.MaSP ? 'man' : ''}" title="Sửa đơn giá" onfocus="this.select()" onchange="linePrice(${i},this.value)"></div>
+        <div class="tt pz">${money(num(l.SoLuong) * num(l.DonGia))}</div></div>
     </div>`).join('') : '<div class="empty">Chưa có hàng trong đơn.<br>Chọn sản phẩm ở danh sách hàng.</div>';
   renderTotals();
 }
 function rmLine(i) { S.cart.splice(i, 1); renderCart(); searchProducts(); }
+function rmLineAsk(i) { const l = S.cart[i]; if (!l) return; S.cart.splice(i, 1); renderCart(); searchProducts();
+  toast(`Đã xoá “${l.TenSP}” khỏi đơn`); }
+function lineQty(i, v) { const l = S.cart[i], q = Math.round(num(v) * 1000) / 1000; if (!l) return;
+  if (q > 0) l.SoLuong = q; else toast('Số lượng phải lớn hơn 0 – bấm ✕ nếu muốn xoá hàng', true);
+  renderCart(); searchProducts(); }
+function linePrice(i, v) {
+  const l = S.cart[i]; if (!l) return; const pr = Math.max(0, Math.round(num(v))), p = l.MaSP && S.products.find(x => x.MaSP === l.MaSP);
+  if (p && !can('sua_gia')) { const min = Math.min(unitPrice(p, l.DonVi, false) || Infinity, unitPrice(p, l.DonVi, true) || Infinity);
+    if (min !== Infinity && pr < min) { toast(`Không được bán dưới giá niêm yết ${money(min)}/${l.DonVi}`, true); renderCart(); return; } }
+  l.DonGia = pr; l.manual = !p || pr !== priceFor(p, l.DonVi); renderCart();
+}
 function cartTotals() { const hang = S.cart.reduce((s, l) => s + Math.round(num(l.SoLuong) * num(l.DonGia)), 0); const ck = Math.min(Math.max(0, num($('ckInput').value)), hang); return { hang, ck, total: hang - ck }; }
 function renderTotals() {
   const t = cartTotals(), n = S.cart.length;
@@ -972,7 +1097,7 @@ const khLabel = c => `${c.TenKH}${c.SoDienThoai ? ' · ' + c.SoDienThoai : ''}`;
 function setKh(c, silent) {
   const prevSi = S.kh && S.kh.LoaiGia === 'SI', nowSi = c && c.LoaiGia === 'SI';
   S.kh = c || null;
-  if (prevSi !== nowSi) S.cart.forEach(l => { if (!l.manual && l.MaSP) { const p = S.products.find(x => x.MaSP === l.MaSP); if (p) l.DonGia = priceFor(p); } });
+  if (prevSi !== nowSi) S.cart.forEach(l => { if (!l.manual && l.MaSP) { const p = S.products.find(x => x.MaSP === l.MaSP); if (p) l.DonGia = priceFor(p, l.DonVi); } });
   renderKhInfo(); if (!silent) { renderCart(); if (S.screen === 'ban') searchProducts(); }
 }
 function renderKhInfo() {
@@ -995,7 +1120,6 @@ function draftBtnLabel() {
 }
 async function saveDraft() {
   if (!S.cart.length) return toast('Đơn chưa có hàng', true);
-  if (!can('ban_hang') && !S.kh && !confirm('Đơn chưa chọn khách hàng. Vẫn tạo đơn cho khách lẻ?')) return openCustPicker();
   await run(async () => {
     const r = await api('saveDraft', { MaNhap: S.draftId, MaKH: S.kh ? S.kh.MaKH : '', ChietKhau: cartTotals().ck,
       items: S.cart.map(l => ({ MaSP: l.MaSP, TenSP: l.TenSP, DonVi: l.DonVi, SoLuong: l.SoLuong, DonGia: l.DonGia, manual: l.manual })) });
@@ -1086,7 +1210,7 @@ async function submitOrder(print) {
       items: S.cart.map(l => ({ MaSP: l.MaSP, TenSP: l.TenSP, DonVi: l.DonVi, SoLuong: l.SoLuong, DonGia: l.DonGia })) });
     if (kh) { const c = S.customers.find(x => x.MaKH === kh.MaKH); if (c) c.No = r.No; }
     if (r.newProducts && r.newProducts.length) setProducts(S.products.concat(r.newProducts));
-    const sold = {}; r.items.forEach(l => { if (l.MaSP) sold[l.MaSP] = (sold[l.MaSP] || 0) + l.SoLuong; });
+    const sold = {}; r.items.forEach(l => { const p = l.MaSP && S.products.find(x => x.MaSP === l.MaSP); if (p) sold[l.MaSP] = (sold[l.MaSP] || 0) + l.SoLuong * qdFactor(p, l.DonVi); });
     S.products.forEach(p => { if (sold[p.MaSP] && p.TonKho !== null) p.TonKho = Math.round((p.TonKho - sold[p.MaSP]) * 1000) / 1000; });
     if (S.draftId) setDraftCount(Math.max(0, S.draftCountN - 1));
     clearCart(false); searchProducts();
@@ -1472,7 +1596,7 @@ function renderProducts() {
       <div class="av">${esc((p.TenSP || '?').trim().charAt(0).toUpperCase())}</div>
       <div class="m"><div class="t">${esc(p.TenSP)} ${p.HoatDong ? '' : '<span class="badge gray">Ngừng bán</span>'}</div>
         <div class="mut">${esc(p.MaSP)}${p.NhomHang ? ' · ' + esc(p.NhomHang) : ''}${p.ThuongHieu ? ' · ' + esc(p.ThuongHieu) : ''} ${stockBadge(p)}</div></div>
-      <div class="p"><div class="b pz">${money(p.GiaLe)}</div><div class="mut"><span class="pz">sỉ ${money(p.GiaSi)} </span>/${esc(p.DonVi)}</div></div></div>`).join('') || '<div class="empty">Không có hàng nào.</div>');
+      <div class="p"><div class="b pz">${money(p.GiaLe)}</div><div class="mut"><span class="pz">sỉ ${money(p.GiaSi)} </span>/${esc(p.DonVi)}</div>${isQD(p, p.DonViQD) ? `<div class="mut" style="color:var(--accT)"><span class="pz">${money(unitPrice(p, p.DonViQD))}</span>/${esc(p.DonViQD)} (1:${qtyStr(p.TiLeQD)})</div>` : ''}</div></div>`).join('') || '<div class="empty">Không có hàng nào.</div>');
 }
 function openProduct(ma) {
   const p = ma ? S.products.find(x => x.MaSP === ma) : { HoatDong: true, DonVi: 'Cái', TonKho: null };
@@ -1487,6 +1611,13 @@ function openProduct(ma) {
     <datalist id="dlNhom">${groups.map(g => `<option value="${esc(g)}">`).join('')}</datalist><datalist id="dlHang">${brands.map(g => `<option value="${esc(g)}">`).join('')}</datalist>
     <div class="row" style="align-items:flex-start"><div><label>Đơn vị tính</label>${unitSelect('pDv', p.DonVi || 'Cái').replace('pkCalc()', '')}</div><div><label>Mã vạch</label><input id="pMv" value="${esc(p.MaVach)}" ${dis}></div></div>
     <div class="row pz"><div><label>Giá lẻ (đ)</label><input id="pGl" type="number" inputmode="numeric" min="0" value="${num(p.GiaLe)}" ${dis}></div><div><label>Giá sỉ / thợ (đ)</label><input id="pGs" type="number" inputmode="numeric" min="0" value="${num(p.GiaSi)}" ${dis}></div></div>
+    <details id="pQdBox" style="margin-top:.7rem" ${p.DonViQD ? 'open' : ''}><summary class="b" style="cursor:pointer">Quy đổi đơn vị (VD: 1 Ống = 4 M, bán được theo cả Ống và M)</summary>
+      <div class="row" style="align-items:flex-end"><div><label>Đơn vị quy đổi</label><input id="pQdDv" list="dlUnits" value="${esc(p.DonViQD || '')}" placeholder="VD: M" ${dis} oninput="pQdHint()"></div>
+        <div><label>1 <span id="pQdBase">${esc(p.DonVi || 'Cái')}</span> = ? <span class="pQdU">${esc(p.DonViQD || 'ĐV quy đổi')}</span></label><input id="pQdTl" type="number" inputmode="decimal" step="any" min="0" value="${p.TiLeQD || ''}" placeholder="VD: 4" ${dis} oninput="pQdHint()"></div></div>
+      <div class="row pz"><div><label>Giá lẻ / <span class="pQdU">${esc(p.DonViQD || 'ĐV quy đổi')}</span></label><input id="pQdGl" type="number" inputmode="numeric" min="0" value="${p.GiaLeQD || ''}" ${dis}></div>
+        <div><label>Giá sỉ / <span class="pQdU">${esc(p.DonViQD || 'ĐV quy đổi')}</span></label><input id="pQdGs" type="number" inputmode="numeric" min="0" value="${p.GiaSiQD || ''}" ${dis}></div></div>
+      <div class="mut" id="pQdHint" style="margin-top:.3rem"></div>
+      <datalist id="dlUnits">${UNITS.map(u => `<option value="${u}">`).join('')}</datalist></details>
     ${ma ? `<div class="card" style="margin-top:.7rem;background:var(--soft)"><div class="row"><div><div class="mut">Tồn kho hiện tại</div><div class="big">${p.TonKho === null ? '<span class="mut" style="font-size:1rem">Chưa theo dõi</span>' : qtyStr(p.TonKho) + ' ' + esc(p.DonVi)}</div></div>
         ${edit ? `<button class="auto sm" onclick="openStock('${esc(ma)}','NHAP')">+ Nhập kho</button><button class="auto sm sec" onclick="openStock('${esc(ma)}','KIEM')">Kiểm kê</button>` : ''}</div>
         <a href="#" onclick="showStockLog('${esc(ma)}');return false" class="mut">Xem lịch sử nhập/kiểm kho</a></div>`
@@ -1495,11 +1626,23 @@ function openProduct(ma) {
     <label style="display:flex;gap:.5rem;align-items:center;color:var(--txt)"><input type="checkbox" id="pHd" ${p.HoatDong ? 'checked' : ''} ${dis}> Đang kinh doanh</label>
     <div class="btns"><button class="sec" onclick="closeModal()">${edit ? 'Huỷ' : 'Đóng'}</button>${edit ? `<button onclick="saveProduct(${ma ? 'false' : 'true'})">Lưu</button>` : ''}</div>`);
   if (!edit) { $('pDv').disabled = true; }
+  $('pDv').addEventListener('change', pQdHint); $('pGl').addEventListener('input', pQdHint); $('pGs').addEventListener('input', pQdHint);
+  pQdHint();
+}
+function pQdHint() {
+  const base = unitVal('pDv'), dv = $('pQdDv').value.trim() || 'ĐV quy đổi', tl = num($('pQdTl').value);
+  $('pQdBase').textContent = base; document.querySelectorAll('.pQdU').forEach(e => e.textContent = dv);
+  const gl = num($('pGl').value), gs = num($('pGs').value);
+  $('pQdGl').placeholder = tl > 0 && gl ? 'Tự tính: ' + Math.round(gl / tl) : ''; $('pQdGs').placeholder = tl > 0 && gs ? 'Tự tính: ' + Math.round(gs / tl) : '';
+  $('pQdHint').innerHTML = $('pQdDv').value.trim() && tl > 0
+    ? `Bán theo <b>${esc(dv)}</b> thì tồn kho tự trừ theo ${esc(base)} (VD: bán ${tl * 2} ${esc(dv)} = trừ 2 ${esc(base)}). Để trống giá thì app lấy giá ${esc(base)} chia ${qtyStr(tl)}.`
+    : 'Để trống nếu hàng chỉ bán theo 1 đơn vị.';
 }
 async function saveProduct(isNew) {
   await run(async () => {
     const p = await api('saveProduct', { isNew, MaSP: $('pMa').value.trim(), TenSP: $('pTen').value, NhomHang: $('pNhom').value, ThuongHieu: $('pHang').value,
       DonVi: unitVal('pDv'), MaVach: $('pMv').value, GiaLe: $('pGl').value, GiaSi: $('pGs').value, GhiChu: $('pGc').value, HoatDong: $('pHd').checked,
+      DonViQD: $('pQdDv').value.trim(), TiLeQD: $('pQdTl').value, GiaLeQD: $('pQdGl').value, GiaSiQD: $('pQdGs').value,
       TonKho: isNew ? $('pTon').value : undefined });
     setProducts(S.products.filter(x => x.MaSP !== p.MaSP).concat([p]));
     closeModal(); toast('Đã lưu ' + p.TenSP); if (S.screen === 'hang') spOpen();
@@ -1769,8 +1912,8 @@ function exportDocs() {
 }
 function exportProducts() {
   const L = spFiltered();
-  downloadBlob(makeXlsx([{ name: 'Hàng hoá', rows: [['Mã hàng', 'Tên hàng', 'Nhóm', 'Thương hiệu', 'ĐVT', 'Giá lẻ', 'Giá sỉ', 'Tồn kho', 'Mã vạch', 'Đang bán', 'Ghi chú'],
-    ...L.map(p => [p.MaSP, p.TenSP, p.NhomHang, p.ThuongHieu, p.DonVi, num(p.GiaLe), num(p.GiaSi), p.TonKho === null ? '' : p.TonKho, p.MaVach, p.HoatDong ? 'Có' : 'Không', p.GhiChu || ''])] }]), `HangHoa_${stamp()}.xlsx`);
+  downloadBlob(makeXlsx([{ name: 'Hàng hoá', rows: [['Mã hàng', 'Tên hàng', 'Nhóm', 'Thương hiệu', 'ĐVT', 'Giá lẻ', 'Giá sỉ', 'Tồn kho', 'Mã vạch', 'Đang bán', 'Ghi chú', 'ĐVT quy đổi', 'Tỉ lệ quy đổi', 'Giá lẻ quy đổi', 'Giá sỉ quy đổi'],
+    ...L.map(p => [p.MaSP, p.TenSP, p.NhomHang, p.ThuongHieu, p.DonVi, num(p.GiaLe), num(p.GiaSi), p.TonKho === null ? '' : p.TonKho, p.MaVach, p.HoatDong ? 'Có' : 'Không', p.GhiChu || '', p.DonViQD || '', p.TiLeQD || '', p.GiaLeQD || '', p.GiaSiQD || ''])] }]), `HangHoa_${stamp()}.xlsx`);
 }
 function exportCustomers() {
   downloadBlob(makeXlsx([{ name: 'Khách hàng', rows: [['Mã KH', 'Tên khách', 'SĐT', 'Địa chỉ', 'Loại', 'Bảng giá', 'Hạn mức nợ', 'Công nợ hiện tại', 'Ghi chú'],
@@ -2202,7 +2345,9 @@ function readCsv(text) {
 const IMP_COLS = { MaSP: ['ma hang', 'ma sp', 'ma san pham', 'ma', 'sku'], TenSP: ['ten hang', 'ten san pham', 'ten sp', 'ten', 'san pham'],
   NhomHang: ['nhom hang', 'nhom', 'loai hang', 'danh muc'], ThuongHieu: ['thuong hieu', 'hang sx', 'nhan hieu', 'hang san xuat'],
   DonVi: ['dvt', 'don vi tinh', 'don vi', 'dv'], GiaLe: ['gia le', 'gia ban le', 'gia ban', 'don gia', 'gia'], GiaSi: ['gia si', 'gia tho', 'gia buon', 'gia dai ly'],
-  TonKho: ['ton kho', 'so luong ton', 'sl ton', 'ton', 'so luong'], MaVach: ['ma vach', 'barcode'], GhiChu: ['ghi chu', 'mo ta'] };
+  TonKho: ['ton kho', 'so luong ton', 'sl ton', 'ton', 'so luong'], MaVach: ['ma vach', 'barcode'], GhiChu: ['ghi chu', 'mo ta'],
+  DonViQD: ['dvt quy doi', 'don vi quy doi', 'dv quy doi'], TiLeQD: ['ti le quy doi', 'ty le quy doi', 'ti le', 'ty le', 'he so quy doi'],
+  GiaLeQD: ['gia le quy doi', 'gia le qd', 'gia le dvt quy doi'], GiaSiQD: ['gia si quy doi', 'gia si qd', 'gia si dvt quy doi'] };
 function mapImport(rows) {
   const clean = s => norm(s).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
   let hi = rows.slice(0, 8).findIndex(r => r.some(c => IMP_COLS.TenSP.includes(clean(c))));
@@ -2214,22 +2359,24 @@ function mapImport(rows) {
   const out = [];
   rows.slice(hi + 1).forEach((r, i) => {
     const o = { _line: hi + i + 2 };
-    Object.entries(map).forEach(([k, ci]) => { const v = r[ci] ?? ''; o[k] = k === 'GiaLe' || k === 'GiaSi' ? money2(v) : k === 'TonKho' ? qty2(v) : String(v).trim(); });
+    Object.entries(map).forEach(([k, ci]) => { const v = r[ci] ?? ''; o[k] = ['GiaLe', 'GiaSi', 'GiaLeQD', 'GiaSiQD'].includes(k) ? money2(v) : k === 'TonKho' || k === 'TiLeQD' ? qty2(v) : String(v).trim(); });
     if (Object.keys(o).some(k => k !== '_line' && o[k] !== '')) out.push(o);
   });
   return { rows: out, map };
 }
 function downloadTemplate() {
   downloadBlob(makeXlsx([
-    { name: 'Hàng hoá', rows: [['Mã hàng', 'Tên hàng', 'Nhóm hàng', 'Thương hiệu', 'ĐVT', 'Giá lẻ', 'Giá sỉ', 'Tồn kho', 'Mã vạch', 'Ghi chú'],
-      ['', 'Dây điện Cadivi CV 2.5', 'Dây điện', 'Cadivi', 'M', 15000, 13500, 500, '', ''],
-      ['', 'Ống PVC Bình Minh phi 27', 'Ống nước', 'Bình Minh', 'Ống', 42000, 38000, 80, '', ''],
-      ['CT01', 'Công tắc Panasonic 1 chiều', 'Thiết bị điện', 'Panasonic', 'Cái', 25000, 21000, '', '8935012345678', 'Tồn để trống = không theo dõi tồn']] },
+    { name: 'Hàng hoá', rows: [['Mã hàng', 'Tên hàng', 'Nhóm hàng', 'Thương hiệu', 'ĐVT', 'Giá lẻ', 'Giá sỉ', 'Tồn kho', 'Mã vạch', 'Ghi chú', 'ĐVT quy đổi', 'Tỉ lệ quy đổi', 'Giá lẻ quy đổi', 'Giá sỉ quy đổi'],
+      ['', 'Dây điện Cadivi CV 2.5', 'Dây điện', 'Cadivi', 'M', 15000, 13500, 500, '', '', '', '', '', ''],
+      ['', 'Ống PVC Bình Minh phi 27', 'Ống nước', 'Bình Minh', 'Ống', 42000, 38000, 80, '', '1 Ống = 4 M, bán được theo Ống hoặc M', 'M', 4, 11000, 10000],
+      ['CT01', 'Công tắc Panasonic 1 chiều', 'Thiết bị điện', 'Panasonic', 'Cái', 25000, 21000, '', '8935012345678', 'Tồn để trống = không theo dõi tồn', '', '', '', '']] },
     { name: 'Hướng dẫn', rows: [['Cột', 'Cách điền'], ['Mã hàng', 'Để trống: hệ thống tự tạo mã (SP00001…). Nếu điền mã đã có, dòng đó sẽ CẬP NHẬT hàng cũ.'],
       ['Tên hàng', 'Bắt buộc. Nếu trùng tên với hàng đã có (không phân biệt dấu/hoa thường) sẽ cập nhật hàng đó.'],
       ['ĐVT', 'Cái, M, Ống, Kg, Bộ… hoặc đơn vị bất kỳ'], ['Giá lẻ, Giá sỉ', 'Chỉ nhập số, ví dụ 15000 (không gõ chữ “đ”)'],
       ['Tồn kho', 'Số tồn hiện có. Để trống = không theo dõi tồn hoặc giữ nguyên số tồn cũ.'],
       ['Ô để trống', 'Khi cập nhật hàng cũ, ô để trống sẽ được GIỮ NGUYÊN thông tin cũ.'],
+      ['ĐVT quy đổi, Tỉ lệ quy đổi', 'Tuỳ chọn. VD ống nước: ĐVT = Ống, ĐVT quy đổi = M, Tỉ lệ = 4 (1 Ống = 4 M). Khi bán theo M, tồn kho tự trừ theo Ống.'],
+      ['Giá lẻ/sỉ quy đổi', 'Giá cho 1 ĐVT quy đổi (VD giá 1 M). Để trống: app tự lấy giá ĐVT chính chia tỉ lệ.'],
       ['Lưu ý', 'Giữ nguyên dòng tiêu đề. Có thể xoá 3 dòng mẫu trước khi nhập.']] },
   ]), 'Mau_nhap_hang_hoa.xlsx');
 }
@@ -2256,9 +2403,9 @@ async function previewImport(file) {
     const cols = Object.keys(map);
     $('impPv').innerHTML = `<div class="kpis" style="margin-top:.6rem"><div class="kpi"><div class="mut">Hàng mới</div><div class="v grn-t">${mNew}</div></div>
       <div class="kpi"><div class="mut">Cập nhật</div><div class="v">${mUpd}</div></div>${mErr ? `<div class="kpi"><div class="mut">Lỗi (thiếu tên)</div><div class="v red-t">${mErr}</div></div>` : ''}</div>
-      <div class="mut">Nhận được các cột: ${cols.map(k => ({ MaSP: 'Mã', TenSP: 'Tên', NhomHang: 'Nhóm', ThuongHieu: 'Hãng', DonVi: 'ĐVT', GiaLe: 'Giá lẻ', GiaSi: 'Giá sỉ', TonKho: 'Tồn', MaVach: 'Mã vạch', GhiChu: 'Ghi chú' })[k]).join(', ')}</div>
+      <div class="mut">Nhận được các cột: ${cols.map(k => ({ MaSP: 'Mã', TenSP: 'Tên', NhomHang: 'Nhóm', ThuongHieu: 'Hãng', DonVi: 'ĐVT', GiaLe: 'Giá lẻ', GiaSi: 'Giá sỉ', TonKho: 'Tồn', MaVach: 'Mã vạch', GhiChu: 'Ghi chú', DonViQD: 'ĐVT quy đổi', TiLeQD: 'Tỉ lệ', GiaLeQD: 'Giá lẻ QĐ', GiaSiQD: 'Giá sỉ QĐ' })[k]).join(', ')}</div>
       <div style="overflow:auto;max-height:40vh;margin-top:.4rem"><table><tr><th></th><th>Dòng</th><th>Tên hàng</th><th>ĐVT</th><th class="r">Giá lẻ</th><th class="r">Giá sỉ</th><th class="r">Tồn</th></tr>
-      ${R.slice(0, 200).map(r => `<tr><td>${r._st === 'new' ? '<span class="badge grn">mới</span>' : r._st === 'upd' ? '<span class="badge">sửa</span>' : '<span class="badge red">lỗi</span>'}</td><td>${r._line}</td><td>${esc(r.TenSP || r.MaSP)}</td><td>${esc(r.DonVi)}</td><td class="r">${r.GiaLe === '' || r.GiaLe === undefined ? '' : money(r.GiaLe)}</td><td class="r">${r.GiaSi === '' || r.GiaSi === undefined ? '' : money(r.GiaSi)}</td><td class="r">${r.TonKho === '' || r.TonKho === undefined ? '' : qtyStr(r.TonKho)}</td></tr>`).join('')}</table></div>
+      ${R.slice(0, 200).map(r => `<tr><td>${r._st === 'new' ? '<span class="badge grn">mới</span>' : r._st === 'upd' ? '<span class="badge">sửa</span>' : '<span class="badge red">lỗi</span>'}</td><td>${r._line}</td><td>${esc(r.TenSP || r.MaSP)}</td><td>${esc(r.DonVi)}${r.DonViQD && r.TiLeQD ? ` <span class="mut">(1=${qtyStr(r.TiLeQD)} ${esc(r.DonViQD)})</span>` : ''}</td><td class="r">${r.GiaLe === '' || r.GiaLe === undefined ? '' : money(r.GiaLe)}</td><td class="r">${r.GiaSi === '' || r.GiaSi === undefined ? '' : money(r.GiaSi)}</td><td class="r">${r.TonKho === '' || r.TonKho === undefined ? '' : qtyStr(r.TonKho)}</td></tr>`).join('')}</table></div>
       ${R.length > 200 ? `<div class="mut">… và ${R.length - 200} dòng nữa</div>` : ''}`;
     $('impGo').classList.toggle('hide', !S.imp.length); $('impGo').textContent = `Nhập ${S.imp.length} mặt hàng`;
   });
