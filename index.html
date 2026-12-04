@@ -783,7 +783,7 @@ function prefetch() {
     if (canAny('ban_hang', 'lap_nhap')) await cachedApi('listDrafts', null, d => { S.drafts = d; setDraftCount(d.length); }, true);
   } catch (e) {} }, 1800);
 }
-async function run(fn) { try { return await fn(); } catch (e) { toast(e.message, true); } }
+async function run(fn) { try { return await fn(); } catch (e) { toast(e && e.name === 'NotAllowedError' ? 'Điện thoại chưa cho phép thao tác này – bấm lại nút một lần nữa' : e.message, true); } }
 function openModal(html, wide) { const b = $('modalBox'); b.className = 'box' + (wide ? ' wide' : ''); b.innerHTML = html; $('modal').classList.remove('hide'); const f = b.querySelector('[autofocus]'); if (f && matchMedia('(min-width:700px)').matches) setTimeout(() => f.focus(), 60); }
 function closeModal() { S.cpSet = S.cpCb = null; $('modal').classList.add('hide'); $('modalBox').innerHTML = ''; }
 const paperOpts = sel => Object.entries(PAPERS).map(([k, p]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${p.name}</option>`).join('');
@@ -941,7 +941,7 @@ function showLogin() {
 function applyBoot(d) {
   const prevUser = S.user && S.user.username;
   S.user = d.user; S.config = d.config; S.pushAppId = d.pushAppId || ''; S.catalog = d.permCatalog; S.presets = d.rolePreset; S.roleNames = d.roleNames;
-  setProducts(d.products); S.customers = d.customers; setDraftCount(d.draftCount); S.station = d.station || { on: false }; S.stationAt = Date.now(); setTimeout(stationAuto, 500);
+  setProducts(d.products); S.customers = d.customers; setDraftCount(d.draftCount); S.station = d.station || { on: false }; S.stationAt = Date.now(); setTimeout(() => { try { stationAuto(); } catch (e) {} }, 500); // stationAuto nằm ở script sau – gọi trễ, không được làm hỏng màn hình
   document.body.classList.toggle('noprice', !can('xem_gia')); document.body.classList.toggle('nosell', !can('ban_hang'));
   setTimeout(() => { if (prevUser !== S.user.username || !AL.poll) alertStart(); }, 300); // AL nằm ở script sau
   if (prevUser !== S.user.username) { S.mem = {}; prefetch(); }
@@ -1148,7 +1148,7 @@ const SCREENS = {
   'set-ui':   { t: 'Giao diện & cỡ chữ', back: 'setting', ok: () => true, open: () => renderUI() },
   'set-me':   { t: 'Tài khoản của tôi', back: 'setting', ok: () => true, open: () => renderMe() },
   'set-printer': { t: 'Máy in', back: 'setting', ok: () => true, open: () => renderPrinter() },
-  'set-notice': { t: 'Thông báo đơn mới', back: 'setting', ok: () => true, open: () => renderNoticeSet() },
+  'set-notice': { t: 'Thông báo đơn mới', back: 'setting', ok: () => true, open: () => setTimeout(() => { try { renderNoticeSet(); } catch (e) {} }, 0) },
   'set-ext':  { t: 'Kết nối chấm công', back: 'setting', ok: () => can('cai_dat'), open: () => renderExt() },
 };
 const TILES = [
@@ -2762,7 +2762,7 @@ async function delFace(id, un) {
 
 /* Máy in (lưu riêng từng máy) */
 function renderPrinter() {
-  const p = S.pr; renderStation();
+  const p = S.pr; setTimeout(() => { try { renderStation(); } catch (e) {} }, 0); // app7 nạp sau
   $('prMode').value = p.mode === 'sl' ? 'sl' : 'gia'; $('prMode').disabled = !can('xem_gia');
   $('prPaper').innerHTML = `<option value="">Theo cài đặt cửa hàng (${PAPERS[PAPERS[S.config.KhoGiay] ? S.config.KhoGiay : '80'].name})</option>` + paperOpts(p.paper);
   $('prPaper').value = p.paper || ''; $('prMargin').value = p.margin ?? ''; $('prScale').value = String(p.scale || 100);
@@ -3253,12 +3253,15 @@ async function faceLogin() {
 }
 async function enableFace() {
   await run(async () => {
-    const ch = (await api('pkChallenge')).challenge;
-    const cred = await navigator.credentials.create({ publicKey: {
+    // iPhone chỉ cho mở Face ID ngay khi vừa bấm nút → dùng mã thử thách đã lấy sẵn, không chờ mạng trước khi gọi Face ID
+    const fresh = S.pkCh && Date.now() - S.pkCh.t < 240000, ch = fresh ? S.pkCh.c : (await api('pkChallenge')).challenge; S.pkCh = null;
+    let cred;
+    try { cred = await navigator.credentials.create({ publicKey: {
       challenge: b64uBuf(ch), rp: { name: 'Bán hàng TA', id: location.hostname },
       user: { id: new TextEncoder().encode(S.user.username), name: S.user.username, displayName: S.user.name },
       pubKeyCredParams: [{ type: 'public-key', alg: -7 }], timeout: 60000, attestation: 'none',
-      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' } } });
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' } } }); }
+    catch (e) { prefetchChallenge(); if (e.name === 'NotAllowedError') { toast(fresh ? 'Đã huỷ bật ' + faceLabel() : 'Bấm “Bật ngay” thêm một lần nữa', !fresh); return; } throw e; }
     const att = cbor(new Uint8Array(cred.response.attestationObject)), ad = att.get('authData');
     const l = (ad[53] << 8) | ad[54], cose = cbor(ad.slice(55 + l));
     if (cose.get(3) !== -7) throw new Error('Thiết bị không hỗ trợ khoá P-256');
@@ -3273,13 +3276,14 @@ async function offerFaceId() {
   if (!(await pkSupported())) return;
   const s = pkSaved(), askKey = 'bh_pk_ask_' + S.user.username;
   if ((s && s.username === S.user.username) || ls(askKey)) return;
-  ls(askKey, '1');
+  ls(askKey, '1'); prefetchChallenge();
   openModal(`<div class="c">${FACE_IC.replace('<svg', '<svg style="width:3.5rem;height:3.5rem;color:var(--pri)"')}</div>
     <h3 class="c" style="margin-top:.5rem">Đăng nhập nhanh bằng ${faceLabel()}?</h3>
     <div class="mut c">Lần sau chỉ cần nhìn / chạm là vào app, không phải gõ mật khẩu. Có thể tắt trong Setting → Tài khoản của tôi.</div>
     <div class="btns"><button class="sec" onclick="closeModal()">Để sau</button><button class="grn" onclick="enableFace()">Bật ngay</button></div>`);
 }
 async function renderMeFace() {
+  prefetchChallenge();
   const box = $('meFace'), ok = await pkSupported(), s = pkSaved(), mine = s && s.username === S.user.username;
   box.innerHTML = !ok ? `<div class="mut">Máy/trình duyệt này không hỗ trợ ${faceLabel()} cho web (cần iPhone iOS 16+, Android 9+ có khoá màn hình, và mở app qua https).</div>`
     : mine ? `<div class="grn-t b">✓ Đã bật trên máy này</div><div class="btns"><button class="sec" onclick="manageFace('${esc(S.user.username)}')">Các thiết bị đã bật</button>
@@ -3600,7 +3604,7 @@ function renderNoticeSet() {
  * không bị trình duyệt làm chậm khi cửa sổ nằm sau). Có lệnh → in ngay bằng máy in mặc định.
  * Điện thoại / máy khác: bấm In → gửi chứng từ sang trạm in (nếu trạm đang bật), không thì mở PDF như cũ. */
 const ST = { on: false, w: null, n: 0, log: [], err: '', busy: false };
-S.station = { on: false }; S.stationAt = 0;
+S.station = S.station || { on: false }; S.stationAt = 0; // trạng thái trạm luôn hỏi lại sau khi mở app
 const stCfg = () => { try { return JSON.parse(localStorage.getItem('bh_station') || '{}'); } catch (e) { return {}; } };
 /** Có nên gửi lệnh in sang trạm không (máy này không phải trạm, trạm đang bật, người dùng không chọn "luôn in tại máy này") */
 function stationUse() { return !ST.on && S.pr.via !== 'here' && S.station && S.station.on && Date.now() - S.stationAt < 120000; }
@@ -3622,7 +3626,7 @@ async function sendToStation(doc, paper, auto) {
   }
 }
 /* ---- phía máy tính trạm in ---- */
-function stationAuto() { const c = stCfg(); if (c.on && can('tram_in') && !ST.on) stationStart(); else if ((!c.on || !can('tram_in')) && ST.on) stationStop(); }
+function stationAuto() { const c = stCfg(); if (c.on && can('tram_in') && !ST.on) stationStart(); else if ((!c.on || !can('tram_in')) && ST.on) stationStop(); if (!ST.on) stationRefresh(); }
 function stationStart() {
   stationStop(); ST.on = true; ST.err = '';
   const code = `let cfg=null,t=0;onmessage=e=>{const f=!cfg;cfg=e.data;if(cfg.stop){cfg=null;return}if(f)loop()};
