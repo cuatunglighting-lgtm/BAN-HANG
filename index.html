@@ -751,18 +751,21 @@ try { S.khRecent = JSON.parse(ls('bh_khrec') || '{}') || {}; } catch (e) { S.khR
 let toastT;
 function toast(msg, err) { const t = $('toast'); t.textContent = msg; t.className = err ? 'err' : ''; clearTimeout(toastT); toastT = setTimeout(() => t.className = 'hide', err ? 5000 : 2600); }
 let busy = 0;
-async function api(action, data, quiet) {
+async function api(action, data, quiet, timeoutMs) {
   if (!quiet) { busy++; $('loading').classList.remove('hide'); }
+  const ac = typeof AbortController === 'function' ? new AbortController() : null;
+  const tm = ac ? setTimeout(() => ac.abort(), timeoutMs || 60000) : 0; // mạng treo → không chờ mãi
   try {
-    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: S.token, data }) });
+    const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action, token: S.token, data }), signal: ac ? ac.signal : undefined });
     const j = await r.json();
     if (!j.ok) { if (j.code === 'AUTH') showLogin(); throw new Error(j.error); }
     if (!READ_API.has(action)) S.mem = {}; // có ghi dữ liệu → bỏ danh sách đã nhớ
     return j.data;
   } catch (e) {
-    if (e instanceof TypeError || e instanceof SyntaxError) throw new Error('Không kết nối được máy chủ. Kiểm tra mạng hoặc quyền truy cập của Apps Script.');
+    if (e && e.name === 'AbortError') { const x = new Error('Mạng chậm – máy chủ chưa trả lời.'); x.net = true; throw x; }
+    if (e instanceof TypeError || e instanceof SyntaxError) { const x = new Error('Không kết nối được máy chủ. Kiểm tra mạng hoặc quyền truy cập của Apps Script.'); x.net = true; throw x; }
     throw e;
-  } finally { if (!quiet && --busy === 0) $('loading').classList.add('hide'); }
+  } finally { clearTimeout(tm); if (!quiet && --busy === 0) $('loading').classList.add('hide'); }
 }
 /* ---- Mở nhanh: hiện ngay dữ liệu đã tải lần trước, đồng thời lấy bản mới ở nền (thay khi có khác biệt) ---- */
 const READ_API = new Set(['bootstrap', 'listDocs', 'getOrder', 'listDrafts', 'customerHistory', 'debtStatement', 'getReturn', 'report', 'listUsers', 'alertCheck', 'pkList', 'stockLog', 'ccReport']);
@@ -1613,6 +1616,7 @@ function openPay(mode) {
   if (!S.cart.length) return toast('Đơn chưa có hàng', true);
   const t = cartTotals(), ed = S.editOrder;
   S.payRef = ed ? ed.MaDon.replace(/\W/g, '') : 'DH' + Date.now().toString().slice(-7);
+  S.payReq = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); // mã yêu cầu – bấm lại / gửi lại không tạo đơn trùng
   const canNo = S.kh && can('ghi_no');
   openModal(`<h3>${ed ? 'Lưu sửa hoá đơn ' + esc(ed.MaDon) : mode === 'no' ? 'Ghi công nợ' : S.draftId ? 'Xuất hoá đơn từ nháp ' + esc(S.draftId) : 'Thanh toán'}</h3>
     ${mode === 'no' ? '<div class="mut">Nhập số tiền khách trả trước (nếu có), phần còn lại ghi vào công nợ của khách.</div>' : ''}
@@ -1694,13 +1698,22 @@ async function submitOrder(mode, opt = {}) {
   if (mode === 'tt' && s.change > 0 && S.kh && !opt.du) return payAsk('du');
   if (mode === 'no') { if (!(s.no > 0)) return toast('Khách đã trả đủ – bấm THANH TOÁN', true); if (!confirm(`Ghi nợ ${money(s.no)} cho ${S.kh.TenKH}?`)) return; }
   const traDu = s.toDebt + (opt.du === 'keep' ? s.change : 0), sp = splitExtra(s, traDu);
-  document.querySelectorAll('.paybtns button').forEach(b => b.disabled = true);
+  const pbs = [...document.querySelectorAll('.paybtns button')], lbl = pbs.map(b => b.innerHTML);
+  pbs.forEach(b => b.disabled = true); const mb = mode === 'no' ? $('btnDebt') : $('btnPaid'); if (mb) mb.innerHTML = '⏳ ĐANG LƯU…';
   const ed = S.editOrder;
   await run(async () => {
     const note = [$('payNote').value.replace(/\s*\|?\s*Sửa bởi .*$/, '').trim(), s.ck > 0 && !ed ? 'Mã CK: ' + S.payRef : ''].filter(Boolean).join(' | ');
     const kh = S.kh; if (kh) khTouch(kh.MaKH);
-    const r = await api('createOrder', { MaNhap: S.draftId, SuaMaDon: ed ? ed.MaDon : '', MaKH: kh ? kh.MaKH : '', ChietKhau: cartTotals().ck, TienMat: s.tmApplied, ChuyenKhoan: s.ck, GhiChu: note, TraDuTM: sp.tm, TraDuCKTien: sp.ck,
-      items: S.cart.map(l => ({ MaSP: l.MaSP, TenSP: l.TenSP, DonVi: l.DonVi, SoLuong: l.SoLuong, DonGia: l.DonGia })) });
+    const req = { ReqId: S.payReq, MaNhap: S.draftId, SuaMaDon: ed ? ed.MaDon : '', MaKH: kh ? kh.MaKH : '', ChietKhau: cartTotals().ck, TienMat: s.tmApplied, ChuyenKhoan: s.ck, GhiChu: note, TraDuTM: sp.tm, TraDuCKTien: sp.ck,
+      items: S.cart.map(l => ({ MaSP: l.MaSP, TenSP: l.TenSP, DonVi: l.DonVi, SoLuong: l.SoLuong, DonGia: l.DonGia })) };
+    let r;
+    try { r = await api('createOrder', req, false, 35000); }
+    catch (e) {
+      if (!e.net) throw e;
+      if (mb) mb.innerHTML = '⏳ MẠNG CHẬM – ĐANG THỬ LẠI…'; // gửi lại cùng mã yêu cầu: đã lưu rồi thì máy chủ trả lại đúng đơn đó, không lưu trùng
+      try { r = await api('createOrder', req, false, 45000); }
+      catch (e2) { if (e2.net) throw new Error('Mạng chậm, chưa chắc đơn đã lưu. Kiểm tra mạng rồi bấm THANH TOÁN lại – app không lưu trùng đơn.'); throw e2; }
+    }
     if (kh) { const c = S.customers.find(x => x.MaKH === kh.MaKH); if (c) c.No = r.No; }
     if (r.newProducts && r.newProducts.length) setProducts(S.products.concat(r.newProducts));
     if (r.edited) { try { await refreshLists(); } catch (e) {} }
@@ -1727,7 +1740,7 @@ async function submitOrder(mode, opt = {}) {
     <div class="btns" style="margin-top:.4rem"><button class="sec" onclick="previewDoc(S.lastDoc,$('okPaper').value)">${icon('share')} Xem / Gửi / PDF</button></div>
     <div class="btns" style="margin-top:.5rem"><button class="grn lg" onclick="closeModal();posTab('pick')">Bán đơn mới</button></div>`);
   });
-  if (!$('modal').classList.contains('hide') && $('payTM')) { document.querySelectorAll('.paybtns button').forEach(b => b.disabled = false); payCalc(); }
+  if (!$('modal').classList.contains('hide') && $('payTM')) { pbs.forEach((b, i) => { b.disabled = false; b.innerHTML = lbl[i]; }); payCalc(); }
 }
 /* ===== Sửa hoá đơn đã lưu: nạp lại vào màn bán hàng ===== */
 async function editOrder(ma) {
