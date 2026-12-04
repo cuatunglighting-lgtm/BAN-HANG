@@ -108,6 +108,7 @@ th{color:var(--mut);font-weight:600;font-size:.78rem;text-transform:uppercase;le
 .apphead .hello{max-width:1100px;margin:.9rem auto 0;display:flex;justify-content:space-between;align-items:flex-end;gap:.5rem}
 .apphead .hello .n{font-family:var(--f-cond);font-size:1.45rem;font-weight:700;letter-spacing:.02em}
 .apphead .hello .s{opacity:.85;font-size:.87rem}
+.pinfo{margin-top:.7rem;padding:.5rem .7rem;border:1px solid var(--bd);border-radius:.6rem}.pinfo svg{background:#fff;border-radius:.3rem;max-width:100%}
 .mvprev{display:flex;align-items:center;gap:.6rem;margin-top:.4rem;flex-wrap:wrap}.mvprev svg{background:#fff;border-radius:.3rem}
 .lbprev{background:#e9eef0;border-radius:.6rem;padding:.4rem;margin-top:.7rem;max-height:45vh;overflow:auto;text-align:center}
 .rpbar{position:sticky;top:0;z-index:5}
@@ -419,7 +420,9 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
           <div class="row pz" style="margin-top:.6rem"><span class="mut">Tiền hàng</span><span class="r b" id="sumHang">0</span></div>
           <div class="row pz" style="margin-top:.2rem"><a href="#" id="ckLink" onclick="$('ckRow').classList.remove('hide');this.classList.add('hide');$('ckInput').focus();return false" class="mut">+ Chiết khấu</a></div>
           <div class="row hide pz" id="ckRow" style="margin-top:.3rem"><span class="mut">Chiết khấu (đ)</span><input id="ckInput" type="number" inputmode="numeric" min="0" class="r" style="max-width:9.5rem" value="0" oninput="renderTotals()"></div>
-          <div class="row total-line pz"><span class="b">TỔNG CỘNG</span><span class="r total" id="sumTotal">0</span></div>
+          <div class="row total-line pz"><span class="b" id="sumTotalLbl">TỔNG CỘNG</span><span class="r total" id="sumTotal">0</span></div>
+          <div class="row pz hide" id="noCuRow"><span>Nợ cũ</span><span class="r b red-t" id="sumNoCu">0</span></div>
+          <div class="row total-line pz hide" id="grandRow"><span class="b">TỔNG THANH TOÁN</span><span class="r total" id="sumGrand">0</span></div>
           <div class="btns cartbtns">
             <button class="sec" id="btnDraft" onclick="saveDraft()">LƯU NHÁP</button>
             <button class="grn sell" onclick="openPay()">THANH TOÁN</button>
@@ -522,8 +525,7 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
           <button class="auto" id="spAddBtn" onclick="openProduct()">+ Thêm</button>
         </div>
         <div class="row" style="margin-top:.55rem" id="spImpRow"><button class="sec" onclick="openImport()">⬆ Nhập từ Excel</button><button class="sec" id="spExport" onclick="exportProducts()">⬇ Xuất Excel</button></div>
-        <div class="row" style="margin-top:.55rem" id="spBcRow"><button class="sec" onclick="openLabels()">🏷 In tem mã vạch</button><button class="sec" id="spGenBc" onclick="genAllBarcodes()">▦ Tạo mã vạch còn thiếu</button></div>
-        <div class="row" style="margin-top:.55rem" id="spQdRow"><button class="sec" onclick="applyQDAll()">⇄ Áp quy ước quy đổi (VD 1 Ống = 4 M) cho hàng chưa có</button></div>
+        <div class="row" style="margin-top:.55rem" id="spBcRow"><button class="sec" onclick="openLabels()">🏷 In tem</button><button class="sec" id="spGenBc" onclick="genAllBarcodes()">▦ Tạo mã còn thiếu</button></div>
         <div class="row" style="margin-top:.55rem">
           <select id="spGroup" onchange="renderProducts()"></select>
           <select id="spFilter" onchange="renderProducts()"><option value="">Tất cả</option><option value="het">Hết / âm kho</option><option value="ngung">Ngừng bán</option></select>
@@ -650,7 +652,7 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
 <script>
 /* ================= CẤU HÌNH ================= */
 const API_URL = 'https://script.google.com/macros/s/AKfycbyWzuEdb0e4OWteI2AFFp4LqMe7_QBgJMFDZ4aWJQpci9MMqU4B90WQl-jTF3a4CcZj/exec';
-const UNITS = ['Cái', 'M', 'Ống', 'Kg', 'Bộ'];
+const UNITS = ['Cái', 'M', 'Ống', 'Kg', 'Lạng', 'Bộ', 'Con'];
 const BANKS = [['','— Chưa cài —'],['970436','Vietcombank'],['970415','VietinBank'],['970418','BIDV'],['970405','Agribank'],
   ['970407','Techcombank'],['970422','MB Bank'],['970416','ACB'],['970432','VPBank'],['970423','TPBank'],['970403','Sacombank'],
   ['970441','VIB'],['970437','HDBank'],['970443','SHB'],['970448','OCB'],['970426','MSB'],['970440','SeABank'],['970449','LPBank']];
@@ -860,7 +862,7 @@ function qrUrl(amount, info) {
 /** QR in trên hoá đơn = số tiền TỔNG đơn (tắt được trong Setting) */
 function invQR(o) {
   if (!o || o.TrangThai === 'HUY' || S.config.InQR === 'KHONG') return null;
-  const amt = num(o.TongCong); if (!(amt > 0)) return null;
+  const amt = num(o.TongCong) + num(o.NoCu); if (!(amt > 0)) return null; // QR = TỔNG THANH TOÁN (tiền hàng + nợ cũ)
   const url = qrUrl(amt, o.MaDon); return url ? { url, amt } : null;
 }
 
@@ -938,6 +940,14 @@ function prodIndex(p) {
 }
 /* Quy đổi đơn vị: 1 DonVi = TiLeQD DonViQD (VD 1 Ống = 4 M) */
 /** Danh sách ĐVT cho ô xổ: ĐVT của hàng trước, rồi ĐVT thông dụng */
+/** Chọn "Khác…" trên ô xổ ĐVT → đổi tại chỗ thành ô nhập ĐVT tự do (sửa được). commit(u) khi Enter / rời ô */
+function unitFree(sel, cur, commit, cancel) {
+  const inp = document.createElement('input'); inp.className = sel.className + ' ufree'; inp.value = cur || ''; inp.placeholder = 'Nhập ĐVT (VD: Cuộn, Hộp, Cây)';
+  let done = false; const fin = ok => { if (done) return; done = true; const v = inp.value.trim(); ok && v ? commit(v) : cancel(); };
+  inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); fin(true); } else if (e.key === 'Escape') fin(false); };
+  inp.onblur = () => fin(true);
+  sel.replaceWith(inp); inp.focus(); inp.select();
+}
 /** ĐVT cho ô xổ: chỉ ĐVT của mặt hàng (ĐVT chính + ĐVT quy đổi nếu có), thêm "Khác…" để tự nhập.
  *  Hàng chưa có trong danh mục: danh sách ĐVT thông dụng. Chỉ hiện tên ĐVT, không kèm giá. */
 function unitOpts(p, cur, _priced, short) {
@@ -948,6 +958,8 @@ function unitOpts(p, cur, _priced, short) {
 }
 const units = p => p ? [p.DonVi, ...(p.DonViQD && p.TiLeQD ? [p.DonViQD] : [])].filter(Boolean) : [];
 const isQD = (p, dv) => !!(p && p.DonViQD && num(p.TiLeQD) > 0 && norm(dv) === norm(p.DonViQD) && norm(dv) !== norm(p.DonVi));
+/** Mô tả quy đổi theo chiều tự nhiên: 1 Ống = 4 M (kể cả khi ĐVT chính là M) */
+const qdText = p => { const t = num(p.TiLeQD); return !(t > 0) ? '' : t >= 1 ? `1 ${p.DonVi} = ${qtyStr(t)} ${p.DonViQD}` : `1 ${p.DonViQD} = ${qtyStr(Math.round(1 / t * 1e4) / 1e4)} ${p.DonVi}`; };
 const qdFactor = (p, dv) => isQD(p, dv) ? 1 / num(p.TiLeQD) : 1;
 function unitPrice(p, dv, si) {
   if (!p) return 0;
@@ -1170,7 +1182,7 @@ function searchProducts() {
       <div class="s">${esc(p.ThuongHieu || p.NhomHang || p.MaSP)}</div>
       <div>${stockBadge(p)}</div>
       <div class="pr"><b class="pz">${money(priceFor(p))}</b><span>/${esc(p.DonVi)}</span></div>
-      ${isQD(p, p.DonViQD) ? `<div class="u2">1 ${esc(p.DonVi)} = ${qtyStr(p.TiLeQD)} ${esc(p.DonViQD)}<span class="pz"> · ${money(priceFor(p, p.DonViQD))}/${esc(p.DonViQD)}</span></div>` : ''}
+      ${isQD(p, p.DonViQD) ? `<div class="u2">${esc(qdText(p))}<span class="pz"> · ${money(priceFor(p, p.DonViQD))}/${esc(p.DonViQD)}</span></div>` : ''}
     </div>`; }).join('') +
     `<div class="pcard add" onclick="openCustomItem($('posSearch').value)"><div class="plus">＋</div><div>${raw ? 'Bán “' + esc(raw) + '”' : 'Hàng chưa có'}<br><span class="mut" style="font-weight:500">tự tạo mã khi lưu</span></div></div>` +
     (!list.length && !q.length ? '<div class="empty" style="grid-column:1/-1">Chưa có hàng hoá. Vào Hàng hoá → Nhập từ Excel, hoặc bán “Hàng chưa có”.</div>' : '');
@@ -1227,11 +1239,12 @@ function addLine(p, qty, unit, price, gia) {
   bumpFreq(p.MaSP);
   renderCart(); searchProducts(); toast(`+${qtyStr(qty)} ${unit} – ${p.TenSP}`);
 }
+/** Ô xổ ĐVT cố định (Cái, M, Ống, Kg, Lạng, Bộ, Con) + "Khác…" → hiện ô nhập ĐVT tự do (sửa được) */
 function unitSelect(id, cur, onch = 'pkCalc()') {
   const opts = [...new Set([...UNITS, cur].filter(Boolean))];
-  return `<select id="${id}" onchange="document.getElementById('${id}X').classList.toggle('hide',this.value!=='__');${onch}">
-    ${opts.map(u => `<option ${u === cur ? 'selected' : ''}>${esc(u)}</option>`).join('')}<option value="__">Khác…</option></select>
-    <input id="${id}X" class="hide" placeholder="Nhập đơn vị khác (VD: Cuộn, Hộp, Cây)" style="margin-top:.4rem">`;
+  return `<select id="${id}" onchange="const x=document.getElementById('${id}X');x.classList.toggle('hide',this.value!=='__');if(this.value==='__'){x.focus();x.select()};${onch}">
+    ${opts.map(u => `<option ${u === cur ? 'selected' : ''}>${esc(u)}</option>`).join('')}<option value="__">Khác… (tự nhập)</option></select>
+    <input id="${id}X" class="hide" value="${UNITS.includes(cur) ? '' : esc(cur || '')}" placeholder="Nhập đơn vị khác (VD: Cuộn, Hộp, Cây)" style="margin-top:.4rem">`;
 }
 const unitVal = id => $(id).value === '__' ? ($(id + 'X').value.trim() || 'Cái') : $(id).value;
 
@@ -1247,7 +1260,7 @@ function pickProduct(ma, idx) {
     <div class="mut">${p ? esc(p.MaSP) + (p.ThuongHieu ? ' · ' + esc(p.ThuongHieu) : '') + ' ' + stockBadge(p) : 'Hàng mới – tự tạo mã khi lưu hoá đơn'}</div>
     <label>Đơn vị tính</label>
     <select id="pkUnits" class="usel" onchange="pkUnit(this.value)">${unitOpts(p, unit, true)}</select>
-    <input id="pkUnitX" class="hide" placeholder="Nhập đơn vị khác (VD: Cuộn, Hộp, Cây)" style="margin-top:.4rem" oninput="pkCalc()">
+    <input id="pkUnitX" class="hide" value="${p && !units(p).some(x => norm(x) === norm(unit)) ? esc(unit) : ''}" placeholder="Nhập đơn vị khác (VD: Cuộn, Hộp, Cây)" style="margin-top:.4rem" oninput="pkCalc()">
     <div class="qdhint" id="pkQd"></div>
     <label>Số lượng</label>
     <div class="qty big"><button class="sec" onclick="pkStep(-1)">−</button><input id="pkQty" type="number" inputmode="decimal" step="any" min="0" value="${qty}" oninput="pkCalc()" onfocus="this.select()" onkeydown="if(event.key==='Enter'&&!$('pkOk').disabled)pkSave()"><button class="sec" onclick="pkStep(1)">+</button></div>
@@ -1343,8 +1356,8 @@ function rmLineAsk(i) { const l = S.cart[i]; if (!l) return; S.cart.splice(i, 1)
   toast(`Đã xoá “${l.TenSP}” khỏi đơn`); }
 function lineUnit(i, sel) {
   const l = S.cart[i]; if (!l) return; let u = sel.value;
-  if (u === '__') { u = (prompt('Nhập đơn vị tính:', '') || '').trim(); if (!u) { renderCart(); return; } }
   const p = l.MaSP && S.products.find(x => x.MaSP === l.MaSP);
+  if (u === '__') return unitFree(sel, units(p).some(x => norm(x) === norm(l.DonVi)) ? '' : l.DonVi, v => lineUnit(i, { value: v }), () => renderCart());
   l.DonVi = u;
   // Đổi sang ĐVT của hàng (VD Ống ↔ M) → giá luôn cập nhật theo ĐVT mới (lẻ/sỉ giữ như dòng đang chọn)
   if (p && units(p).some(x => norm(x) === norm(u))) { l.manual = false; l.DonGia = priceFor(p, u, l.Gia); toast(`Giá theo ${u}: ${money(l.DonGia)}`); }
@@ -1368,6 +1381,8 @@ function cartTotals() { const hang = S.cart.reduce((s, l) => s + Math.round(num(
 function renderTotals() {
   const t = cartTotals(), n = S.cart.length;
   $('sumHang').textContent = money(t.hang); $('sumTotal').textContent = money(t.total);
+  const nc = noCuNow(); $('noCuRow').classList.toggle('hide', !nc); $('grandRow').classList.toggle('hide', !nc);
+  $('sumTotalLbl').textContent = nc ? 'TIỀN HÀNG ĐƠN NÀY' : 'TỔNG CỘNG'; $('sumNoCu').textContent = money(nc); $('sumGrand').textContent = money(t.total + nc);
   $('mbTotal').textContent = money(t.total); $('mbCount').textContent = n ? `${n} mặt hàng · xem đơn ›` : 'Chưa có hàng';
   $('tabCount').textContent = n; $('tabCount').className = 'badge' + (n ? ' red' : '');
   if (t.ck) { $('ckRow').classList.remove('hide'); $('ckLink').classList.add('hide'); }
@@ -1477,7 +1492,7 @@ function orderFormDoc(d) {
   const kh = S.customers.find(c => c.MaKH === d.MaKH) || null;
   return { kind: 'HD', draft: true, items, customer: kh, No: 0,
     order: { MaDon: d.MaNhap || 'ĐƠN MỚI', ThoiGian: d.CapNhat || new Date().toISOString(), MaKH: d.MaKH || '', TenKH: kh ? kh.TenKH : (d.TenKH || 'Khách lẻ'), NhanVien: d.NhanVien || S.user.name,
-      TongTienHang: hang, ChietKhau: ck, TongCong: hang - ck, TienMat: 0, ChuyenKhoan: 0, GhiNo: 0, TraHang: 0, TrangThai: 'NHAP', GhiChu: d.GhiChu || '' } };
+      TongTienHang: hang, ChietKhau: ck, TongCong: hang - ck, TienMat: 0, ChuyenKhoan: 0, GhiNo: 0, TraHang: 0, TrangThai: 'NHAP', GhiChu: d.GhiChu || '', NoCu: kh && kh.No > 0 ? kh.No : 0 } };
 }
 function printOrderForm() {
   if (!S.cart.length) return toast('Đơn chưa có hàng', true);
@@ -1499,13 +1514,16 @@ function openPay(mode) {
   openModal(`<h3>${ed ? 'Lưu sửa hoá đơn ' + esc(ed.MaDon) : mode === 'no' ? 'Ghi công nợ' : S.draftId ? 'Xuất hoá đơn từ nháp ' + esc(S.draftId) : 'Thanh toán'}</h3>
     ${mode === 'no' ? '<div class="mut">Nhập số tiền khách trả trước (nếu có), phần còn lại ghi vào công nợ của khách.</div>' : ''}
     <div class="row"><span>Khách</span><span class="r b">${esc(S.kh ? S.kh.TenKH : 'Khách lẻ')}</span></div>
-    <div class="row"><span>Tổng cộng</span><span class="r total">${money(t.total)}</span></div>
-    <div class="mut" style="font-style:italic">${docSo(t.total)}</div>
+    ${noCuNow() > 0 ? `<div class="row"><span>Tiền hàng đơn này</span><span class="r b">${money(t.total)}</span></div>
+    <div class="row"><span>Nợ cũ</span><span class="r b red-t">${money(noCuNow())}</span></div>
+    <div class="row"><span class="b">TỔNG THANH TOÁN</span><span class="r total">${money(t.total + noCuNow())}</span></div>
+    <div class="mut" style="font-style:italic">${docSo(t.total + noCuNow())}</div>` : `<div class="row"><span>Tổng cộng</span><span class="r total">${money(t.total)}</span></div>
+    <div class="mut" style="font-style:italic">${docSo(t.total)}</div>`}
     ${S.cart.some(l => l.moi) ? '<div class="mut org-t" style="margin-top:.3rem">Đơn có hàng mới – sẽ tự tạo mã hàng khi lưu.</div>' : ''}
     <div class="paybox">
       <div class="row"><div><label>Khách trả tiền mặt</label><input id="payTM" type="number" inputmode="numeric" min="0" value="${ed ? num(ed.TienMat) : 0}" oninput="payCalc()" onfocus="this.select()"></div>
         <div><label>Chuyển khoản</label><input id="payCK" type="number" inputmode="numeric" min="0" value="${ed ? num(ed.ChuyenKhoan) : 0}" oninput="payCalc()" onfocus="this.select()"></div></div>
-      <div class="chips" style="margin-top:.5rem"><button class="sec" onclick="payFill('tm')">Tiền mặt đủ</button><button class="sec" onclick="payFill('ck')">Chuyển khoản đủ</button><button class="sec" onclick="payFill('0')">Chưa trả (0)</button></div>
+      <div class="chips" style="margin-top:.5rem"><button class="sec" onclick="payFill('tm')">Tiền mặt đủ${noCuNow() > 0 ? ' (cả nợ cũ)' : ''}</button><button class="sec" onclick="payFill('ck')">Chuyển khoản đủ${noCuNow() > 0 ? ' (cả nợ cũ)' : ''}</button>${noCuNow() > 0 ? `<button class="sec" onclick="payFill('don')">Chỉ trả đơn này</button>` : ''}<button class="sec" onclick="payFill('0')">Chưa trả (0)</button></div>
     </div>
     <div id="payInfo" style="margin-top:.5rem"></div><div id="payAsk"></div><div id="payQR"></div>
     <label>Ghi chú</label><input id="payNote" placeholder="VD: giao tới công trình…" value="${esc(ed ? ed.GhiChu || '' : '')}">
@@ -1519,12 +1537,18 @@ function openPay(mode) {
     <div class="mut c" style="margin-top:.4rem">${canNo ? '<b>Thanh toán</b>: khách trả đủ · <b>Ghi công nợ</b>: phần chưa trả ghi vào nợ của khách' : S.kh ? 'Tài khoản của bạn không được ghi nợ – khách phải trả đủ.' : 'Khách lẻ phải trả đủ. Muốn ghi nợ hãy chọn khách hàng.'}</div>`);
   payCalc(); setTimeout(() => { const i = $('payTM'); if (i && matchMedia('(min-width:700px)').matches) i.focus(); }, 80);
 }
-function payFill(m) { const t = cartTotals().total; $('payTM').value = m === 'tm' ? t : 0; $('payCK').value = m === 'ck' ? t : 0; payCalc(); }
+/** Nợ cũ của khách đang chọn (không tính chính hoá đơn đang sửa) */
+function noCuNow() { if (!S.kh) return 0; const n = num(S.kh.No) - (S.editOrder && S.editOrder.MaKH === S.kh.MaKH ? num(S.editOrder.GhiNo) : 0); return Math.max(0, n); }
+function payFill(m) { const t = cartTotals().total, g = t + noCuNow(); $('payTM').value = m === 'tm' ? g : m === 'don' ? t : 0; $('payCK').value = m === 'ck' ? g : 0; payCalc(); }
+/** Phân bổ tiền khách trả: trước hết cho đơn này (CK trước, tiền mặt sau) → phần dư trả nợ cũ → còn dư là tiền thừa */
 function payState() {
   const total = cartTotals().total, cash = Math.max(0, num($('payTM').value)), ckRaw = Math.max(0, num($('payCK').value)), ck = Math.min(ckRaw, total);
-  const tmApplied = Math.min(cash, total - ck), paid = cash + ckRaw;
-  return { total, cash, ck, ckRaw, tmApplied, change: Math.max(0, paid - total), no: total - ck - tmApplied, paid };
+  const tmApplied = Math.min(cash, total - ck), paid = cash + ckRaw, noCu = noCuNow();
+  const extra = Math.max(0, paid - total), toDebt = Math.min(extra, noCu);
+  return { total, cash, ck, ckRaw, tmApplied, noCu, grand: total + noCu, toDebt, change: extra - toDebt, no: total - ck - tmApplied, paid };
 }
+/** Tách phần trả thêm (trả nợ cũ / giữ trả trước) thành tiền mặt + chuyển khoản */
+function splitExtra(s, amt) { const ckLeft = s.ckRaw - s.ck, ck = Math.min(ckLeft, amt); return { tm: amt - ck, ck }; }
 /** Khách trả thiếu / dư: hỏi cách lưu ngay trong bảng thanh toán */
 function payAsk(kind) {
   const s = payState(), b = [];
@@ -1537,7 +1561,7 @@ function payAsk(kind) {
   } else {
     $('payAsk').innerHTML = `<div class="askbox"><div class="b">Khách đưa dư <span class="grn-t">${money(s.change)}</span>. Lưu thế nào?</div>
       <div class="btns"><button class="grn" onclick="submitOrder('tt',{du:'back'})">Trả lại tiền thừa ${money(s.change)}</button>
-      <button class="sec" onclick="submitOrder('tt',{du:'keep'})">Giữ cho khách ${money(s.change)}${S.kh.No > 0 ? ' (trừ nợ cũ)' : ' (trả trước)'}</button></div></div>`;
+      <button class="sec" onclick="submitOrder('tt',{du:'keep'})">Giữ cho khách ${money(s.change)} (trả trước)</button></div></div>`;
   }
   $('payAsk').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
@@ -1547,7 +1571,8 @@ function payDiscount() {
 }
 function payCalc() {
   const s = payState(); let h = '';
-  h += `<div class="row"><span>Khách đã trả</span><span class="r b">${money(Math.min(s.paid, s.total))}</span></div>`;
+  h += `<div class="row"><span>Khách trả</span><span class="r b">${money(s.paid)}</span></div>`;
+  if (s.noCu > 0) h += `<div class="row"><span>Vào đơn này</span><span class="r">${money(s.tmApplied + s.ck)}</span></div>` + (s.toDebt > 0 ? `<div class="row"><span>Trả nợ cũ</span><span class="r b grn-t">${money(s.toDebt)}</span></div><div class="row"><span>Nợ cũ còn lại</span><span class="r">${money(s.noCu - s.toDebt)}</span></div>` : '');
   if (s.change > 0) h += `<div class="row"><span>Tiền thừa trả khách</span><span class="r b grn-t big">${money(s.change)}</span></div>`;
   if (s.no > 0) h += `<div class="row"><span>Còn thiếu</span><span class="r b red-t big">${money(s.no)}</span></div>`;
   if (s.no > 0 && S.kh && num(S.kh.HanMucNo) > 0 && S.kh.No + s.no > num(S.kh.HanMucNo)) h += `<div class="red-t mut">⚠ Ghi nợ sẽ vượt hạn mức ${money(S.kh.HanMucNo)}${can('vuot_han_muc') ? '' : ' – không được phép'}</div>`;
@@ -1565,13 +1590,13 @@ async function submitOrder(mode, opt = {}) {
   }
   if (mode === 'tt' && s.change > 0 && S.kh && !opt.du) return payAsk('du');
   if (mode === 'no') { if (!(s.no > 0)) return toast('Khách đã trả đủ – bấm THANH TOÁN', true); if (!confirm(`Ghi nợ ${money(s.no)} cho ${S.kh.TenKH}?`)) return; }
-  const traDu = opt.du === 'keep' ? s.change : 0;
+  const traDu = s.toDebt + (opt.du === 'keep' ? s.change : 0), sp = splitExtra(s, traDu);
   document.querySelectorAll('.paybtns button').forEach(b => b.disabled = true);
   const ed = S.editOrder;
   await run(async () => {
     const note = [$('payNote').value.replace(/\s*\|?\s*Sửa bởi .*$/, '').trim(), s.ck > 0 && !ed ? 'Mã CK: ' + S.payRef : ''].filter(Boolean).join(' | ');
     const kh = S.kh; if (kh) khTouch(kh.MaKH);
-    const r = await api('createOrder', { MaNhap: S.draftId, SuaMaDon: ed ? ed.MaDon : '', MaKH: kh ? kh.MaKH : '', ChietKhau: cartTotals().ck, TienMat: s.tmApplied, ChuyenKhoan: s.ck, GhiChu: note, TraDu: traDu, TraDuCK: traDu > 0 && s.cash < traDu,
+    const r = await api('createOrder', { MaNhap: S.draftId, SuaMaDon: ed ? ed.MaDon : '', MaKH: kh ? kh.MaKH : '', ChietKhau: cartTotals().ck, TienMat: s.tmApplied, ChuyenKhoan: s.ck, GhiChu: note, TraDuTM: sp.tm, TraDuCKTien: sp.ck,
       items: S.cart.map(l => ({ MaSP: l.MaSP, TenSP: l.TenSP, DonVi: l.DonVi, SoLuong: l.SoLuong, DonGia: l.DonGia })) });
     if (kh) { const c = S.customers.find(x => x.MaKH === kh.MaKH); if (c) c.No = r.No; }
     if (r.newProducts && r.newProducts.length) setProducts(S.products.concat(r.newProducts));
@@ -1580,14 +1605,16 @@ async function submitOrder(mode, opt = {}) {
       S.products.forEach(p => { if (sold[p.MaSP] && p.TonKho !== null) p.TonKho = Math.round((p.TonKho - sold[p.MaSP]) * 1000) / 1000; }); }
     if (S.draftId) setDraftCount(Math.max(0, S.draftCountN - 1));
     clearCart(false); searchProducts();
-    const doc = { kind: 'HD', order: r.order, items: r.items, customer: kh, No: r.No, cash: s.cash };
+    const doc = { kind: 'HD', order: r.order, items: r.items, customer: kh, No: r.No, cash: s.cash, ckGiven: s.ckRaw, change: opt.du === 'keep' ? 0 : s.change };
     S.lastDoc = doc;
     if (print) printDoc(doc, paper);
     openModal(`<div class="c" style="padding:.6rem 0">
       <div style="font-size:3rem;line-height:1">✅</div><h3 style="margin-top:.4rem">${r.edited ? 'Đã cập nhật' : 'Đã lưu'} ${esc(r.order.MaDon)}</h3>
       <div class="total">${money(r.order.TongCong)}</div>
-      ${s.change > 0 && !traDu ? `<div class="grn-t b big">Trả lại khách: ${money(s.change)}</div>` : ''}
-      ${r.phieuDu ? `<div class="grn-t b">Đã giữ ${money(r.phieuDu.SoTien)} cho khách (phiếu thu ${esc(r.phieuDu.MaPhieu)}) · ${r.No < 0 ? 'Khách trả trước: ' + money(-r.No) : 'Nợ còn: ' + money(r.No)}</div>` : ''}
+      ${num(r.order.NoCu) > 0 ? `<div class="mut">Nợ cũ ${money(r.order.NoCu)} · Tổng thanh toán ${money(num(r.order.TongCong) + num(r.order.NoCu))}</div>` : ''}
+      ${s.toDebt > 0 ? `<div class="grn-t b">Đã trả nợ cũ: ${money(s.toDebt)}</div>` : ''}
+      ${s.change > 0 && opt.du !== 'keep' ? `<div class="grn-t b big">Trả lại khách: ${money(s.change)}</div>` : ''}
+      ${r.phieuDu ? `<div class="grn-t b">Phiếu thu ${esc(r.phieuDu.MaPhieu)}: ${money(r.phieuDu.SoTien)} · ${r.No < 0 ? 'Khách trả trước: ' + money(-r.No) : 'Nợ còn: ' + money(r.No)}</div>` : ''}
       ${r.order.GhiNo ? `<div class="red-t b">Ghi nợ: ${money(r.order.GhiNo)} · Tổng nợ: ${money(r.No)}</div>` : '<div class="grn-t b">Đã thanh toán đủ</div>'}
       ${r.newProducts && r.newProducts.length ? `<div class="mut org-t" style="margin-top:.3rem">Đã tạo ${r.newProducts.length} mã hàng mới: ${r.newProducts.map(p => esc(p.MaSP + ' ' + p.TenSP)).join(', ')}</div>` : ''}
     </div>
@@ -1641,37 +1668,52 @@ function docBody(doc, paper) {
 
   if (doc.kind === 'HD') {
     const o = doc.order, items = doc.items, cash = doc.cash || 0;
-    const rows = [
-      num(o.ChietKhau) ? ['Chiết khấu', '-' + money(o.ChietKhau)] : null,
-      num(o.TienMat) ? ['Tiền mặt', money(cash > num(o.TienMat) ? cash : o.TienMat)] : null,
-      cash > num(o.TienMat) ? ['Tiền thừa', money(cash - num(o.TienMat))] : null,
-      num(o.ChuyenKhoan) ? ['Chuyển khoản', money(o.ChuyenKhoan)] : null,
-      num(o.GhiNo) ? ['Ghi nợ đơn này', money(o.GhiNo), 1] : null,
-      num(o.TraHang) ? ['Đã trả hàng', '-' + money(o.TraHang)] : null,
-      o.MaKH && doc.No > 0 ? ['Tổng nợ hiện tại', money(doc.No), 1] : null,
-    ].filter(Boolean);
+    const rows = payRows(doc);
     const iq = invQR(o), qr = iq ? iq.url : '';
     const head = info([['Số', esc(o.MaDon)], ['Ngày', dt(o.ThoiGian)], ['Khách hàng', esc(o.TenKH)], ['Điện thoại', esc(kh.SoDienThoai || '')],
       ['Địa chỉ', esc(kh.DiaChi || '')], ['Nhân viên', esc(o.NhanVien)]]);
     const huy = o.TrangThai === 'HUY' ? '<div class="c b">*** HOÁ ĐƠN ĐÃ HUỶ ***</div>' : '';
     if (thermal) return `${head}${huy}<div class="line"></div>
       <table>${items.map(l => `<tr><td colspan="3">${esc(l.TenSP)}</td></tr><tr><td>${qtyStr(l.SoLuong)} ${esc(l.DonVi)}</td><td class="r">${money(l.DonGia)}</td><td class="r">${money(l.ThanhTien)}</td></tr>`).join('')}</table>
-      <div class="line"></div><table><tr><td>Tiền hàng</td><td class="r">${money(o.TongTienHang)}</td></tr>
-      <tr><td class="b">TỔNG CỘNG</td><td class="r b" style="font-size:1.25em">${money(o.TongCong)}</td></tr>
-      ${rows.map(r => `<tr><td${r[2] ? ' class="b"' : ''}>${r[0]}</td><td class="r${r[2] ? ' b' : ''}">${r[1]}</td></tr>`).join('')}</table>
-      <div style="font-style:italic;margin-top:2px">(${docSo(o.TongCong)})</div>
+      <div class="line"></div><table>${showHang(o) ? `<tr><td>Tiền hàng</td><td class="r">${money(o.TongTienHang)}</td></tr>` : ''}
+      <tr><td class="b">${totLbl(o)}</td><td class="r b"${num(o.NoCu) > 0 ? '' : ' style="font-size:1.25em"'}>${money(o.TongCong)}</td></tr>
+      ${rows.map(r => `<tr${r[3] ? ' style="font-size:1.2em"' : ''}><td${r[2] ? ' class="b"' : ''}>${r[0]}</td><td class="r${r[2] ? ' b' : ''}">${r[1]}</td></tr>`).join('')}</table>
+      <div style="font-style:italic;margin-top:2px">(${docSo(docGrand(o))})</div>
       ${qr ? `<div class="c" style="margin-top:3px">Quét mã để chuyển khoản <b>${money(iq.amt)}</b><img src="${qr}" style="width:62%;margin:2px auto;display:block">${esc(BANK_NAME(c.NganHangBIN))} · ${esc(c.SoTaiKhoan)}${c.TenTaiKhoan ? '<br>' + esc(c.TenTaiKhoan) : ''}</div>` : ''}${thanks}`;
     return `${head}${huy}
       <table class="aitems"><thead><tr><th style="width:7%">STT</th><th>Tên hàng</th><th style="width:9%">ĐVT</th><th style="width:9%">SL</th><th style="width:15%">Đơn giá</th><th style="width:17%">Thành tiền</th></tr></thead>
       <tbody>${items.map((l, i) => `<tr><td class="c">${i + 1}</td><td>${esc(l.TenSP)}</td><td class="c">${esc(l.DonVi)}</td><td class="r">${qtyStr(l.SoLuong)}</td><td class="r">${money(l.DonGia)}</td><td class="r">${money(l.ThanhTien)}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td colspan="5" class="r">Tiền hàng</td><td class="r">${money(o.TongTienHang)}</td></tr>
+      <tfoot>${showHang(o) ? `<tr><td colspan="5" class="r">Tiền hàng</td><td class="r">${money(o.TongTienHang)}</td></tr>` : ''}
         ${num(o.ChietKhau) ? `<tr><td colspan="5" class="r">Chiết khấu</td><td class="r">-${money(o.ChietKhau)}</td></tr>` : ''}
-        <tr class="tot"><td colspan="5" class="r">TỔNG CỘNG</td><td class="r">${money(o.TongCong)}</td></tr></tfoot></table>
-      <div style="margin:1.5mm 0"><i>Bằng chữ: ${docSo(o.TongCong)}</i></div>
-      <div class="apay"><table>${rows.filter(r => r[0] !== 'Chiết khấu').map(r => `<tr><td${r[2] ? ' class="b"' : ''}>${r[0]}</td><td class="r${r[2] ? ' b' : ''}">${r[1]}</td></tr>`).join('')}</table>
+        ${num(o.NoCu) > 0 ? `<tr><td colspan="5" class="r b">TIỀN HÀNG ĐƠN NÀY</td><td class="r b">${money(o.TongCong)}</td></tr>
+        <tr><td colspan="5" class="r">Nợ cũ</td><td class="r">${money(o.NoCu)}</td></tr>
+        <tr class="tot"><td colspan="5" class="r">TỔNG THANH TOÁN</td><td class="r">${money(docGrand(o))}</td></tr>` : `<tr class="tot"><td colspan="5" class="r">TỔNG CỘNG</td><td class="r">${money(o.TongCong)}</td></tr>`}</tfoot></table>
+      <div style="margin:1.5mm 0"><i>Bằng chữ: ${docSo(docGrand(o))}</i></div>
+      <div class="apay"><table>${rows.filter(r => !IN_TABLE.includes(r[0])).map(r => `<tr${r[3] ? ' style="font-size:1.15em"' : ''}><td${r[2] ? ' class="b"' : ''}>${r[0]}</td><td class="r${r[2] ? ' b' : ''}">${r[1]}</td></tr>`).join('')}</table>
         ${qr ? `<div class="c"><img src="${qr}" style="width:${paper === 'A5' ? 28 : 34}mm;display:block;margin:0 auto"><div style="font-size:.85em">Quét để chuyển khoản<br><b>${money(iq.amt)}</b></div></div>` : ''}</div>
       ${o.GhiChu ? `<div style="margin-top:1mm">Ghi chú: ${esc(o.GhiChu)}</div>` : ''}
       ${sign('Người mua hàng', 'Người bán hàng')}${thanks}`;
+  }
+  if (doc.kind === 'CN') {
+    const st = doc.st, rows = cnRows(st), iq = docQR(doc), qr = iq ? iq.url : '';
+    const head = info([['Khách hàng', esc(kh.TenKH)], ['Điện thoại', esc(kh.SoDienThoai || '')], ['Địa chỉ', esc(kh.DiaChi || '')], ['Ngày lập', dt(st.ThoiGian)],
+      ['Kê từ ngày', st.since ? dday(st.since) : ''], ['Người lập', esc(S.user.name)]]);
+    const sum = `<table>${rows.map(r => `<tr${r[3] ? ' style="font-size:1.2em"' : ''}><td${r[2] ? ' class="b"' : ''}>${esc(r[0])}</td><td class="r${r[2] ? ' b' : ''}">${r[1]}</td></tr>`).join('')}</table>`;
+    const so = st.No > 0 ? `<div style="font-style:italic;margin-top:2px">(${docSo(st.No)})</div>` : '';
+    if (thermal) return `${head}<div class="line"></div>
+      ${st.orders.map(o => `<div class="b">${esc(o.MaDon)} · ${dday(o.ThoiGian)}</div><table>${o.items.map(l => `<tr><td colspan="3">${esc(l.TenSP)}</td></tr><tr><td>${qtyStr(l.SoLuong)} ${esc(l.DonVi)}</td><td class="r">${money(l.DonGia)}</td><td class="r">${money(l.ThanhTien)}</td></tr>`).join('')}
+        <tr><td colspan="2">Tổng HĐ${o.DaTra ? ' (đã trả ' + money(o.DaTra) + ')' : ''}</td><td class="r">${money(o.TongCong)}</td></tr><tr><td colspan="2" class="b">Ghi nợ</td><td class="r b">${money(o.GhiNo)}</td></tr></table><div class="line"></div>`).join('')}
+      ${sum}${so}
+      ${qr ? `<div class="c" style="margin-top:3px">Quét mã để chuyển khoản <b>${money(iq.amt)}</b><img src="${qr}" style="width:62%;margin:2px auto;display:block">${esc(BANK_NAME(c.NganHangBIN))} · ${esc(c.SoTaiKhoan)}${c.TenTaiKhoan ? '<br>' + esc(c.TenTaiKhoan) : ''}</div>` : ''}${thanks}`;
+    let n = 0;
+    return `${head}
+      <table class="aitems"><thead><tr><th style="width:7%">STT</th><th>Tên hàng</th><th style="width:9%">ĐVT</th><th style="width:9%">SL</th><th style="width:15%">Đơn giá</th><th style="width:17%">Thành tiền</th></tr></thead>
+      <tbody>${st.orders.map(o => `<tr style="background:#eee"><td colspan="6"><b>${esc(o.MaDon)}</b> · ${dday(o.ThoiGian)} · tổng ${money(o.TongCong)}${o.DaTra ? ' · đã trả ' + money(o.DaTra) : ''}</td></tr>
+        ${o.items.map(l => `<tr><td class="c">${++n}</td><td>${esc(l.TenSP)}</td><td class="c">${esc(l.DonVi)}</td><td class="r">${qtyStr(l.SoLuong)}</td><td class="r">${money(l.DonGia)}</td><td class="r">${money(l.ThanhTien)}</td></tr>`).join('')}
+        <tr><td colspan="5" class="r b">Ghi nợ ${esc(o.MaDon)}</td><td class="r b">${money(o.GhiNo)}</td></tr>`).join('') || '<tr><td colspan="6" class="c">Không có hoá đơn còn nợ</td></tr>'}</tbody></table>
+      <div class="apay" style="margin-top:1.5mm">${sum}
+        ${qr ? `<div class="c"><img src="${qr}" style="width:${paper === 'A5' ? 28 : 34}mm;display:block;margin:0 auto"><div style="font-size:.85em">Quét để chuyển khoản<br><b>${money(iq.amt)}</b></div></div>` : ''}</div>${so}
+      ${sign('Khách hàng', 'Người lập')}${thanks}`;
   }
   if (doc.kind === 'PT') {
     const p = doc.phieu;
@@ -1695,8 +1737,49 @@ function docBody(doc, paper) {
   return `${head}${tbl}<table style="margin-top:1mm"><tr><td class="b">TỔNG TIỀN HOÀN</td><td class="r b" style="font-size:1.2em">${money(p.TongTien)}</td></tr><tr><td>Hình thức</td><td class="r">${ht}</td></tr></table>
     <div><i>Bằng chữ: ${docSo(p.TongTien)}</i></div>${p.GhiChu ? `<div>Lý do: ${esc(p.GhiChu)}</div>` : ''}${sign('Khách hàng', 'Người nhận hàng')}${thanks}`;
 }
-const docTitle = doc => doc.draft ? 'ĐƠN ĐẶT HÀNG' : doc.kind === 'HD' ? (S.config.TieuDeHD || 'HOÁ ĐƠN BÁN HÀNG') : doc.kind === 'PT' ? 'PHIẾU THU' : 'PHIẾU NHẬN TRẢ HÀNG';
-const docCode = doc => doc.kind === 'HD' ? doc.order.MaDon : doc.phieu.MaPhieu;
+/** Các dòng thanh toán trên hoá đơn: [nhãn, số tiền, đậm, to]. Có nợ cũ → Nợ cũ + TỔNG THANH TOÁN (tiền hàng + nợ cũ) */
+const docGrand = o => num(o.TongCong) + num(o.NoCu);
+const totLbl = o => num(o.NoCu) > 0 ? 'TIỀN HÀNG ĐƠN NÀY' : 'TỔNG CỘNG';
+const showHang = o => !(num(o.NoCu) > 0 && !num(o.ChietKhau)); // có nợ cũ mà không chiết khấu thì bỏ dòng Tiền hàng (trùng)
+const IN_TABLE = ['Chiết khấu', 'Nợ cũ', 'TỔNG THANH TOÁN'];
+function payRows(doc) {
+  const o = doc.order, noCu = num(o.NoCu), traNo = num(o.TraNoCu), fresh = doc.cash !== undefined;
+  const cashGiven = fresh ? num(doc.cash) : num(o.TienMat), ckGiven = fresh && doc.ckGiven !== undefined ? num(doc.ckGiven) : num(o.ChuyenKhoan);
+  const change = fresh ? Math.max(0, num(doc.change !== undefined ? doc.change : cashGiven - num(o.TienMat))) : 0;
+  return [
+    num(o.ChietKhau) ? ['Chiết khấu', '-' + money(o.ChietKhau)] : null,
+    noCu > 0 ? ['Nợ cũ', money(noCu)] : null,
+    noCu > 0 ? ['TỔNG THANH TOÁN', money(num(o.TongCong) + noCu), 1, 1] : null,
+    cashGiven ? ['Tiền mặt', money(fresh ? cashGiven : cashGiven + (traNo && !ckGiven ? traNo : 0))] : null,
+    ckGiven ? ['Chuyển khoản', money(ckGiven)] : null,
+    change > 0 ? ['Tiền thừa', money(change)] : null,
+    traNo > 0 ? [traNo > noCu ? 'Trả nợ cũ + trả trước' : 'Trả nợ cũ', money(traNo)] : null,
+    num(o.GhiNo) ? ['Ghi nợ đơn này', money(o.GhiNo), 1] : null,
+    num(o.TraHang) ? ['Đã trả hàng', '-' + money(o.TraHang)] : null,
+    o.MaKH && !doc.draft && doc.No !== undefined && doc.No !== 0 ? [doc.No > 0 ? 'Tổng nợ hiện tại' : 'Khách trả trước', money(Math.abs(doc.No)), 1] : null,
+  ].filter(Boolean);
+}
+const docTitle = doc => doc.draft ? 'ĐƠN ĐẶT HÀNG' : doc.kind === 'HD' ? (S.config.TieuDeHD || 'HOÁ ĐƠN BÁN HÀNG') : doc.kind === 'PT' ? 'PHIẾU THU' : doc.kind === 'CN' ? 'BẢNG KÊ CÔNG NỢ' : 'PHIẾU NHẬN TRẢ HÀNG';
+const docCode = doc => doc.kind === 'HD' ? doc.order.MaDon : doc.kind === 'CN' ? 'CN-' + doc.st.customer.MaKH : doc.phieu.MaPhieu;
+const dday = t => dt(t).slice(0, 10);
+/** Các dòng tổng hợp bảng kê công nợ: [nhãn, số tiền hiển thị, đậm, to, số] */
+function cnRows(st) {
+  const gn = st.orders.reduce((s, o) => s + num(o.GhiNo), 0), op = num(st.opening);
+  return [
+    op > 0 ? ['Nợ đầu kỳ', money(op), 0, 0, op] : op < 0 ? ['Trả trước đầu kỳ', '-' + money(-op), 0, 0, op] : null,
+    st.orders.length ? [`Cộng ghi nợ ${st.orders.length} hoá đơn`, money(gn), 1, 0, gn] : null,
+    ...st.payments.map(p => [`Thu nợ ${p.MaPhieu} (${dday(p.ThoiGian)} · ${ptHT(p)})`, '-' + money(p.SoTien), 0, 0, -num(p.SoTien)]),
+    ...st.returns.map(r => [`Trả hàng ${r.MaPhieu} (${dday(r.ThoiGian)})`, '-' + money(r.TongTien), 0, 0, -num(r.TongTien)]),
+    st.No > 0 ? ['TỔNG CÒN NỢ', money(st.No), 1, 1, st.No] : ['Khách không còn nợ', st.No < 0 ? 'trả trước ' + money(-st.No) : '0', 1, 0, st.No],
+  ].filter(Boolean);
+}
+const cnHdLine = o => `${o.MaDon} · ${dday(o.ThoiGian)} · tổng ${money(o.TongCong)}${o.DaTra ? ' · đã trả ' + money(o.DaTra) : ''}`;
+/** QR chuyển khoản theo chứng từ: hoá đơn = tổng thanh toán; bảng kê công nợ = tổng còn nợ */
+function docQR(doc) {
+  if (doc.kind === 'HD') return invQR(doc.order);
+  if (doc.kind === 'CN' && doc.st.No > 0 && S.config.InQR !== 'KHONG') { const url = qrUrl(doc.st.No, 'TT no ' + doc.st.customer.MaKH); return url ? { url, amt: doc.st.No } : null; }
+  return null;
+}
 const docHTML = (doc, paper) => `<div class="doc p${paper}">${docHead(paper, docTitle(doc))}${docBody(doc, paper)}</div>`;
 function waitImgs(el) {
   const imgs = [...el.querySelectorAll('img')];
@@ -1726,6 +1809,7 @@ function previewDoc(doc, paper) {
     </div>
     ${x ? `<div class="btns" style="margin-top:.5rem">${sh ? `<button class="sec" onclick="exportDoc(S.pvDoc,$('pvPaper').value,'pdf',true)">${icon('share')} Gửi PDF</button>` : ''}
       <button class="sec" onclick="exportDoc(S.pvDoc,$('pvPaper').value,'pdf',false)">${icon('file')} Tải PDF</button></div>` : ''}
+    ${x && doc.kind === 'CN' ? `<div class="btns" style="margin-top:.5rem"><button class="sec" onclick="exportDebtXlsx(S.pvDoc)">${icon('file')} Xuất Excel</button></div>` : ''}
     <div class="btns" style="margin-top:.5rem"><button class="ghost" onclick="closeModal()">Đóng</button></div>`, true);
   renderPreview();
 }
@@ -1911,7 +1995,7 @@ function rtRender() {
   rtCalc();
 }
 function rtUnit(i, u) { const l = S.rt.lines[i], p = l.MaSP && S.products.find(x => x.MaSP === l.MaSP);
-  if (u === '__') { u = (prompt('Nhập đơn vị tính:', '') || '').trim(); if (!u) return rtRender(); }
+  if (u === '__') return unitFree(document.querySelectorAll('#rtLines select.lu')[i], units(p).some(x => norm(x) === norm(l.DonVi)) ? '' : l.DonVi, v => rtUnit(i, v), () => rtRender());
   l.DonVi = u; if (p && units(p).some(x => norm(x) === norm(u))) { l.manual = false; l.DonGia = unitPrice(p, u, !!(S.rt.kh && S.rt.kh.LoaiGia === 'SI')); } rtRender(); }
 function rtQty(i, v) { const q = Math.round(num(v) * 1000) / 1000; if (q > 0) S.rt.lines[i].SoLuong = q; else toast('Bấm ✕ để bỏ hàng', true); rtRender(); }
 function rtCalc() {
@@ -2062,7 +2146,7 @@ async function viewCustomer(ma) {
       <div>${c.SoDienThoai ? `📞 <a href="tel:${esc(c.SoDienThoai)}">${esc(c.SoDienThoai)}</a> · <a href="https://zalo.me/${esc(c.SoDienThoai)}" target="_blank">Zalo</a>` : ''} ${esc(c.DiaChi)}</div>
       <div class="card" style="margin-top:.6rem;${h.No > 0 ? 'background:rgba(217,45,45,.06);border-color:rgba(217,45,45,.25)' : ''}"><div class="mut">${h.No < 0 ? 'Khách trả dư' : 'Công nợ hiện tại'}</div><div class="total ${h.No > 0 ? 'red-t' : 'grn-t'}">${money(Math.abs(h.No))}</div>
         ${num(c.HanMucNo) ? `<div class="mut">Hạn mức: ${money(c.HanMucNo)}</div>` : ''}</div>
-      <div class="btns" style="margin-top:0">${h.No > 0 && can('thu_no') ? `<button class="grn" onclick="openCollect('${esc(ma)}')">Lập phiếu thu</button>` : ''}
+      <div class="btns" style="margin-top:0">${h.No > 0 && can('thu_no') ? `<button class="grn" onclick="openCollect('${esc(ma)}')">Lập phiếu thu</button>` : ''}${h.No > 0 ? `<button class="sec" onclick="openDebtDetail('${esc(ma)}')">📋 Chi tiết công nợ</button>` : ''}
         ${can('khach_hang') ? `<button class="sec" onclick="openCustomer('${esc(ma)}')">Sửa</button>` : ''}${can('xoa_du_lieu') ? `<button class="sec red-t" onclick="delCustomer('${esc(ma)}')">Xoá</button>` : ''}
         ${can('ban_hang') ? `<button class="sec" onclick="closeModal();setKh(S.customers.find(x=>x.MaKH==='${esc(ma)}'));go('ban')">Bán cho khách</button>` : ''}</div>
       <h4 style="margin:1rem 0 .3rem">Lịch sử giao dịch</h4>${ev.map(e => e.html).join('') || '<div class="empty">Chưa có giao dịch.</div>'}
@@ -2076,7 +2160,8 @@ function openCollect(ma) {
   khTouch(ma); S.tnRef = 'TT no ' + ma;
   openModal(`<h3>Thu nợ – ${esc(c.TenKH)}</h3>
     <div class="mut">${esc(c.SoDienThoai || '')}${c.SoDienThoai ? ' · ' : ''}${esc(c.MaKH)}</div>
-    <div class="card" style="margin-top:.5rem;background:rgba(217,45,45,.06);border-color:rgba(217,45,45,.25)"><div class="mut">Đang nợ</div><div class="total red-t">${money(c.No)}</div></div>
+    <div class="card" style="margin-top:.5rem;background:rgba(217,45,45,.06);border-color:rgba(217,45,45,.25)"><div class="mut">Đang nợ</div><div class="total red-t">${money(c.No)}</div>
+      <button class="sec" style="width:100%;margin-top:.4rem" onclick="openDebtDetail('${esc(ma)}')">📋 Xem chi tiết công nợ (in / xuất)</button></div>
     <div class="paybox">
       <div class="row"><div><label>Tiền mặt</label><input id="tnTM" type="number" inputmode="numeric" min="0" value="0" oninput="collectCalc()" onfocus="this.select()"></div>
         <div><label>Chuyển khoản</label><input id="tnCK" type="number" inputmode="numeric" min="0" value="0" oninput="collectCalc()" onfocus="this.select()"></div></div>
@@ -2088,6 +2173,22 @@ function openCollect(ma) {
       <label class="auto" style="display:flex;gap:.4rem;align-items:center;margin:0 0 .6rem;color:var(--txt)"><input type="checkbox" id="tnPrint" ${ls('bh_tnprint') === '0' ? '' : 'checked'} onchange="ls('bh_tnprint',this.checked?'1':'0')"> In phiếu</label></div>
     <div class="btns"><button class="sec" onclick="closeModal()">Huỷ</button><button class="grn" id="tnOk" style="flex:2" onclick="collectDebt('${esc(ma)}')">LẬP PHIẾU THU</button></div>`);
   collectCalc(); setTimeout(() => { if (matchMedia('(min-width:700px)').matches) $('tnTM').focus(); }, 80);
+}
+/** Bảng kê chi tiết công nợ: mọi hoá đơn còn nợ + hàng hoá, phiếu thu, trả hàng → 1 phiếu in / xuất */
+async function openDebtDetail(ma) {
+  await run(async () => {
+    const st = await api('debtStatement', { MaKH: ma }), c = S.customers.find(x => x.MaKH === ma);
+    if (c) c.No = st.No;
+    previewDoc({ kind: 'CN', st, customer: st.customer });
+  });
+}
+/** Xuất bảng kê công nợ ra Excel (từng dòng hàng) */
+function exportDebtXlsx(doc) {
+  const st = doc.st, rows = [['Hoá đơn', 'Ngày', 'Tên hàng', 'ĐVT', 'SL', 'Đơn giá', 'Thành tiền', 'Tổng HĐ', 'Đã trả', 'Ghi nợ']];
+  st.orders.forEach(o => o.items.forEach((l, i) => rows.push([o.MaDon, dt(o.ThoiGian), l.TenSP, l.DonVi, num(l.SoLuong), num(l.DonGia), num(l.ThanhTien),
+    i ? '' : o.TongCong, i ? '' : o.DaTra, i ? '' : o.GhiNo])));
+  rows.push([]); cnRows(st).forEach(r => rows.push([r[0], '', '', '', '', '', '', '', '', r[4]]));
+  downloadBlob(makeXlsx([{ name: 'Công nợ', rows }]), `CongNo_${st.customer.MaKH}_${stamp()}.xlsx`);
 }
 function collectCalc() {
   const tm = Math.max(0, num($('tnTM').value)), ck = Math.max(0, num($('tnCK').value)), t = tm + ck;
@@ -2133,7 +2234,7 @@ function tnRender() {
   S.tnList = list;
   $('tnList').innerHTML = list.map((c, i) => `<div class="list-item${i === 0 && raw.trim() ? ' on' : ''}" onclick="openCollect('${esc(c.MaKH)}')">
     <div><div class="t">${esc(c.TenKH)}</div><div class="mut">${esc(c.SoDienThoai || '')}${c.SoDienThoai ? ' · ' : ''}${esc(c.MaKH)}</div></div>
-    <div class="r">${c.No > 0 ? `<div class="b red-t">${money(c.No)}</div>` : c.No < 0 ? `<div class="grn-t">trả trước ${money(-c.No)}</div>` : '<span class="badge grn">Hết nợ</span>'}<button class="sm grn" style="margin-top:.3rem">💵 Thu nợ</button></div></div>`).join('')
+    <div class="r">${c.No > 0 ? `<div class="b red-t">${money(c.No)}</div>` : c.No < 0 ? `<div class="grn-t">trả trước ${money(-c.No)}</div>` : '<span class="badge grn">Hết nợ</span>'}<div style="display:flex;gap:.3rem;margin-top:.3rem;justify-content:flex-end">${c.No > 0 ? `<button class="sm sec auto" onclick="event.stopPropagation();openDebtDetail('${esc(c.MaKH)}')">📋 Chi tiết</button>` : ''}<button class="sm grn auto">💵 Thu nợ</button></div></div></div>`).join('')
     || `<div class="empty">${raw.trim() ? 'Không tìm thấy khách “' + esc(raw) + '”' : 'Không có khách nào đang nợ 🎉'}</div>`;
 }
 
@@ -2143,7 +2244,7 @@ function spOpen() {
   $('spExport').classList.toggle('hide', !can('xuat_file'));
   $('spImpRow').firstElementChild.classList.toggle('hide', !can('sua_hang'));
   $('spImpRow').classList.toggle('hide', !can('sua_hang') && !can('xuat_file'));
-  $('spGenBc').classList.toggle('hide', !can('sua_hang')); $('spQdRow').classList.toggle('hide', !can('sua_hang'));
+  $('spGenBc').classList.toggle('hide', !can('sua_hang'));
   const gs = [...new Set(S.products.map(p => p.NhomHang).filter(Boolean))].sort(), cur = $('spGroup').value;
   $('spGroup').innerHTML = `<option value="">Mọi nhóm hàng</option>` + gs.map(g => `<option ${g === cur ? 'selected' : ''}>${esc(g)}</option>`).join('');
   renderProducts();
@@ -2164,45 +2265,36 @@ function renderProducts() {
       <div class="av">${esc((p.TenSP || '?').trim().charAt(0).toUpperCase())}</div>
       <div class="m"><div class="t">${esc(p.TenSP)} ${p.HoatDong ? '' : '<span class="badge gray">Ngừng bán</span>'}</div>
         <div class="mut">${esc(p.MaSP)}${p.NhomHang ? ' · ' + esc(p.NhomHang) : ''}${p.ThuongHieu ? ' · ' + esc(p.ThuongHieu) : ''} ${stockBadge(p)}</div></div>
-      <div class="p"><div class="b pz">${money(p.GiaLe)}</div><div class="mut"><span class="pz">sỉ ${money(p.GiaSi)} </span>/${esc(p.DonVi)}</div>${isQD(p, p.DonViQD) ? `<div class="mut" style="color:var(--accT)"><span class="pz">${money(unitPrice(p, p.DonViQD))}</span>/${esc(p.DonViQD)} (1:${qtyStr(p.TiLeQD)})</div>` : ''}</div>
+      <div class="p"><div class="b pz">${money(p.GiaLe)}</div><div class="mut"><span class="pz">sỉ ${money(p.GiaSi)} </span>/${esc(p.DonVi)}</div>${isQD(p, p.DonViQD) ? `<div class="mut" style="color:var(--accT)"><span class="pz">${money(unitPrice(p, p.DonViQD))}</span>/${esc(p.DonViQD)} (${esc(qdText(p))})</div>` : ''}</div>
       ${rowActs(can('sua_hang') ? `openProduct('${esc(p.MaSP)}')` : '', can('xoa_du_lieu') ? `delProduct('${esc(p.MaSP)}')` : '')}</div>`).join('') || '<div class="empty">Không có hàng nào.</div>');
 }
 function openProduct(ma) {
+  S.pEdit = ma || '';
   const p = ma ? S.products.find(x => x.MaSP === ma) : { HoatDong: true, DonVi: 'Cái', TonKho: null };
   const edit = can('sua_hang');
   const groups = [...new Set(S.products.map(x => x.NhomHang).filter(Boolean))], brands = [...new Set(S.products.map(x => x.ThuongHieu).filter(Boolean))];
-  const dis = edit ? '' : 'disabled';
+  const dis = edit ? '' : 'disabled', seeCost = can('sua_hang') || can('bao_cao');
   openModal(`<h3>${ma ? (edit ? 'Sửa hàng hoá' : 'Thông tin hàng hoá') : 'Thêm hàng hoá'}</h3>
-    <label>Mã hàng ${ma ? '' : '(để trống = tự tạo)'}</label><input id="pMa" value="${esc(p.MaSP)}" ${ma ? 'disabled' : ''}>
     <label>Tên hàng *</label><input id="pTen" value="${esc(p.TenSP)}" ${dis} autofocus>
     <div class="row"><div><label>Nhóm hàng</label><input id="pNhom" list="dlNhom" value="${esc(p.NhomHang)}" placeholder="Dây điện, Ống nước…" ${dis}></div>
       <div><label>Thương hiệu</label><input id="pHang" list="dlHang" value="${esc(p.ThuongHieu)}" placeholder="Cadivi, Bình Minh…" ${dis}></div></div>
     <datalist id="dlNhom">${groups.map(g => `<option value="${esc(g)}">`).join('')}</datalist><datalist id="dlHang">${brands.map(g => `<option value="${esc(g)}">`).join('')}</datalist>
-    <div class="row" style="align-items:flex-start"><div><label>Đơn vị tính</label>${unitSelect('pDv', p.DonVi || 'Cái').replace('pkCalc()', '')}</div><div><label>Mã vạch</label><div class="row" style="gap:.3rem;margin:0"><input id="pMv" value="${esc(p.MaVach)}" ${dis} placeholder="Để trống = tự tạo" oninput="pMvPrev()">${edit && ma ? `<button class="sec auto sm" type="button" title="Tạo mã vạch tự động" onclick="genOneBarcode('${esc(ma)}')">Tạo</button>` : ''}</div></div></div>
-    <div id="pMvPrev" class="mvprev"></div>
+    <div class="row" style="align-items:flex-start"><div><label>Đơn vị tính</label>${unitSelect('pDv', p.DonVi || 'Cái').replace('pkCalc()', '')}</div>
+      ${seeCost ? `<div><label>Giá nhập (đ)</label><input id="pGn" type="number" inputmode="numeric" min="0" value="${p.GiaNhap === null || p.GiaNhap === undefined || p.GiaNhap === '' ? '' : num(p.GiaNhap)}" placeholder="Để tính lợi nhuận" ${dis}></div>` : '<div></div>'}</div>
     <div class="row pz"><div><label>Giá lẻ (đ)</label><input id="pGl" type="number" inputmode="numeric" min="0" value="${num(p.GiaLe)}" ${dis}></div><div><label>Giá sỉ / thợ (đ)</label><input id="pGs" type="number" inputmode="numeric" min="0" value="${num(p.GiaSi)}" ${dis}></div></div>
-    <details id="pQdBox" style="margin-top:.7rem" ${p.DonViQD ? 'open' : ''}><summary class="b" style="cursor:pointer">Quy đổi đơn vị (VD: 1 Ống = 4 M, bán được theo cả Ống và M)</summary>
-      <div class="row" style="align-items:flex-end"><div><label>Đơn vị quy đổi</label><select id="pQdDv" ${dis} onchange="pQdHint()"><option value="">— Không quy đổi —</option>${[...new Set([...UNITS, 'Cuộn', 'Hộp', 'Cây', 'Tấm', 'Bao', p.DonViQD].filter(Boolean))].map(u => `<option ${u === p.DonViQD ? 'selected' : ''}>${esc(u)}</option>`).join('')}</select></div>
-        <div><label>1 <span id="pQdBase">${esc(p.DonVi || 'Cái')}</span> = ? <span class="pQdU">${esc(p.DonViQD || 'ĐV quy đổi')}</span></label><input id="pQdTl" type="number" inputmode="decimal" step="any" min="0" value="${p.TiLeQD || ''}" placeholder="VD: 4" ${dis} oninput="pQdHint()"></div></div>
-      <div class="row pz"><div><label>Giá lẻ / <span class="pQdU">${esc(p.DonViQD || 'ĐV quy đổi')}</span></label><input id="pQdGl" type="number" inputmode="numeric" min="0" value="${p.GiaLeQD || ''}" ${dis}></div>
-        <div><label>Giá sỉ / <span class="pQdU">${esc(p.DonViQD || 'ĐV quy đổi')}</span></label><input id="pQdGs" type="number" inputmode="numeric" min="0" value="${p.GiaSiQD || ''}" ${dis}></div></div>
-      <div class="mut" id="pQdHint" style="margin-top:.3rem"></div>
-      <datalist id="dlUnits">${UNITS.map(u => `<option value="${u}">`).join('')}</datalist></details>
-    ${ma ? `<div class="card" style="margin-top:.7rem;background:var(--soft)"><div class="row"><div><div class="mut">Tồn kho hiện tại</div><div class="big">${p.TonKho === null ? '<span class="mut" style="font-size:1rem">Chưa theo dõi</span>' : qtyStr(p.TonKho) + ' ' + esc(p.DonVi)}</div></div>
+    ${ma ? `<div class="pinfo"><div class="mut">Mã hàng <b>${esc(p.MaSP)}</b>${p.MaVach ? ' · mã vạch ' + esc(p.MaVach) : ''}</div>
+        <div class="row" style="gap:.4rem;margin:.2rem 0 0;align-items:center">${p.MaVach ? `<div style="flex:1;min-width:0">${barcodeSvg(p.MaVach, { h: 30, w: '11rem' })}</div><button class="sec sm auto" type="button" onclick="openLabels(['${esc(ma)}'])">🏷 In tem</button>`
+          : `<span class="mut" style="flex:1">Chưa có mã vạch</span>${edit ? `<button class="sec sm auto" type="button" onclick="genOneBarcode('${esc(ma)}')">Tạo mã vạch</button>` : ''}`}</div></div>
+      <div class="card" style="margin-top:.7rem;background:var(--soft)"><div class="row"><div><div class="mut">Tồn kho hiện tại</div><div class="big">${p.TonKho === null ? '<span class="mut" style="font-size:1rem">Chưa theo dõi</span>' : qtyStr(p.TonKho) + ' ' + esc(p.DonVi)}</div></div>
         ${edit ? `<button class="auto sm" onclick="openStock('${esc(ma)}','NHAP')">+ Nhập kho</button><button class="auto sm sec" onclick="openStock('${esc(ma)}','KIEM')">Kiểm kê</button>` : ''}</div>
         <a href="#" onclick="showStockLog('${esc(ma)}');return false" class="mut">Xem lịch sử nhập/kiểm kho</a></div>`
       : `<label>Tồn kho ban đầu (để trống nếu không theo dõi tồn)</label><input id="pTon" type="number" inputmode="decimal" step="any">`}
-    <label>Ghi chú</label><input id="pGc" value="${esc(p.GhiChu)}" ${dis}>
     <label style="display:flex;gap:.5rem;align-items:center;color:var(--txt)"><input type="checkbox" id="pHd" ${p.HoatDong ? 'checked' : ''} ${dis}> Đang kinh doanh</label>
     <div class="btns">${ma && can('xoa_du_lieu') ? `<button class="red" onclick="delProduct('${esc(ma)}')">Xoá</button>` : ''}<button class="sec" onclick="closeModal()">${edit ? 'Huỷ' : 'Đóng'}</button>${edit ? `<button onclick="saveProduct(${ma ? 'false' : 'true'})">Lưu</button>` : ''}</div>`);
   if (!edit) { $('pDv').disabled = true; }
-  pMvPrev(); $('pDv').addEventListener('change', () => { pQdAuto(); pQdHint(); }); $('pGl').addEventListener('input', pQdHint); $('pGs').addEventListener('input', pQdHint);
-  pQdHint();
 }
-function pMvPrev() { const v = $('pMv').value.trim(), ma = $('pMa').value.trim();
-  $('pMvPrev').innerHTML = v ? `${barcodeSvg(v, { h: 34, w: '12rem' })}${ma ? `<button class="sec sm auto" type="button" onclick="openLabels(['${esc(ma)}'])">🏷 In tem</button>` : ''}` : '<span class="mut">Chưa có mã vạch – khi lưu hàng mới, app tự tạo mã EAN-13 (đầu 20).</span>'; }
 async function genOneBarcode(ma) {
-  await run(async () => { const r = await api('genBarcodes', { MaSP: ma }); if (r.products[0]) { setProducts(S.products.map(p => p.MaSP === ma ? r.products[0] : p)); $('pMv').value = r.products[0].MaVach; pMvPrev(); toast('Đã tạo mã vạch ' + r.products[0].MaVach); } else toast('Hàng đã có mã vạch'); });
+  await run(async () => { const r = await api('genBarcodes', { MaSP: ma }); if (r.products[0]) { setProducts(S.products.map(p => p.MaSP === ma ? r.products[0] : p)); openProduct(ma); toast('Đã tạo mã vạch ' + r.products[0].MaVach); } else toast('Hàng đã có mã vạch'); });
 }
 /* Quy ước quy đổi chung: mọi hàng ĐVT X chưa có quy đổi → 1 X = N Y */
 async function applyQDAll() {
@@ -2272,27 +2364,13 @@ async function printLabels() {
     (o.size === 'A4' ? `<div class="lbgrid">${all.join('')}</div>` : `<div class="lbone">${all.join('')}</div>`);
   setTimeout(() => window.print(), 120);
 }
-/** Quy ước: chọn ĐVT chính là Ống mà chưa có quy đổi → tự điền 1 Ống = 4 M */
-function pQdAuto() {
-  if (norm(unitVal('pDv')) === 'ong' && !$('pQdDv').value && !$('pQdTl').value) {
-    $('pQdDv').value = 'M'; $('pQdTl').value = 4; $('pQdBox').open = true; toast('Quy ước: 1 Ống = 4 M (sửa được)');
-  }
-}
-function pQdHint() {
-  const base = unitVal('pDv'), dv = $('pQdDv').value.trim() || 'ĐV quy đổi', tl = num($('pQdTl').value);
-  $('pQdBase').textContent = base; document.querySelectorAll('.pQdU').forEach(e => e.textContent = dv);
-  const gl = num($('pGl').value), gs = num($('pGs').value);
-  $('pQdGl').placeholder = tl > 0 && gl ? 'Tự tính: ' + Math.round(gl / tl) : ''; $('pQdGs').placeholder = tl > 0 && gs ? 'Tự tính: ' + Math.round(gs / tl) : '';
-  $('pQdHint').innerHTML = $('pQdDv').value.trim() && tl > 0
-    ? `Bán theo <b>${esc(dv)}</b> thì tồn kho tự trừ theo ${esc(base)} (VD: bán ${tl * 2} ${esc(dv)} = trừ 2 ${esc(base)}). Để trống giá thì app lấy giá ${esc(base)} chia ${qtyStr(tl)}.`
-    : 'Để trống nếu hàng chỉ bán theo 1 đơn vị.';
-}
 async function saveProduct(isNew) {
   await saveOnce(async () => {
-    const p = await api('saveProduct', { isNew, MaSP: $('pMa').value.trim(), TenSP: $('pTen').value, NhomHang: $('pNhom').value, ThuongHieu: $('pHang').value,
-      DonVi: unitVal('pDv'), MaVach: $('pMv').value, GiaLe: $('pGl').value, GiaSi: $('pGs').value, GhiChu: $('pGc').value, HoatDong: $('pHd').checked,
-      DonViQD: $('pQdDv').value.trim(), TiLeQD: $('pQdTl').value, GiaLeQD: $('pQdGl').value, GiaSiQD: $('pQdGs').value,
-      TonKho: isNew ? $('pTon').value : undefined });
+    if (!$('pTen').value.trim()) return toast('Chưa nhập tên hàng', true);
+    const d = { isNew, MaSP: isNew ? '' : S.pEdit, TenSP: $('pTen').value, NhomHang: $('pNhom').value, ThuongHieu: $('pHang').value,
+      DonVi: unitVal('pDv'), GiaLe: $('pGl').value, GiaSi: $('pGs').value, HoatDong: $('pHd').checked, TonKho: isNew ? $('pTon').value : undefined };
+    if ($('pGn')) d.GiaNhap = $('pGn').value;
+    const p = await api('saveProduct', d);
     setProducts(S.products.filter(x => x.MaSP !== p.MaSP).concat([p]));
     closeModal(); toast('Đã lưu ' + p.TenSP); if (S.screen === 'hang') spOpen();
   });
@@ -2574,8 +2652,8 @@ function exportDocs() {
 }
 function exportProducts() {
   const L = spFiltered();
-  downloadBlob(makeXlsx([{ name: 'Hàng hoá', rows: [['Mã hàng', 'Tên hàng', 'Nhóm', 'Thương hiệu', 'ĐVT', 'Giá lẻ', 'Giá sỉ', 'Tồn kho', 'Mã vạch', 'Đang bán', 'Ghi chú', 'ĐVT quy đổi', 'Tỉ lệ quy đổi', 'Giá lẻ quy đổi', 'Giá sỉ quy đổi'],
-    ...L.map(p => [p.MaSP, p.TenSP, p.NhomHang, p.ThuongHieu, p.DonVi, num(p.GiaLe), num(p.GiaSi), p.TonKho === null ? '' : p.TonKho, p.MaVach, p.HoatDong ? 'Có' : 'Không', p.GhiChu || '', p.DonViQD || '', p.TiLeQD || '', p.GiaLeQD || '', p.GiaSiQD || ''])] }]), `HangHoa_${stamp()}.xlsx`);
+  downloadBlob(makeXlsx([{ name: 'Hàng hoá', rows: [['Mã hàng', 'Tên hàng', 'Nhóm', 'Thương hiệu', 'ĐVT', 'Giá nhập', 'Giá lẻ', 'Giá sỉ', 'Tồn kho', 'Mã vạch', 'Đang bán', 'Ghi chú', 'ĐVT quy đổi', 'Tỉ lệ quy đổi', 'Giá lẻ quy đổi', 'Giá sỉ quy đổi'],
+    ...L.map(p => [p.MaSP, p.TenSP, p.NhomHang, p.ThuongHieu, p.DonVi, p.GiaNhap === null || p.GiaNhap === '' || p.GiaNhap === undefined ? '' : num(p.GiaNhap), num(p.GiaLe), num(p.GiaSi), p.TonKho === null ? '' : p.TonKho, p.MaVach, p.HoatDong ? 'Có' : 'Không', p.GhiChu || '', p.DonViQD || '', p.TiLeQD || '', p.GiaLeQD || '', p.GiaSiQD || ''])] }]), `HangHoa_${stamp()}.xlsx`);
 }
 function exportCustomers() {
   downloadBlob(makeXlsx([{ name: 'Khách hàng', rows: [['Mã KH', 'Tên khách', 'SĐT', 'Địa chỉ', 'Loại', 'Bảng giá', 'Hạn mức nợ', 'Công nợ hiện tại', 'Ghi chú'],
@@ -2720,7 +2798,7 @@ function buildBlocks(doc, paper, k, qrImg) {
       } });
     };
     rowBlock(head, { b: true, bg: true, al: head.map(() => 'c') });
-    rows.forEach(r => rowBlock(r));
+    rows.forEach(r => Array.isArray(r) ? rowBlock(r) : rowBlock([r.t], { span: true, b: r.b, bg: r.bg, al: [r.al || 'l'] }));
     (foot || []).forEach(f => { const font = F(f.sz || 1, f.b), lh = LH(f.sz || 1), h = lh + 2 * pad;
       B.push({ h, draw(ctx, y) { ctx.strokeStyle = '#000'; ctx.lineWidth = lw; ctx.strokeRect(X0, y, CW, h);
         const xl = xs[xs.length - 1]; ctx.beginPath(); ctx.moveTo(xl, y); ctx.lineTo(xl, y + h); ctx.stroke();
@@ -2735,38 +2813,65 @@ function buildBlocks(doc, paper, k, qrImg) {
     const o = doc.order, items = doc.items, cash = doc.cash || 0;
     info([['Số', o.MaDon], ['Ngày', dt(o.ThoiGian)], ['Khách hàng', o.TenKH], ['Điện thoại', kh.SoDienThoai], ['Địa chỉ', kh.DiaChi], ['Nhân viên', o.NhanVien]]);
     if (o.TrangThai === 'HUY') text('*** HOÁ ĐƠN ĐÃ HUỶ ***', { b: true, al: 'c' });
-    const pay = [
-      num(o.ChietKhau) ? ['Chiết khấu', '-' + money(o.ChietKhau)] : null,
-      num(o.TienMat) ? ['Tiền mặt', money(cash > num(o.TienMat) ? cash : o.TienMat)] : null,
-      cash > num(o.TienMat) ? ['Tiền thừa', money(cash - num(o.TienMat))] : null,
-      num(o.ChuyenKhoan) ? ['Chuyển khoản', money(o.ChuyenKhoan)] : null,
-      num(o.GhiNo) ? ['Ghi nợ đơn này', money(o.GhiNo), 1] : null,
-      num(o.TraHang) ? ['Đã trả hàng', '-' + money(o.TraHang)] : null,
-      o.MaKH && doc.No > 0 ? ['Tổng nợ hiện tại', money(doc.No), 1] : null,
-    ].filter(Boolean);
+    const pay = payRows(doc);
     if (thermal) {
       dash();
       items.forEach(l => { text(l.TenSP); const lh = LH(), a = `${qtyStr(l.SoLuong)} ${l.DonVi}`, b2 = money(l.DonGia), c2 = money(l.ThanhTien);
         B.push({ h: lh, draw(ctx, y) { ctx.font = F(); ctx.fillStyle = '#000'; ctx.fillText(a, X0, y + lh * .78);
           let w = ctx.measureText(b2).width; ctx.fillText(b2, X0 + CW * .62 - w, y + lh * .78); w = ctx.measureText(c2).width; ctx.fillText(c2, X0 + CW - w, y + lh * .78); } }); });
-      dash(); kv('Tiền hàng', money(o.TongTienHang)); kv('TỔNG CỘNG', money(o.TongCong), { b: true, vsz: 1.3 });
-      pay.forEach(r => kv(r[0], r[1], { b: !!r[2] }));
-      text('(' + docSo(o.TongCong) + ')', { i: true });
-      if (qrImg) { const c = S.config; gap(1); text('Quét mã để chuyển khoản ' + money(o.TongCong), { al: 'c', b: true }); img(qrImg, (P.w - 2 * P.m) * .62);
+      dash(); if (showHang(o)) kv('Tiền hàng', money(o.TongTienHang)); kv(totLbl(o), money(o.TongCong), { b: true, vsz: num(o.NoCu) > 0 ? undefined : 1.3 });
+      pay.forEach(r => kv(r[0], r[1], { b: !!r[2], vsz: r[3] ? 1.2 : undefined }));
+      text('(' + docSo(docGrand(o)) + ')', { i: true });
+      if (qrImg) { const c = S.config; gap(1); text('Quét mã để chuyển khoản ' + money(num(o.TongCong) + num(o.NoCu)), { al: 'c', b: true }); img(qrImg, (P.w - 2 * P.m) * .62);
         text(BANK_NAME(c.NganHangBIN) + ' · ' + c.SoTaiKhoan, { al: 'c' }); if (c.TenTaiKhoan) text(c.TenTaiKhoan, { al: 'c' }); }
     } else {
       table(['STT', 'Tên hàng', 'ĐVT', 'SL', 'Đơn giá', 'Thành tiền'], [.07, .43, .09, .09, .15, .17], ['c', 'l', 'c', 'r', 'r', 'r'],
         items.map((l, i) => [String(i + 1), l.TenSP, l.DonVi, qtyStr(l.SoLuong), money(l.DonGia), money(l.ThanhTien)]),
-        [{ l: 'Tiền hàng', v: money(o.TongTienHang) }, ...(num(o.ChietKhau) ? [{ l: 'Chiết khấu', v: '-' + money(o.ChietKhau) }] : []), { l: 'TỔNG CỘNG', v: money(o.TongCong), b: true, sz: 1.12 }]);
-      gap(1); text('Bằng chữ: ' + docSo(o.TongCong), { i: true }); gap(1);
-      const rows = pay.filter(r => r[0] !== 'Chiết khấu'), lh = LH(), qw = (paper === 'A5' ? 28 : 34) * k;
+        [...(showHang(o) ? [{ l: 'Tiền hàng', v: money(o.TongTienHang) }] : []), ...(num(o.ChietKhau) ? [{ l: 'Chiết khấu', v: '-' + money(o.ChietKhau) }] : []), ...(num(o.NoCu) > 0 ? [{ l: 'TIỀN HÀNG ĐƠN NÀY', v: money(o.TongCong), b: true }, { l: 'Nợ cũ', v: money(o.NoCu) }, { l: 'TỔNG THANH TOÁN', v: money(docGrand(o)), b: true, sz: 1.12 }]
+          : [{ l: 'TỔNG CỘNG', v: money(o.TongCong), b: true, sz: 1.12 }])]);
+      gap(1); text('Bằng chữ: ' + docSo(docGrand(o)), { i: true }); gap(1);
+      const rows = pay.filter(r => !IN_TABLE.includes(r[0])), lh = LH(), qw = (paper === 'A5' ? 28 : 34) * k;
       const h = Math.max(rows.length * lh, qrImg ? qw + LH(.85) * 2 : 0);
       B.push({ h: h + 1 * k, draw(ctx, y) { rows.forEach((r, i) => { ctx.font = F(1, !!r[2]); ctx.fillStyle = '#000'; ctx.fillText(r[0], X0, y + i * lh + lh * .78);
           const w = ctx.measureText(r[1]).width; ctx.fillText(r[1], X0 + CW * .58 - w, y + i * lh + lh * .78); });
         if (qrImg) { ctx.drawImage(qrImg, X0 + CW - qw, y, qw, qw); ctx.font = F(.85); const t = 'Quét để chuyển khoản', w = ctx.measureText(t).width; ctx.fillText(t, X0 + CW - qw + (qw - w) / 2, y + qw + LH(.85) * .8);
-          ctx.font = F(.9, true); const t2 = money(o.TongCong), w2 = ctx.measureText(t2).width; ctx.fillText(t2, X0 + CW - qw + (qw - w2) / 2, y + qw + LH(.85) * 1.8); } } });
+          ctx.font = F(.9, true); const t2 = money(num(o.TongCong) + num(o.NoCu)), w2 = ctx.measureText(t2).width; ctx.fillText(t2, X0 + CW - qw + (qw - w2) / 2, y + qw + LH(.85) * 1.8); } } });
       if (o.GhiChu) text('Ghi chú: ' + o.GhiChu);
       gap(3); sign('Người mua hàng', 'Người bán hàng');
+    }
+    thanks();
+  } else if (doc.kind === 'CN') {
+    const st = doc.st, rows = cnRows(st), amt = st.No;
+    info([['Khách hàng', kh.TenKH], ['Điện thoại', kh.SoDienThoai], ['Địa chỉ', kh.DiaChi], ['Ngày lập', dt(st.ThoiGian)], ['Kê từ ngày', st.since ? dday(st.since) : ''], ['Người lập', S.user.name]]);
+    if (thermal) {
+      dash();
+      st.orders.forEach(o => { text(`${o.MaDon} · ${dday(o.ThoiGian)}`, { b: true });
+        o.items.forEach(l => { text(l.TenSP); const lh = LH(), a = `${qtyStr(l.SoLuong)} ${l.DonVi}`, b2 = money(l.DonGia), c2 = money(l.ThanhTien);
+          B.push({ h: lh, draw(ctx, y) { ctx.font = F(); ctx.fillStyle = '#000'; ctx.fillText(a, X0, y + lh * .78);
+            let w = ctx.measureText(b2).width; ctx.fillText(b2, X0 + CW * .62 - w, y + lh * .78); w = ctx.measureText(c2).width; ctx.fillText(c2, X0 + CW - w, y + lh * .78); } }); });
+        kv('Tổng HĐ' + (o.DaTra ? ' (đã trả ' + money(o.DaTra) + ')' : ''), money(o.TongCong)); kv('Ghi nợ', money(o.GhiNo), { b: true }); dash(); });
+      rows.forEach(r => kv(r[0], r[1], { b: !!r[2], vsz: r[3] ? 1.25 : undefined }));
+      if (amt > 0) text('(' + docSo(amt) + ')', { i: true });
+      if (qrImg) { const c = S.config; gap(1); text('Quét mã để chuyển khoản ' + money(amt), { al: 'c', b: true }); img(qrImg, (P.w - 2 * P.m) * .62);
+        text(BANK_NAME(c.NganHangBIN) + ' · ' + c.SoTaiKhoan, { al: 'c' }); if (c.TenTaiKhoan) text(c.TenTaiKhoan, { al: 'c' }); }
+    } else {
+      let n = 0; const tr = [];
+      st.orders.forEach(o => { tr.push({ t: cnHdLine(o), b: true, bg: true });
+        o.items.forEach(l => tr.push([String(++n), l.TenSP, l.DonVi, qtyStr(l.SoLuong), money(l.DonGia), money(l.ThanhTien)]));
+        tr.push({ t: `Ghi nợ ${o.MaDon}: ${money(o.GhiNo)}`, b: true, al: 'r' }); });
+      if (!tr.length) tr.push({ t: 'Không có hoá đơn còn nợ', al: 'c' });
+      table(['STT', 'Tên hàng', 'ĐVT', 'SL', 'Đơn giá', 'Thành tiền'], [.07, .43, .09, .09, .15, .17], ['c', 'l', 'c', 'r', 'r', 'r'], tr);
+      gap(1.5);
+      const lh = LH(), qw = (paper === 'A5' ? 28 : 34) * k, lw = qrImg ? CW - qw - 4 * k : CW;
+      const wr = rows.map(r => ({ ls: wrap(r[0], F(r[3] ? 1.15 : 1, !!r[2]), lw * .7), r }));
+      const rh = wr.reduce((s, x) => s + x.ls.length * LH(x.r[3] ? 1.15 : 1), 0);
+      const h = Math.max(rh, qrImg ? qw + LH(.85) * 2 : 0);
+      B.push({ h: h + 1 * k, draw(ctx, y) { let yy = y; wr.forEach(({ ls, r }) => { const sz = r[3] ? 1.15 : 1, l2 = LH(sz); ctx.font = F(sz, !!r[2]); ctx.fillStyle = '#000';
+          ls.forEach((t, i) => ctx.fillText(t, X0, yy + i * l2 + l2 * .78)); const w = ctx.measureText(r[1]).width; ctx.fillText(r[1], X0 + lw - w, yy + (ls.length - 1) * l2 + l2 * .78); yy += ls.length * l2; });
+        if (qrImg) { ctx.drawImage(qrImg, X0 + CW - qw, y, qw, qw); ctx.font = F(.85); const t = 'Quét để chuyển khoản', w = ctx.measureText(t).width; ctx.fillText(t, X0 + CW - qw + (qw - w) / 2, y + qw + LH(.85) * .8);
+          ctx.font = F(.9, true); const t2 = money(amt), w2 = ctx.measureText(t2).width; ctx.fillText(t2, X0 + CW - qw + (qw - w2) / 2, y + qw + LH(.85) * 1.8); } } });
+      if (amt > 0) text('Bằng chữ: ' + docSo(amt), { i: true });
+      gap(3); sign('Khách hàng', 'Người lập');
     }
     thanks();
   } else if (doc.kind === 'PT') {
@@ -2798,7 +2903,7 @@ function buildBlocks(doc, paper, k, qrImg) {
 async function renderDocPages(doc, paper, withQR = true) {
   const P = PAPERS[paper], k = P.h ? 7 : 8; // 8px/mm ≈ 203dpi (máy in nhiệt), 7px/mm ≈ 178dpi cho A4/A5
   const o = doc.order;
-  const iq = withQR && doc.kind === 'HD' ? invQR(o) : null, qrImg = iq ? await loadImg(iq.url) : null;
+  const iq = withQR ? docQR(doc) : null, qrImg = iq ? await loadImg(iq.url) : null;
   const blocks = buildBlocks(doc, paper, k, qrImg);
   const W = Math.round(P.w * k), M = P.m * k;
   const newCanvas = h => { const cv = document.createElement('canvas'); cv.width = W; cv.height = Math.round(h); const ctx = cv.getContext('2d');
@@ -3008,7 +3113,7 @@ function readCsv(text) {
 }
 const IMP_COLS = { MaSP: ['ma hang', 'ma sp', 'ma san pham', 'ma', 'sku'], TenSP: ['ten hang', 'ten san pham', 'ten sp', 'ten', 'san pham'],
   NhomHang: ['nhom hang', 'nhom', 'loai hang', 'danh muc'], ThuongHieu: ['thuong hieu', 'hang sx', 'nhan hieu', 'hang san xuat'],
-  DonVi: ['dvt', 'don vi tinh', 'don vi', 'dv'], GiaLe: ['gia le', 'gia ban le', 'gia ban', 'don gia', 'gia'], GiaSi: ['gia si', 'gia tho', 'gia buon', 'gia dai ly'],
+  DonVi: ['dvt', 'don vi tinh', 'don vi', 'dv'], GiaLe: ['gia le', 'gia ban le', 'gia ban', 'don gia', 'gia'], GiaSi: ['gia si', 'gia tho', 'gia buon', 'gia dai ly'], GiaNhap: ['gia nhap', 'gia von', 'gia mua', 'don gia nhap'],
   TonKho: ['ton kho', 'so luong ton', 'sl ton', 'ton', 'so luong'], MaVach: ['ma vach', 'barcode'], GhiChu: ['ghi chu', 'mo ta'],
   DonViQD: ['dvt quy doi', 'don vi quy doi', 'dv quy doi'], TiLeQD: ['ti le quy doi', 'ty le quy doi', 'ti le', 'ty le', 'he so quy doi'],
   GiaLeQD: ['gia le quy doi', 'gia le qd', 'gia le dvt quy doi'], GiaSiQD: ['gia si quy doi', 'gia si qd', 'gia si dvt quy doi'] };
@@ -3030,18 +3135,18 @@ function mapImport(rows) {
 }
 function downloadTemplate() {
   downloadBlob(makeXlsx([
-    { name: 'Hàng hoá', rows: [['Mã hàng', 'Tên hàng', 'Nhóm hàng', 'Thương hiệu', 'ĐVT', 'Giá lẻ', 'Giá sỉ', 'Tồn kho', 'Mã vạch', 'Ghi chú', 'ĐVT quy đổi', 'Tỉ lệ quy đổi', 'Giá lẻ quy đổi', 'Giá sỉ quy đổi'],
-      ['', 'Dây điện Cadivi CV 2.5', 'Dây điện', 'Cadivi', 'M', 15000, 13500, 500, '', '', '', '', '', ''],
-      ['', 'Ống PVC Bình Minh phi 27', 'Ống nước', 'Bình Minh', 'Ống', 42000, 38000, 80, '', '1 Ống = 4 M, bán được theo Ống hoặc M', 'M', 4, 11000, 10000],
-      ['CT01', 'Công tắc Panasonic 1 chiều', 'Thiết bị điện', 'Panasonic', 'Cái', 25000, 21000, '', '8935012345678', 'Tồn để trống = không theo dõi tồn', '', '', '', '']] },
+    { name: 'Hàng hoá', rows: [['Mã hàng', 'Tên hàng', 'Nhóm hàng', 'Thương hiệu', 'ĐVT', 'Giá nhập', 'Giá lẻ', 'Giá sỉ', 'Tồn kho', 'Mã vạch'],
+      ['', 'Dây điện Cadivi CV 2.5', 'Dây điện', 'Cadivi', 'M', 12500, 15000, 13500, 500, ''],
+      ['', 'Ống PVC Bình Minh phi 27', 'Ống nước', 'Bình Minh', 'Ống', 35000, 42000, 38000, 80, ''],
+      ['CT01', 'Công tắc Panasonic 1 chiều', 'Thiết bị điện', 'Panasonic', 'Cái', 19000, 25000, 21000, '', '8935012345678']] },
     { name: 'Hướng dẫn', rows: [['Cột', 'Cách điền'], ['Mã hàng', 'Để trống: hệ thống tự tạo mã (SP00001…). Nếu điền mã đã có, dòng đó sẽ CẬP NHẬT hàng cũ.'],
       ['Tên hàng', 'Bắt buộc. Nếu trùng tên với hàng đã có (không phân biệt dấu/hoa thường) sẽ cập nhật hàng đó.'],
-      ['ĐVT', 'Cái, M, Ống, Kg, Bộ… hoặc đơn vị bất kỳ'], ['Giá lẻ, Giá sỉ', 'Chỉ nhập số, ví dụ 15000 (không gõ chữ “đ”)'],
+      ['ĐVT', 'Cái, M, Ống, Kg, Lạng, Bộ, Con… hoặc đơn vị bất kỳ. Quy đổi tự động theo quy ước: Ống → 1 Ống = 4 M; Kg → 1 Kg = 10 Lạng.'],
+      ['Giá nhập', 'Giá vốn 1 ĐVT – dùng để tính lợi nhuận. Chỉ người sửa hàng / xem báo cáo mới thấy.'], ['Giá lẻ, Giá sỉ', 'Chỉ nhập số, ví dụ 15000 (không gõ chữ “đ”)'],
+      ['Mã vạch', 'Để trống: hệ thống tự tạo mã EAN-13.'],
       ['Tồn kho', 'Số tồn hiện có. Để trống = không theo dõi tồn hoặc giữ nguyên số tồn cũ.'],
       ['Ô để trống', 'Khi cập nhật hàng cũ, ô để trống sẽ được GIỮ NGUYÊN thông tin cũ.'],
-      ['ĐVT quy đổi, Tỉ lệ quy đổi', 'Tuỳ chọn. VD ống nước: ĐVT = Ống, ĐVT quy đổi = M, Tỉ lệ = 4 (1 Ống = 4 M). Khi bán theo M, tồn kho tự trừ theo Ống.'],
-      ['Giá lẻ/sỉ quy đổi', 'Giá cho 1 ĐVT quy đổi (VD giá 1 M). Để trống: app tự lấy giá ĐVT chính chia tỉ lệ.'],
-      ['Lưu ý', 'Giữ nguyên dòng tiêu đề. Có thể xoá 3 dòng mẫu trước khi nhập.']] },
+      ['Lưu ý', 'Giữ nguyên dòng tiêu đề. Có thể xoá 3 dòng mẫu trước khi nhập. (File cũ có cột Ghi chú / ĐVT quy đổi vẫn nhập được.)']] },
   ]), 'Mau_nhap_hang_hoa.xlsx');
 }
 function openImport() {
@@ -3067,7 +3172,7 @@ async function previewImport(file) {
     const cols = Object.keys(map);
     $('impPv').innerHTML = `<div class="kpis" style="margin-top:.6rem"><div class="kpi"><div class="mut">Hàng mới</div><div class="v grn-t">${mNew}</div></div>
       <div class="kpi"><div class="mut">Cập nhật</div><div class="v">${mUpd}</div></div>${mErr ? `<div class="kpi"><div class="mut">Lỗi (thiếu tên)</div><div class="v red-t">${mErr}</div></div>` : ''}</div>
-      <div class="mut">Nhận được các cột: ${cols.map(k => ({ MaSP: 'Mã', TenSP: 'Tên', NhomHang: 'Nhóm', ThuongHieu: 'Hãng', DonVi: 'ĐVT', GiaLe: 'Giá lẻ', GiaSi: 'Giá sỉ', TonKho: 'Tồn', MaVach: 'Mã vạch', GhiChu: 'Ghi chú', DonViQD: 'ĐVT quy đổi', TiLeQD: 'Tỉ lệ', GiaLeQD: 'Giá lẻ QĐ', GiaSiQD: 'Giá sỉ QĐ' })[k]).join(', ')}</div>
+      <div class="mut">Nhận được các cột: ${cols.map(k => ({ MaSP: 'Mã', TenSP: 'Tên', NhomHang: 'Nhóm', ThuongHieu: 'Hãng', DonVi: 'ĐVT', GiaLe: 'Giá lẻ', GiaSi: 'Giá sỉ', GiaNhap: 'Giá nhập', TonKho: 'Tồn', MaVach: 'Mã vạch', GhiChu: 'Ghi chú', DonViQD: 'ĐVT quy đổi', TiLeQD: 'Tỉ lệ', GiaLeQD: 'Giá lẻ QĐ', GiaSiQD: 'Giá sỉ QĐ' })[k]).join(', ')}</div>
       <div style="overflow:auto;max-height:40vh;margin-top:.4rem"><table><tr><th></th><th>Dòng</th><th>Tên hàng</th><th>ĐVT</th><th class="r">Giá lẻ</th><th class="r">Giá sỉ</th><th class="r">Tồn</th></tr>
       ${R.slice(0, 200).map(r => `<tr><td>${r._st === 'new' ? '<span class="badge grn">mới</span>' : r._st === 'upd' ? '<span class="badge">sửa</span>' : '<span class="badge red">lỗi</span>'}</td><td>${r._line}</td><td>${esc(r.TenSP || r.MaSP)}</td><td>${esc(r.DonVi)}${r.DonViQD && r.TiLeQD ? ` <span class="mut">(1=${qtyStr(r.TiLeQD)} ${esc(r.DonViQD)})</span>` : ''}</td><td class="r">${r.GiaLe === '' || r.GiaLe === undefined ? '' : money(r.GiaLe)}</td><td class="r">${r.GiaSi === '' || r.GiaSi === undefined ? '' : money(r.GiaSi)}</td><td class="r">${r.TonKho === '' || r.TonKho === undefined ? '' : qtyStr(r.TonKho)}</td></tr>`).join('')}</table></div>
       ${R.length > 200 ? `<div class="mut">… và ${R.length - 200} dòng nữa</div>` : ''}`;
