@@ -69,9 +69,13 @@ a{color:var(--accT)}
 .big{font-family:var(--f-cond);font-weight:800;font-size:1.6rem;letter-spacing:.01em}
 .badge{display:inline-block;padding:.05rem .5rem;border-radius:99px;font-size:.78rem;font-weight:600;background:var(--soft);color:var(--accT);border:1px solid var(--bd);white-space:nowrap}
 .badge.red{background:rgba(217,45,45,.1);color:var(--red);border-color:transparent}.badge.grn{background:rgba(20,128,60,.12);color:var(--grn);border-color:transparent}.badge.org{background:rgba(194,65,12,.1);color:var(--org);border-color:transparent}.badge.gray{color:var(--mut)}
-.prod{display:flex;align-items:center;gap:.7rem;padding:.65rem .4rem;border-bottom:1px solid var(--bd);cursor:pointer;border-radius:.45rem}
-.prod:hover{background:var(--soft)}.prod .av{flex:0 0 auto;width:2.5rem;height:2.5rem;border-radius:.7rem;background:var(--soft);color:var(--accT);display:grid;place-items:center;font-weight:800;font-size:1.1rem}
-.prod .m{flex:1;min-width:0}.prod .m .t{font-weight:600;line-height:1.3}.prod .p{text-align:right;flex:0 0 auto}
+.prod{display:flex;align-items:center;gap:.55rem;padding:.5rem .3rem;border-bottom:1px solid var(--bd);cursor:pointer;border-radius:.45rem}
+.prod:hover{background:var(--soft)}.prod .av{flex:0 0 auto;width:2.3rem;height:2.3rem;border-radius:.7rem;background:var(--soft);color:var(--accT);display:none;place-items:center;font-weight:800;font-size:1.05rem}
+.prod .m{flex:1 1 auto;min-width:0}.prod .m .t{font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:normal;overflow-wrap:anywhere}
+.prod .m .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.85rem;margin-top:.1rem}
+.prod .p{text-align:right;flex:0 0 auto;max-width:42%;white-space:nowrap;line-height:1.25}.prod .p .mut{font-size:.82rem}.prod .p small{font-size:.78rem}
+.prod .chev{flex:0 0 auto;color:var(--mut);font-size:1.3rem;line-height:1;opacity:.6}
+@media(min-width:700px){.prod .av{display:grid}}
 .list-item.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--pri)}
 .list-item{display:flex;justify-content:space-between;gap:.7rem;padding:.7rem .4rem;border-bottom:1px solid var(--bd);cursor:pointer;border-radius:.45rem;align-items:center}
 .list-item:last-child{border-bottom:0}.list-item:hover{background:var(--soft)}
@@ -150,7 +154,8 @@ button.org{background:var(--org);color:#fff}
 
 /* ================== MÀN HÌNH CHỨC NĂNG ================== */
 .bar-top{position:sticky;top:0;z-index:20;background:var(--hdr);color:var(--hdrInk);padding:calc(.5rem + var(--safe-t)) .7rem .5rem;display:flex;align-items:center;gap:.6rem}
-.bar-top .back{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:var(--hdrInk);padding:.45rem .6rem;border-radius:.6rem}
+.bar-top .back{background:#fff;border:0;color:var(--pri2);width:3rem;height:3rem;padding:0;border-radius:.8rem;display:grid;place-items:center;flex:0 0 auto;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+.bar-top .back svg{width:1.75rem;height:1.75rem;stroke-width:3}.bar-top .back:active{transform:scale(.94)}
 .bar-top .ttl{flex:1;font-family:var(--f-cond);font-size:1.4rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar-top .tabadge{width:2.4rem;height:2.4rem;padding:.18rem}
 .bar-top .act{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);color:var(--hdrInk);padding:.45rem .7rem;font-size:.95rem}
@@ -158,7 +163,7 @@ main{padding:.8rem;max-width:1200px;margin:0 auto;padding-bottom:calc(6rem + var
 
 /* ================== BÁN HÀNG ================== */
 .custtop{margin-bottom:.6rem;background:var(--card);border:1px solid var(--bd);box-shadow:var(--shadow)}.custtop .ch{color:var(--accT);font-weight:700;font-size:.9rem;white-space:nowrap}
-.carthead{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.2rem}.carthead .back{padding:.4rem .6rem;font-size:.95rem}
+.carthead{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.2rem}.carthead .back{padding:.5rem .75rem;font-size:1rem;font-weight:700;background:var(--soft);color:var(--accT);border:1px solid var(--bd)}
 .cartbtns{flex-wrap:nowrap!important}.cartbtns button{font-weight:800;flex:1 1 0;min-width:0;padding:.8rem .3rem;font-size:.92rem;white-space:normal;line-height:1.15}
 .pkpr{display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:.6rem;font-size:.95rem}.pkpr a{color:var(--accT);font-weight:600}
 #pkPriceBox{margin-top:.4rem}
@@ -1607,7 +1612,7 @@ async function submitOrder(mode, opt = {}) {
     clearCart(false); searchProducts();
     const doc = { kind: 'HD', order: r.order, items: r.items, customer: kh, No: r.No, cash: s.cash, ckGiven: s.ckRaw, change: opt.du === 'keep' ? 0 : s.change };
     S.lastDoc = doc;
-    if (print) printDoc(doc, paper);
+    if (print) printDoc(doc, paper, true);
     openModal(`<div class="c" style="padding:.6rem 0">
       <div style="font-size:3rem;line-height:1">✅</div><h3 style="margin-top:.4rem">${r.edited ? 'Đã cập nhật' : 'Đã lưu'} ${esc(r.order.MaDon)}</h3>
       <div class="total">${money(r.order.TongCong)}</div>
@@ -1789,8 +1794,11 @@ function pageCSS(paper) {
   const P = PAPERS[paper], m = S.pr.margin !== undefined && S.pr.margin !== '' ? Number(S.pr.margin) : P.m;
   return P.h ? `@page{size:${paper} portrait;margin:${m}mm}` : `@page{size:${P.w}mm auto;margin:${m}mm}`;
 }
-async function printDoc(doc, paper) {
+async function printDoc(doc, paper, auto) {
   paper = paper || defPaper();
+  // Điện thoại (nhất là iPhone cài app ra màn hình): lệnh in không chạy → xuất PDF đúng khổ rồi mở bảng chia sẻ (chọn In / app máy in).
+  // Tự in sau khi lưu thì bỏ qua – bấm nút In ở bảng thành công.
+  if (isMobilePrint()) { if (auto) return; return exportDoc(doc, paper, 'pdf', true); }
   let ps = $('pageStyle'); if (!ps) { ps = document.createElement('style'); ps.id = 'pageStyle'; document.head.appendChild(ps); }
   ps.textContent = pageCSS(paper);
   const pa = $('printArea'), one = docHTML(doc, paper), n = Math.max(1, Math.min(3, S.pr.copies || 1)), z = (S.pr.scale || 100) / 100;
@@ -2015,7 +2023,7 @@ async function rtSave(print) {
     const kh = S.rt.kh; if (kh) { const c = S.customers.find(x => x.MaKH === kh.MaKH); if (c) c.No = r.No; }
     refreshLists().catch(() => {});
     const doc = { kind: 'TH', phieu: r.phieu, items: r.items, customer: kh }; S.lastDoc = doc;
-    if (print) printDoc(doc, paper);
+    if (print) printDoc(doc, paper, true);
     rtClose(true);
     openModal(`<div class="c" style="padding:.6rem 0"><div style="font-size:3rem;line-height:1">↩️</div><h3 style="margin-top:.4rem">Đã lưu đơn trả ${esc(r.phieu.MaPhieu)}</h3>
       <div class="total org-t">${money(r.phieu.TongTien)}</div>${kh ? `<div class="b">${r.phieu.HinhThuc === 'CN' ? 'Đã trừ công nợ' : 'Đã hoàn tiền'} · Nợ hiện tại của ${esc(kh.TenKH)}: <span class="${r.No > 0 ? 'red-t' : 'grn-t'}">${money(r.No)}</span></div>` : ''}</div>
@@ -2056,7 +2064,7 @@ async function submitReturn(print) {
     toast(`Đã lập phiếu ${r.phieu.MaPhieu} · hoàn ${money(r.phieu.TongTien)}`);
     await refreshLists();
     const doc = { kind: 'TH', phieu: r.phieu, items: r.items, customer: S.viewing.customer };
-    if (print) printDoc(doc, paper);
+    if (print) printDoc(doc, paper, true);
     if (S.screen === 'trahang') { closeModal(); trLoad(); } else await viewOrder(S.viewing.order.MaDon);
   });
 }
@@ -2209,7 +2217,7 @@ async function collectDebt(ma) {
     const r = await api('collectDebt', { MaKH: ma, TienMat: tm, ChuyenKhoan: ck, GhiChu: $('tnGc').value, TraTruoc: du });
     const c = S.customers.find(x => x.MaKH === ma); c.No = r.No; if (S.kh && S.kh.MaKH === ma) { S.kh = c; renderKhInfo(); }
     const doc = { kind: 'PT', phieu: r.phieu, customer: c }; S.lastDoc = doc;
-    if (print) printDoc(doc, paper);
+    if (print) printDoc(doc, paper, true);
     if (S.screen === 'hoadon') loadDocs();
     if (S.screen === 'khach') renderCustomers();
     if (S.screen === 'thuno') tnRender();
@@ -2263,10 +2271,10 @@ function renderProducts() {
   $('spList').innerHTML = `<div class="mut" style="margin-bottom:.4rem">${list.length} mặt hàng</div>` + (list.slice(0, 400).map(p => `
     <div class="prod" onclick="openProduct('${esc(p.MaSP)}')">
       <div class="av">${esc((p.TenSP || '?').trim().charAt(0).toUpperCase())}</div>
-      <div class="m"><div class="t">${esc(p.TenSP)} ${p.HoatDong ? '' : '<span class="badge gray">Ngừng bán</span>'}</div>
-        <div class="mut">${esc(p.MaSP)}${p.NhomHang ? ' · ' + esc(p.NhomHang) : ''}${p.ThuongHieu ? ' · ' + esc(p.ThuongHieu) : ''} ${stockBadge(p)}</div></div>
-      <div class="p"><div class="b pz">${money(p.GiaLe)}</div><div class="mut"><span class="pz">sỉ ${money(p.GiaSi)} </span>/${esc(p.DonVi)}</div>${isQD(p, p.DonViQD) ? `<div class="mut" style="color:var(--accT)"><span class="pz">${money(unitPrice(p, p.DonViQD))}</span>/${esc(p.DonViQD)} (${esc(qdText(p))})</div>` : ''}</div>
-      ${rowActs(can('sua_hang') ? `openProduct('${esc(p.MaSP)}')` : '', can('xoa_du_lieu') ? `delProduct('${esc(p.MaSP)}')` : '')}</div>`).join('') || '<div class="empty">Không có hàng nào.</div>');
+      <div class="m"><div class="t">${esc(p.TenSP)}</div>
+        <div class="mut one">${p.HoatDong ? '' : '<span class="badge gray">Ngừng</span> '}${p.TonKho !== null && p.TonKho !== undefined ? `<b class="${p.TonKho <= 0 ? 'red-t' : 'grn-t'}">Tồn ${qtyStr(p.TonKho)}</b> · ` : ''}${esc(p.MaSP)}${p.NhomHang ? ' · ' + esc(p.NhomHang) : ''}${p.ThuongHieu ? ' · ' + esc(p.ThuongHieu) : ''}</div></div>
+      <div class="p"><div><b class="pz">${money(p.GiaLe)}</b><small class="mut">/${esc(p.DonVi)}</small></div>${num(p.GiaSi) && num(p.GiaSi) !== num(p.GiaLe) ? `<div class="mut pz">sỉ ${money(p.GiaSi)}</div>` : ''}${isQD(p, p.DonViQD) ? `<div class="mut" style="color:var(--accT)"><span class="pz">${money(unitPrice(p, p.DonViQD))}</span>/${esc(p.DonViQD)}</div>` : ''}</div>
+      <span class="chev">›</span></div>`).join('') || '<div class="empty">Không có hàng nào.</div>');
 }
 function openProduct(ma) {
   S.pEdit = ma || '';
@@ -2327,7 +2335,9 @@ function openLabels(mas) {
     <div class="row"><div><label>Giá in trên tem</label><select id="lbGia" onchange="lbPrev()"><option value="LE">Giá lẻ</option><option value="LESI">Giá lẻ + giá sỉ</option><option value="0">Không in giá</option></select></div>
       <div><label>Tên cửa hàng</label><select id="lbShop" onchange="lbPrev()"><option value="1">Có</option><option value="0">Không</option></select></div></div>
     <div class="lbprev" id="lbPrev"></div>
-    <div class="btns"><span class="b auto" id="lbTot" style="align-self:center"></span><button class="sec" onclick="closeModal()">Đóng</button><button onclick="printLabels()">${icon('print')} In tem</button></div>`, true);
+    <div class="b" id="lbTot" style="margin-top:.5rem"></div>
+    <div class="btns"><button class="sec" onclick="closeModal()">Đóng</button><button class="sec" onclick="labelsPdf(false)">${icon('file')} Tải PDF</button><button onclick="printLabels()">${icon('print')} In tem</button></div>
+    <div class="mut" style="margin-top:.3rem">Trên điện thoại, nút <b>In tem</b> mở bảng chia sẻ → chọn <b>In</b> hoặc app máy in tem.</div>`, true);
   lbPrev();
 }
 function labelHTML(p, o) {
@@ -2353,7 +2363,53 @@ function lbPrev(keepList) {
   $('lbTot').textContent = `Tổng: ${tot} tem${o.n > 1 ? ` (${o.n} bản)` : ''}`;
   $('lbPrev').innerHTML = `<style>${LBL_CSS}.lbprev .lbl{border:1px dashed #aaa;margin:.3rem;display:inline-flex}</style>` + L.slice(0, 6).map(p => labelHTML(p, o)).join('') + (L.length > 6 ? `<div class="mut">… và ${L.length - 6} hàng nữa</div>` : '');
 }
+/** Điện thoại / app cài ra màn hình: lệnh in của trình duyệt hay không chạy → in qua file PDF + bảng chia sẻ */
+const isMobilePrint = () => matchMedia('(pointer:coarse)').matches && (Math.min(screen.width, screen.height) < 900);
+function lbAllList() { const o = lbOpts(), L = S.lbl.map(m => S.products.find(p => p.MaSP === m)).filter(Boolean), all = [];
+  for (let c = 0; c < o.n; c++) L.forEach(p => { for (let i = 0; i < (S.lblQ[p.MaSP] || 0); i++) all.push(p); }); return { o, all }; }
+/** Vẽ 1 tem lên canvas (giống mẫu HTML) */
+function drawLabel(ctx, p, o, X, Y, w, h, k) {
+  const gl = unitPrice(p, p.DonVi, false), gs = unitPrice(p, p.DonVi, true), qd = isQD(p, p.DonViQD), FF = 'Arial,Helvetica,sans-serif';
+  ctx.fillStyle = '#fff'; ctx.fillRect(X, Y, w * k, h * k); ctx.fillStyle = '#000'; ctx.textBaseline = 'alphabetic';
+  const px = 1.6 * k, cw = w * k - 2 * px; let y = Y + 1.2 * k;
+  const fit = (t, f) => { ctx.font = f; if (ctx.measureText(t).width <= cw) return t; while (t.length > 1 && ctx.measureText(t + '…').width > cw) t = t.slice(0, -1); return t + '…'; };
+  const center = (t, f, lh) => { ctx.font = f; ctx.fillText(t, X + px + (cw - ctx.measureText(t).width) / 2, y + lh * .8); y += lh; };
+  if (o.shop && S.config.TenCuaHang) { const f = `700 ${2.1 * k}px ${FF}`; center(fit(S.config.TenCuaHang.toUpperCase(), f), f, 2.5 * k); }
+  { const f = `700 ${2.7 * k}px ${FF}`; ctx.font = f; const words = String(p.TenSP || '').split(/\s+/), lines = []; let cur = '';
+    words.forEach(wd => { const t = cur ? cur + ' ' + wd : wd; if (ctx.measureText(t).width <= cw || !cur) cur = t; else { lines.push(cur); cur = wd; } }); if (cur) lines.push(cur);
+    const L2 = lines.slice(0, 2); if (lines.length > 2) L2[1] = fit(L2[1] + ' …', f); L2.forEach(l => center(fit(l, f), f, 3.1 * k)); }
+  if (o.gia !== '0') { const a = money(gl) + 'đ', b = '/' + p.DonVi + (o.gia === 'LESI' && gs !== gl ? ' · sỉ ' + money(gs) : '') + (qd ? ' · ' + money(unitPrice(p, p.DonViQD, false)) + '/' + p.DonViQD : '');
+    const fa = `800 ${3.3 * k}px ${FF}`, fb = `600 ${2.2 * k}px ${FF}`; ctx.font = fa; const wa = ctx.measureText(a).width; ctx.font = fb; const bb = fit(b, fb), wb = ctx.measureText(bb).width;
+    const sx = X + px + Math.max(0, (cw - wa - wb) / 2), lh = 3.8 * k; ctx.font = fa; ctx.fillText(a, sx, y + lh * .8); ctx.font = fb; ctx.fillText(bb, sx + wa, y + lh * .8); y += lh; }
+  const by = y + .6 * k, bh = Y + h * k - 1.2 * k - by; if (bh > 3 * k) barcodeDraw(ctx, p.MaVach || p.MaSP, X + px, by, cw, bh);
+}
+/** Vẽ mã vạch (EAN-13 / Code128) thẳng lên canvas */
+function barcodeDraw(ctx, code, x, y, w, h) {
+  code = String(code || '').trim(); if (!code) return;
+  const ean = isEan13(code), bits = ean ? eanBits(code) : code128Bits(code); if (!bits) return;
+  const q = ean ? 9 : 10, W = bits.length + q * 2, s = w / W, th = Math.min(h * .26, 9 * s * 1.1), guard = ean ? [0, 1, 2, 45, 46, 47, 48, 49, 92, 93, 94] : [];
+  ctx.fillStyle = '#000';
+  for (let i = 0; i < bits.length; i++) if (bits[i] === '1') { let j = i; while (bits[j + 1] === '1') j++; const g = guard.includes(i);
+    ctx.fillRect(x + (q + i) * s, y, (j - i + 1) * s, h - (g ? th * .45 : th)); i = j; }
+  ctx.font = `${th * .95}px Arial,Helvetica,sans-serif`; const ty = y + h - th * .12;
+  if (ean) { ctx.fillText(code[0], x + (q - 8) * s, ty); [[code.slice(1, 7), q + 3 + 21], [code.slice(7), q + 50 + 21]].forEach(([t, cx]) => { const tw = ctx.measureText(t).width; ctx.fillText(t, x + cx * s - tw / 2, ty); }); }
+  else { const tw = ctx.measureText(code).width; ctx.fillText(code, x + (w - tw) / 2, ty); }
+}
+/** Dựng các trang tem: tem cuộn = mỗi tem 1 trang đúng khổ; A4 = 24 tem/trang */
+function labelPages(o, all) {
+  const [w, h] = LABELS[o.size], A4 = o.size === 'A4', k = A4 ? 8 : 12, pages = [];
+  const mk = (W, H) => { const cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k); const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height); pages.push(cv); return ctx; };
+  if (!A4) all.forEach(p => drawLabel(mk(w, h), p, o, 0, 0, w, h, k));
+  else for (let i = 0; i < all.length; i += 24) { const ctx = mk(210, 297); all.slice(i, i + 24).forEach((p, j) => drawLabel(ctx, p, o, (j % 3) * w * k, (6 + Math.floor(j / 3) * h) * k, w, h, k)); }
+  return { pages, k };
+}
+async function labelsPdf(share) {
+  const { o, all } = lbAllList(); if (!all.length) return toast('Chưa có tem nào để in – nhập số tem cho từng hàng', true);
+  if (all.length > 2000) return toast('Tối đa 2000 tem mỗi lần', true);
+  await run(async () => { const { pages, k } = labelPages(o, all); await shareOrSave(await pagesToPdf(pages, null, k), `Tem_${o.size}_${all.length}tem.pdf`, share); });
+}
 async function printLabels() {
+  if (isMobilePrint()) return labelsPdf(true);
   const o = lbOpts(), L = S.lbl.map(m => S.products.find(p => p.MaSP === m)).filter(Boolean), all = [];
   for (let c = 0; c < o.n; c++) L.forEach(p => { for (let i = 0; i < (S.lblQ[p.MaSP] || 0); i++) all.push(labelHTML(p, o)); });
   if (!all.length) return toast('Chưa có tem nào để in – nhập số tem cho từng hàng', true);
