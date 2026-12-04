@@ -53,6 +53,8 @@ button:active,.tile:active,.pcard:active{transform:scale(.97)}
 @media(hover:hover){button:hover{filter:brightness(1.07)}}
 button.sec{background:var(--soft);color:var(--txt);border:1px solid var(--bd)} button.red{background:var(--red);color:#fff} button.grn{background:var(--grn);color:#fff}
 button.ghost{background:transparent;color:var(--accT);border:1px solid var(--bd)}
+.pwbox{position:relative}.pwbox input{padding-right:3rem}.pwbox .eye{position:absolute;right:.25rem;top:50%;transform:translateY(-50%);background:none;border:0;box-shadow:none;padding:.3rem .5rem;font-size:1.15rem;color:var(--mut);min-height:0;width:auto}
+.fglink{color:var(--pri2);font-weight:600;text-decoration:underline}.fgcode{letter-spacing:.5em;font-size:1.5rem;text-align:center;font-weight:800}
 button.sm{padding:.35rem .7rem;font-size:.95rem} button.lg{padding:.9rem 1rem;font-size:1.2rem}
 button:disabled{opacity:.45;cursor:default;filter:none}
 button svg{width:1.15em;height:1.15em}
@@ -370,8 +372,9 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
     <div id="fidBox"></div>
     <h3>Đăng nhập</h3>
     <label>Tên đăng nhập</label><input id="lgU" autocomplete="username webauthn" autocapitalize="off" autocorrect="off">
-    <label>Mật khẩu</label><input id="lgP" type="password" autocomplete="current-password">
+    <label>Mật khẩu</label><div class="pwbox"><input id="lgP" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"><button type="button" class="eye" tabindex="-1" onclick="pwEye(this)" aria-label="Hiện mật khẩu">👁</button></div>
     <button class="lg" id="lgBtn" style="width:100%;margin-top:1rem" onclick="doLogin()">Đăng nhập</button>
+    <div class="c" style="margin-top:.8rem"><a href="#" class="fglink" onclick="openForgot();return false">Quên mật khẩu?</a></div>
   </div>
 </div>
 
@@ -602,12 +605,15 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
         <label>Tên đăng nhập</label><input id="meUser" disabled>
         <label>Họ tên</label><input id="meName">
         <label>Số điện thoại</label><input id="mePhone" inputmode="tel">
+        <label>Email (nhận mã khi quên mật khẩu)</label><input id="meEmail" type="email" inputmode="email" autocapitalize="off" placeholder="VD: ten@gmail.com">
         <button style="margin-top:.8rem;width:100%" onclick="saveMe()">Lưu thông tin</button></div>
       <div class="card"><h4>Đăng nhập Face ID / vân tay</h4><div id="meFace"></div></div>
       <div class="card"><h4>Đổi mật khẩu</h4>
-        <label>Mật khẩu hiện tại</label><input type="password" id="pwOld" autocomplete="current-password">
-        <label>Mật khẩu mới (≥ 6 ký tự)</label><input type="password" id="pwNew" autocomplete="new-password">
-        <label>Nhập lại mật khẩu mới</label><input type="password" id="pwNew2" autocomplete="new-password">
+        <input type="text" id="pwUser" autocomplete="username" readonly style="display:none">
+        <label>Mật khẩu hiện tại</label><div class="pwbox"><input type="password" id="pwOld" autocomplete="current-password"><button type="button" class="eye" tabindex="-1" onclick="pwEye(this)" aria-label="Hiện mật khẩu">👁</button></div>
+        <label>Mật khẩu mới (≥ 6 ký tự)</label><div class="pwbox"><input type="password" id="pwNew" autocomplete="new-password"><button type="button" class="eye" tabindex="-1" onclick="pwEye(this)" aria-label="Hiện mật khẩu">👁</button></div>
+        <label>Nhập lại mật khẩu mới</label><div class="pwbox"><input type="password" id="pwNew2" autocomplete="new-password"><button type="button" class="eye" tabindex="-1" onclick="pwEye(this)" aria-label="Hiện mật khẩu">👁</button></div>
+        <div class="mut" style="margin-top:.4rem">Đổi xong, nếu điện thoại hỏi “Cập nhật mật khẩu đã lưu?” hãy chọn <b>Cập nhật</b> – nếu không, lần sau máy tự điền mật khẩu cũ và báo sai.</div>
         <button style="margin-top:1rem;width:100%" onclick="changePw()">Đổi mật khẩu</button></div>
     </section>
 
@@ -920,6 +926,42 @@ async function doLogin() {
   });
   btn.disabled = false; btn.textContent = 'Đăng nhập';
 }
+function pwEye(b) { const i = b.previousElementSibling; i.type = i.type === 'password' ? 'text' : 'password'; b.textContent = i.type === 'password' ? '👁' : '🙈'; }
+/* ===== Quên mật khẩu: gửi mã 6 số qua email → nhập mã + mật khẩu mới → vào app luôn ===== */
+function openForgot() {
+  openModal(`<h3>Quên mật khẩu</h3>
+    <div class="mut">Nhập tên đăng nhập, app gửi <b>mã 6 số</b> tới email của tài khoản (tài khoản chưa có email thì gửi tới email chủ cửa hàng).</div>
+    <label>Tên đăng nhập</label><input id="fgU" autocomplete="username" autocapitalize="off" autocorrect="off" value="${esc(($('lgU').value || '').trim())}">
+    <div id="fgStep2" class="hide">
+      <div class="card" style="margin-top:.6rem;background:var(--soft)" id="fgSent"></div>
+      <label>Mã 6 số trong email</label><input id="fgCode" class="fgcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+      <label>Mật khẩu mới (≥ 6 ký tự)</label><div class="pwbox"><input id="fgNew" type="password" autocomplete="new-password"><button type="button" class="eye" tabindex="-1" onclick="pwEye(this)">👁</button></div>
+      <label>Nhập lại mật khẩu mới</label><div class="pwbox"><input id="fgNew2" type="password" autocomplete="new-password"><button type="button" class="eye" tabindex="-1" onclick="pwEye(this)">👁</button></div>
+    </div>
+    <div class="btns"><button class="sec" onclick="closeModal()">Đóng</button><button class="sec hide" id="fgResend" onclick="fgSend()">Gửi lại mã</button><button id="fgOk" style="flex:2" onclick="fgSend()">Gửi mã</button></div>
+    <div class="mut" style="margin-top:.6rem">Không nhận được email? Xem cả thư mục <b>Spam / Quảng cáo</b>. Nhân viên cũng có thể nhờ quản trị đặt mật khẩu tạm trong <i>Setting → Người dùng</i>.</div>`);
+  setTimeout(() => $('fgU').focus(), 60);
+}
+async function fgSend() {
+  const u = $('fgU').value.trim(); if (!u) return toast('Nhập tên đăng nhập', true);
+  await run(async () => {
+    const r = await api('forgotPw', { username: u });
+    $('fgStep2').classList.remove('hide'); $('fgResend').classList.remove('hide'); $('fgU').disabled = true;
+    $('fgSent').innerHTML = `📧 Đã gửi mã tới <b>${esc(r.to)}</b>${r.owner ? ' <span class="mut">(email chủ cửa hàng – hỏi chủ để lấy mã)</span>' : ''}. Mã có hiệu lực 15 phút.`;
+    $('fgOk').textContent = 'Đặt lại & đăng nhập'; $('fgOk').onclick = fgReset; $('fgCode').focus();
+  });
+}
+async function fgReset() {
+  const u = $('fgU').value.trim(), pw = $('fgNew').value;
+  if (!/^\d{6}$/.test($('fgCode').value.trim())) return toast('Nhập đủ mã 6 số', true);
+  if (pw.length < 6) return toast('Mật khẩu mới tối thiểu 6 ký tự', true);
+  if (pw !== $('fgNew2').value) return toast('Hai lần nhập mật khẩu mới không khớp', true);
+  await run(async () => {
+    const r = await api('resetPw', { username: u, code: $('fgCode').value.trim(), newPassword: pw });
+    closeModal(); $('lgU').value = u; ls('bh_lastUser', u); toast('Đã đặt mật khẩu mới');
+    await afterLogin(r, pw);
+  });
+}
 async function doLogout() {
   if (!confirm('Đăng xuất khỏi máy này?')) return;
   api('logout', null, true).catch(() => {});
@@ -1034,6 +1076,7 @@ function bumpFreq(ma) { if (!ma) return; S.freq = S.freq || {}; S.freq[ma] = (S.
 function forcePw(oldPw) {
   openModal(`<h3>Đặt mật khẩu mới</h3>
     <div class="mut">Tài khoản của bạn đang dùng mật khẩu mặc định hoặc do quản trị cấp. Vui lòng đặt mật khẩu riêng để tiếp tục.</div>
+    <input type="text" autocomplete="username" value="${esc(S.user.username)}" readonly style="display:none">
     ${oldPw ? '' : '<label>Mật khẩu hiện tại</label><input type="password" id="fpOld" autocomplete="current-password">'}
     <label>Mật khẩu mới (≥ 6 ký tự)</label><input type="password" id="fpNew" autocomplete="new-password" autofocus>
     <label>Nhập lại mật khẩu mới</label><input type="password" id="fpNew2" autocomplete="new-password">
@@ -2546,7 +2589,7 @@ async function openUserCard(un) {
   const u = S.users.find(x => x.TenDangNhap === un), me = un === S.user.username;
   openModal(`<h3>${esc(u.HoTen)}</h3>
     <div class="mut">${esc(u.TenDangNhap)} · ${esc(S.roleNames[u.VaiTro])} ${u.HoatDong ? '<span class="badge grn">Đang hoạt động</span>' : '<span class="badge red">Đã khoá</span>'}</div>
-    <table style="margin-top:.6rem"><tr><td class="mut">Số điện thoại</td><td>${esc(u.SoDienThoai) || '—'}</td></tr><tr><td class="mut">Ghi chú</td><td>${esc(u.GhiChu) || '—'}</td></tr>
+    <table style="margin-top:.6rem"><tr><td class="mut">Số điện thoại</td><td>${esc(u.SoDienThoai) || '—'}</td></tr><tr><td class="mut">Email</td><td>${esc(u.Email) || '—'}</td></tr><tr><td class="mut">Ghi chú</td><td>${esc(u.GhiChu) || '—'}</td></tr>
       <tr><td class="mut">Quyền</td><td>${u.Quyen.map(k => esc(S.catalog[k])).join('<br>') || '—'}</td></tr>
       <tr><td class="mut">Mật khẩu</td><td>${u.PhaiDoiMK ? '<span class="org-t">Mật khẩu tạm – phải tự đổi khi đăng nhập</span>' : 'Đã tự đặt'}</td></tr>
       <tr><td class="mut">Face ID / vân tay</td><td id="ucFace">${u.FaceID ? u.FaceID + ' thiết bị' : 'Chưa bật'}</td></tr></table>
@@ -2554,7 +2597,7 @@ async function openUserCard(un) {
     <div class="btns" style="margin-top:.5rem">${me ? '' : `<button class="${u.HoatDong ? 'red' : 'grn'}" onclick="toggleUser('${esc(un)}')">${u.HoatDong ? 'Khoá tài khoản' : 'Mở khoá'}</button>`}
       ${u.FaceID ? `<button class="sec" onclick="manageFace('${esc(un)}')">Quản lý Face ID</button>` : ''}<button class="ghost" onclick="closeModal()">Đóng</button></div>`);
 }
-const userPayload = (u, extra) => Object.assign({ TenDangNhap: u.TenDangNhap, HoTen: u.HoTen, VaiTro: u.VaiTro, Quyen: u.Quyen, HoatDong: u.HoatDong, SoDienThoai: u.SoDienThoai, GhiChu: u.GhiChu }, extra);
+const userPayload = (u, extra) => Object.assign({ TenDangNhap: u.TenDangNhap, HoTen: u.HoTen, VaiTro: u.VaiTro, Quyen: u.Quyen, HoatDong: u.HoatDong, SoDienThoai: u.SoDienThoai, Email: u.Email || '', GhiChu: u.GhiChu }, extra);
 function openResetPw(un) {
   openModal(`<h3>Đặt lại mật khẩu – ${esc(un)}</h3>
     <div class="mut">${un === S.user.username ? 'Đổi mật khẩu của chính bạn.' : 'Người này sẽ đăng nhập bằng mật khẩu tạm dưới đây và <b>bắt buộc tự đổi</b> ở lần đăng nhập tiếp theo.'}</div>
@@ -2578,6 +2621,7 @@ function openUser(un) {
     <label>Họ tên</label><input id="uTen" value="${esc(u.HoTen)}">
     <div class="row"><div><label>Số điện thoại</label><input id="uSdt" inputmode="tel" value="${esc(u.SoDienThoai)}"></div>
       <div><label>Vai trò</label><select id="uVt" onchange="userRole()">${Object.entries(S.roleNames).map(([k, t]) => `<option value="${k}" ${k === u.VaiTro ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+    <label>Email (nhận mã khi quên mật khẩu – để trống thì mã gửi về email chủ cửa hàng)</label><input id="uEm" type="email" inputmode="email" autocapitalize="off" value="${esc(u.Email || '')}" placeholder="VD: lan@gmail.com">
     <label>Ghi chú</label><input id="uGc" value="${esc(u.GhiChu)}" placeholder="VD: bán hàng ca sáng">
     <details class="box2" open><summary>Quyền sử dụng (<span id="uCnt"></span>) – chọn từng tính năng</summary>
       <div class="chips" style="margin:.3rem 0"><button class="sec sm" onclick="userAll(true)">Chọn hết</button><button class="sec sm" onclick="userAll(false)">Bỏ hết</button><button class="sec sm" onclick="userRole()">Theo vai trò</button></div>
@@ -2596,7 +2640,7 @@ function userCnt() { $('uCnt').textContent = [...document.querySelectorAll('.pm'
 async function saveUser(edit) {
   await run(async () => {
     const un = $('uUn').value.trim().toLowerCase();
-    await api('saveUser', { TenDangNhap: un, HoTen: $('uTen').value, VaiTro: $('uVt').value, SoDienThoai: $('uSdt').value, GhiChu: $('uGc').value,
+    await api('saveUser', { TenDangNhap: un, HoTen: $('uTen').value, VaiTro: $('uVt').value, SoDienThoai: $('uSdt').value, Email: $('uEm').value, GhiChu: $('uGc').value,
       MatKhau: edit ? '' : $('uPw').value, HoatDong: $('uHd').checked, Quyen: [...document.querySelectorAll('.pm')].filter(c => c.checked).map(c => c.dataset.k) });
     toast('Đã lưu tài khoản'); await loadUsers(); openUserCard(un);
   });
@@ -2632,12 +2676,12 @@ function savePrinter(test) {
 
 /* Tài khoản của tôi */
 function renderMe() {
-  $('meUser').value = S.user.username; $('meName').value = S.user.name; $('mePhone').value = S.user.phone || '';
+  $('meUser').value = S.user.username; $('meName').value = S.user.name; $('mePhone').value = S.user.phone || ''; $('meEmail').value = S.user.email || ''; $('pwUser').value = S.user.username;
   renderMeFace();
 }
 async function saveMe() {
-  await run(async () => { const r = await api('updateProfile', { HoTen: $('meName').value, SoDienThoai: $('mePhone').value });
-    S.user.name = r.name; S.user.phone = r.phone; toast('Đã lưu thông tin'); });
+  await run(async () => { const r = await api('updateProfile', { HoTen: $('meName').value, SoDienThoai: $('mePhone').value, Email: $('meEmail').value });
+    S.user.name = r.name; S.user.phone = r.phone; S.user.email = r.email; toast('Đã lưu thông tin'); });
 }
 
 /* Kết nối app chấm công */
