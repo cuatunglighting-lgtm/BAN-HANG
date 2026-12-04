@@ -55,6 +55,9 @@ button.sec{background:var(--soft);color:var(--txt);border:1px solid var(--bd)} b
 button.ghost{background:transparent;color:var(--accT);border:1px solid var(--bd)}
 .pwbox{position:relative}.pwbox input{padding-right:3rem}.pwbox .eye{position:absolute;right:.25rem;top:50%;transform:translateY(-50%);background:none;border:0;box-shadow:none;padding:.3rem .5rem;font-size:1.15rem;color:var(--mut);min-height:0;width:auto}
 .fglink{color:var(--pri2);font-weight:600;text-decoration:underline}.fgcode{letter-spacing:.5em;font-size:1.5rem;text-align:center;font-weight:800}
+.rptabs{display:flex;gap:.4rem;margin:0 0 .6rem}.rptabs button{flex:1;background:var(--card);color:var(--txt);border:1px solid var(--bd);box-shadow:none;font-weight:700;padding:.6rem .4rem;font-size:.95rem}
+.rptabs button.on{background:var(--pri2);color:#fff;border-color:var(--pri2)}.rptabs .ccre{flex:0 0 auto;width:2.8rem}
+.ccbox{margin:0 -.2rem}.ccframe{display:block;width:100%;height:calc(100dvh - 10.5rem);min-height:420px;border:0;border-radius:.8rem;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 button.sm{padding:.35rem .7rem;font-size:.95rem} button.lg{padding:.9rem 1rem;font-size:1.2rem}
 button:disabled{opacity:.45;cursor:default;filter:none}
 button svg{width:1.15em;height:1.15em}
@@ -545,6 +548,8 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
 
     <!-- BÁO CÁO -->
     <section data-sc="baocao">
+      <div class="rptabs" id="rpTabs"><button class="on" id="rpTabBh" onclick="rpShowSales()">📊 Bán hàng</button><button id="rpTabCc" onclick="go('chamcong')">👷 Báo cáo công</button></div>
+      <div id="rpSales">
       <div class="card rpbar">
         <div class="rpchips" id="rpChips">
           <button data-k="0" onclick="rpPreset(0)">Hôm nay</button><button data-k="1" onclick="rpPreset(1)">Hôm qua</button>
@@ -559,6 +564,12 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
         <div class="rpsum" id="rpSum"></div>
       </div>
       <div id="rpView"></div>
+      </div>
+    </section>
+
+    <section data-sc="chamcong">
+      <div class="rptabs"><button onclick="go('baocao')" id="ccTabBh">📊 Bán hàng</button><button class="on">👷 Báo cáo công</button><button class="ccre" onclick="ccOpen(true)" title="Tải lại">↻</button></div>
+      <div id="ccBox" class="ccbox"></div>
     </section>
 
     <!-- SETTING -->
@@ -1098,7 +1109,8 @@ const SCREENS = {
   hoadon:     { t: 'Hoá đơn', ok: () => can('hoa_don'), open: () => docsOpen() },
   khach:      { t: 'Khách hàng', ok: () => canAny('khach_hang', 'thu_no', 'hoa_don'), open: () => khOpen() },
   hang:       { t: 'Hàng hoá', ok: () => canAny('hang_hoa', 'sua_hang'), open: () => spOpen() },
-  baocao:     { t: 'Báo cáo', ok: () => can('bao_cao'), open: () => { if (!$('rpFrom').value) rpPreset(0); else loadReport(); } },
+  baocao:     { t: 'Báo cáo', ok: () => canAny('bao_cao', 'xem_cham_cong'), open: () => { rpTabsUI(); if (!can('bao_cao')) return go('chamcong'); if (!$('rpFrom').value) rpPreset(0); else loadReport(); } },
+  chamcong:   { t: 'Báo cáo công', back: 'baocao', ok: () => can('xem_cham_cong'), open: () => ccOpen() },
   setting:    { t: 'Setting', ok: () => true, open: () => renderSetMenu() },
   'set-store':{ t: 'Cửa hàng & mẫu in', back: 'setting', ok: () => can('cai_dat'), open: () => renderStore() },
   'set-users':{ t: 'Tài khoản & quyền', back: 'setting', ok: () => can('tai_khoan'), open: () => loadUsers() },
@@ -2684,6 +2696,22 @@ async function saveMe() {
     S.user.name = r.name; S.user.phone = r.phone; S.user.email = r.email; toast('Đã lưu thông tin'); });
 }
 
+/* ===== Báo cáo công: mở báo cáo của app chấm công ngay trong app (chỉ xem) ===== */
+function rpTabsUI() { $('rpTabs').classList.toggle('hide', !can('xem_cham_cong')); $('rpTabBh').classList.toggle('hide', !can('bao_cao')); $('ccTabBh').classList.toggle('hide', !can('bao_cao')); }
+function rpShowSales() { /* đang ở báo cáo bán hàng */ }
+async function ccOpen(renew) {
+  const box = $('ccBox'); box.innerHTML = '<div class="card mut" style="text-align:center;padding:2rem">Đang mở báo cáo chấm công…</div>';
+  try {
+    const r = await api('ccReport', { renew: !!renew });
+    if (S.screen !== 'chamcong') return;
+    box.innerHTML = `<iframe id="ccFrame" class="ccframe" src="${esc(r.url)}" title="Báo cáo chấm công" referrerpolicy="no-referrer" allow="clipboard-write"></iframe>`;
+  } catch (e) {
+    box.innerHTML = `<div class="card"><div class="red-t b">Chưa mở được báo cáo chấm công</div><div class="mut" style="margin:.4rem 0">${esc(e.message)}</div>
+      <div class="btns"><button class="sec" onclick="ccOpen(true)">Thử lại</button>${can('cai_dat') ? `<button onclick="go('set-ext')">Cài đặt kết nối</button>` : ''}</div></div>`;
+  }
+}
+window.addEventListener('message', e => { const f = $('ccFrame'); if (f && e.source === f.contentWindow && e.data && e.data.type === 'cc-close' && S.screen === 'chamcong') go(can('bao_cao') ? 'baocao' : ''); });
+
 /* Kết nối app chấm công */
 function renderExt(key) {
   $('extBox').innerHTML = key === undefined ? `<button onclick="extDo({})">Bật kết nối / xem khoá</button>`
@@ -2692,11 +2720,17 @@ function renderExt(key) {
       <div class="btns"><button class="sec" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(key)}').then(()=>toast('Đã chép khoá'))">Chép khoá</button>
         <button class="sec" onclick="if(confirm('Đổi khoá mới? App chấm công phải cập nhật khoá mới mới dùng được.'))extDo({reset:true})">Đổi khoá</button>
         <button class="red" onclick="if(confirm('Tắt kết nối? App chấm công sẽ không gửi đơn được nữa.'))extDo({off:true})">Tắt kết nối</button></div>
-      <label style="display:flex;gap:.5rem;align-items:center;color:var(--txt);margin-top:.8rem"><input type="checkbox" id="extSP" ${S.extSP ? 'checked' : ''} onchange="extDo({showPrice:this.checked})"> Nhân viên app chấm công được <b>xem giá</b> (tắt: chỉ chọn hàng &amp; số lượng, giá do cửa hàng điền)</label>
-      <div class="mut" style="margin-top:.6rem">Giữ kín khoá này. Ai có khoá đều xem được danh mục hàng và gửi đơn nháp vào cửa hàng.</div>`
+      <label style="display:flex;gap:.5rem;align-items:center;color:var(--txt);margin-top:.8rem"><input type="checkbox" id="extSP" ${S.extSP ? 'checked' : ''} onchange="extDo({showPrice:this.checked})"><span>Nhân viên app chấm công được <b>xem giá</b> (tắt: chỉ chọn hàng &amp; số lượng, giá do cửa hàng điền)</span></label>
+      <div class="mut" style="margin-top:.6rem">Giữ kín khoá này. Ai có khoá đều xem được danh mục hàng và gửi đơn nháp vào cửa hàng.</div>
+      <h4 style="margin-top:1.2rem">Xem báo cáo công (Báo cáo → 👷 Báo cáo công)</h4>
+      <label>Địa chỉ trang app chấm công (trang GitHub nhân viên mở để chấm công)</label><input id="ccPage" type="url" inputmode="url" autocapitalize="off" value="${esc(S.ccPage || '')}" placeholder="VD: https://cuatunglighting-lgtm.github.io/CHAM-CONG/">
+      <label>Địa chỉ API app chấm công (API_URL trong file config.js của app chấm công, đuôi /exec)</label><input id="ccApi" type="url" inputmode="url" autocapitalize="off" value="${esc(S.ccApi || CC_API_DEFAULT)}">
+      <div class="btns"><button onclick="extDo({ccPage:$('ccPage').value,ccApi:$('ccApi').value})">Lưu địa chỉ</button></div>
+      <div class="mut" style="margin-top:.4rem">Người có quyền <b>Xem báo cáo chấm công</b> (Setting → Tài khoản &amp; quyền) mở được báo cáo ngày / tháng / công trình y như trong app chấm công – <b>chỉ xem</b>, không duyệt hay chấm bù được.</div>`
     : `<div class="mut">Kết nối đang tắt.</div><button style="margin-top:.6rem" onclick="extDo({})">Bật kết nối</button>`;
 }
-async function extDo(o) { await run(async () => { const r = await api('extKey', o); S.extSP = r.showPrice; renderExt(r.key); if (o.off) toast('Đã tắt kết nối'); if (o.showPrice !== undefined) toast(o.showPrice ? 'Nhân viên chấm công thấy giá' : 'Đã ẩn giá với nhân viên chấm công'); }); }
+const CC_API_DEFAULT = 'https://script.google.com/macros/s/AKfycbxQMgVGGkADnTaU3Xksscw5cAdn_XR1wwYHBJsnwG01hFAyKFoQ-A0w8YYlIRj0JVdn/exec';
+async function extDo(o) { await run(async () => { const r = await api('extKey', o); S.extSP = r.showPrice; S.ccApi = r.ccApi; S.ccPage = r.ccPage; renderExt(r.key); if (o.ccPage !== undefined) toast('Đã lưu địa chỉ app chấm công'); if (o.off) toast('Đã tắt kết nối'); if (o.showPrice !== undefined) toast(o.showPrice ? 'Nhân viên chấm công thấy giá' : 'Đã ẩn giá với nhân viên chấm công'); }); }
 
 /* ================= XUẤT EXCEL (.xlsx – không cần thư viện ngoài) ================= */
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
