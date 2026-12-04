@@ -369,6 +369,15 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
 .doc .apay{display:flex;justify-content:space-between;gap:5mm;align-items:flex-start;margin-top:1.5mm}.doc .apay table{width:58%}
 .doc .asign{margin-top:4mm}.doc .asign td{width:50%;text-align:center;height:24mm}
 .doc .money{font-size:1.5em;font-weight:800}
+
+/* bản 29: nút ĐƠN NHÁP to, nổi khi có nháp; thanh dưới chỉ còn TẠO ĐƠN */
+.bar-top .act.draftbtn{font-size:1.05rem;font-weight:800;padding:.6rem .95rem;border-radius:12px;display:inline-flex;align-items:center;gap:.4rem;white-space:nowrap}
+.bar-top .act.draftbtn .badge{font-size:.95rem;padding:.1rem .55rem;font-weight:800}
+.bar-top .act.draftbtn.has{background:#FFC83D!important;color:#3a2500!important;border-color:#FFC83D!important;box-shadow:0 0 0 3px rgba(255,200,61,.35);animation:dpulse 2s ease-in-out infinite}
+.bar-top .act.draftbtn.has .badge{background:#D92D2D;color:#fff}
+@keyframes dpulse{50%{box-shadow:0 0 0 6px rgba(255,200,61,.12)}}
+@media(max-width:899px){.bar-top .act.draftbtn .dl{display:none}.bar-top .act.draftbtn{padding:.55rem .75rem}}
+.mbar #mbDraft{flex:0 0 auto;min-width:10.5rem;font-size:1.15rem;font-weight:800;padding:.8rem 1.1rem}
 </style>
 </head>
 <body>
@@ -452,8 +461,7 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
       </div>
       <div class="mbar" id="mbar">
         <div class="sum" onclick="posTab('cart')"><div class="mut" id="mbCount">Chưa có hàng</div><div class="total pz" id="mbTotal">0</div></div>
-        <button class="sec" id="mbDraft" onclick="posTab('cart')">TẠO ĐƠN</button>
-        <button class="grn sell" onclick="if(!S.cart.length)return toast('Đơn chưa có hàng',true);posTab('cart');openPay()">THANH TOÁN</button>
+        <button class="grn lg" id="mbDraft" onclick="if(!S.cart.length)return toast('Chưa chọn hàng nào',true);posTab('cart')">TẠO ĐƠN ›</button>
       </div>
     </section>
 
@@ -1217,10 +1225,9 @@ function showHome() {
 S.posGroup = '';
 function posOpen() {
   const sell = can('ban_hang');
-  $('scAct').innerHTML = `<button class="act" onclick="openDrafts()">${sell ? 'Nháp' : 'Đơn đã tạo'} <span class="badge" id="draftCount2">${S.draftCountN}</span></button>`;
+  $('scAct').innerHTML = `<button class="act draftbtn" id="draftBtnTop" onclick="openDrafts()">📝 <span class="dl">${sell ? 'ĐƠN ' : 'ĐƠN '}</span>${sell ? 'NHÁP' : 'ĐÃ TẠO'} <span class="badge" id="draftCount2">${S.draftCountN}</span></button>`;
   // Nhân viên chỉ lên đơn: nút chính là "Tạo đơn" (lưu thành đơn nháp để quầy thu tiền & in)
   $('btnDraft').className = sell ? 'sec' : 'grn'; $('btnDraft').style.flex = sell ? '' : '2';
-  $('mbDraft').className = sell ? 'sec' : 'grn lg';
   draftBtnLabel();
   setDraftCount(S.draftCountN);
   renderGroups(); searchProducts(); renderCart(); renderKhInfo(); renderPriceMode();
@@ -1534,7 +1541,7 @@ function renderKhInfo() {
 }
 
 /* ================= ĐƠN NHÁP ================= */
-function setDraftCount(n) { const ch = S.draftCountN !== (n || 0); S.draftCountN = n || 0; const e = $('draftCount2'); if (e) { e.textContent = S.draftCountN; e.className = 'badge' + (S.draftCountN ? ' red' : ''); } if (ch && S.user && $('side').innerHTML) renderSide(); }
+function setDraftCount(n) { const ch = S.draftCountN !== (n || 0); S.draftCountN = n || 0; const e = $('draftCount2'); if (e) { e.textContent = S.draftCountN; e.className = 'badge' + (S.draftCountN ? ' red' : ''); } const b = $('draftBtnTop'); if (b) b.classList.toggle('has', !!S.draftCountN); if (ch && S.user && $('side').innerHTML) renderSide(); }
 /** Thanh báo đang mở đơn nháp / đang sửa hoá đơn – luôn có nút thoát rõ ràng (không bị "mắc" trong đơn) */
 function renderDraftTag() {
   const box = $('draftTag');
@@ -1554,7 +1561,7 @@ async function closeDraft(how) {
 function draftBtnLabel() {
   const sell = can('ban_hang'), ed = !!S.draftId;
   $('btnDraft').textContent = sell ? 'LƯU NHÁP' : (ed ? 'CẬP NHẬT ĐƠN' : 'TẠO ĐƠN');
-  $('mbDraft').textContent = sell ? 'TẠO ĐƠN' : 'XEM ĐƠN ›';
+  $('mbDraft').textContent = sell ? 'TẠO ĐƠN ›' : 'XEM ĐƠN ›';
 }
 async function saveDraft() {
   if (!S.cart.length) return toast('Đơn chưa có hàng', true);
