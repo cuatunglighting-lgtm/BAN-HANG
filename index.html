@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-title" content="Bán hàng TA">
 <title>Bán hàng · CuaTung Lighting · TA Water & Electricity</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" href="favicon-64.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="favicon-64.png?v=24">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=24">
 <script>
 (function () {
   var d = document.documentElement;
@@ -61,6 +61,11 @@ button.ghost{background:transparent;color:var(--accT);border:1px solid var(--bd)
 .dtag{display:flex;align-items:center;gap:.45rem;margin:0 0 .6rem;padding:.55rem .7rem;border-radius:.8rem;background:rgba(14,124,134,.09);border:1px solid rgba(14,124,134,.3)}
 .dtag.org{background:rgba(230,126,34,.1);border-color:rgba(230,126,34,.35)}.dtag .m{flex:1;min-width:0;line-height:1.3}.dtag .mut{font-size:.82rem}
 .custtop{padding:.75rem .8rem}.custtop .m .t{font-size:1.12rem;font-weight:700}.custtop .ch{font-size:1.08rem!important;padding:.45rem .75rem;border-radius:.7rem;background:rgba(14,124,134,.1);border:1px solid rgba(14,124,134,.3)}
+.tenluu{margin-top:.45rem;padding:.45rem .6rem;border-radius:.6rem;background:var(--soft);font-size:.9rem}.tenluu:empty{display:none}
+#stBadge{position:fixed;right:.6rem;bottom:calc(.6rem + env(safe-area-inset-bottom));z-index:60;background:#14803c;color:#fff;font-weight:700;font-size:.85rem;padding:.4rem .75rem;border-radius:2rem;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer}
+#stBadge.err{background:#d92d2d}.seg2{display:flex;gap:.35rem;margin-top:.55rem}.seg2 button{flex:1;background:var(--card);color:var(--txt);border:1px solid var(--bd);box-shadow:none;font-weight:700;padding:.5rem .3rem}
+.seg2 button.on{background:var(--pri2);color:#fff;border-color:var(--pri2)}
+label.chk{display:flex;gap:.55rem;align-items:flex-start;font-weight:400;margin-top:.6rem}label.chk input{width:1.3rem;height:1.3rem;flex:0 0 auto;margin-top:.15rem}
 button.sm{padding:.35rem .7rem;font-size:.95rem} button.lg{padding:.9rem 1rem;font-size:1.2rem}
 button:disabled{opacity:.45;cursor:default;filter:none}
 button svg{width:1.15em;height:1.15em}
@@ -639,8 +644,10 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
           <div><label>Cỡ chữ khi in</label><select id="prScale"><option value="85">Nhỏ (85%)</option><option value="100">Chuẩn (100%)</option><option value="115">Lớn (115%)</option><option value="130">Rất lớn (130%)</option></select></div></div>
         <div class="row"><div><label>Số liên in mỗi lần</label><select id="prCopies"><option value="1">1 liên</option><option value="2">2 liên (khách + cửa hàng)</option><option value="3">3 liên</option></select></div>
           <div><label>Lưu hoá đơn xong</label><select id="prAuto"><option value="0">Hỏi rồi mới in</option><option value="1">Tự in ngay</option></select></div></div>
+        <label>Mẫu in mặc định của hoá đơn</label><select id="prMode"><option value="gia">💰 Đơn có giá (hoá đơn bán hàng)</option><option value="sl">📦 Đơn số lượng (phiếu giao hàng – không giá)</option></select>
         <div class="btns"><button class="sec" onclick="savePrinter(true)">🖨 In thử</button><button onclick="savePrinter()">Lưu cài đặt in</button></div>
       </div>
+      <div class="card" id="stBox"></div>
       <div class="card"><h4>Hướng dẫn cài máy in</h4>
         <details class="box2" open><summary>Máy tính Windows – máy in nhiệt K80/K58 (Xprinter, Gprinter, Epson…)</summary><ol style="padding-left:1.2rem;margin:.3rem 0 .6rem">
           <li>Cài driver của hãng máy in, cắm USB/LAN. Vào <b>Settings → Bluetooth &amp; devices → Printers</b> → chọn máy in → <b>Printing preferences</b> → khổ giấy <b>80mm × Receipt</b> (hoặc 58mm), bật <b>cắt giấy</b> (Cut) sau trang.</li>
@@ -934,7 +941,7 @@ function showLogin() {
 function applyBoot(d) {
   const prevUser = S.user && S.user.username;
   S.user = d.user; S.config = d.config; S.pushAppId = d.pushAppId || ''; S.catalog = d.permCatalog; S.presets = d.rolePreset; S.roleNames = d.roleNames;
-  setProducts(d.products); S.customers = d.customers; setDraftCount(d.draftCount);
+  setProducts(d.products); S.customers = d.customers; setDraftCount(d.draftCount); S.station = d.station || { on: false }; S.stationAt = Date.now(); setTimeout(stationAuto, 500);
   document.body.classList.toggle('noprice', !can('xem_gia')); document.body.classList.toggle('nosell', !can('ban_hang'));
   setTimeout(() => { if (prevUser !== S.user.username || !AL.poll) alertStart(); }, 300); // AL nằm ở script sau
   if (prevUser !== S.user.username) { S.mem = {}; prefetch(); }
@@ -999,7 +1006,7 @@ async function fgReset() {
 }
 async function doLogout() {
   if (!confirm('Đăng xuất khỏi máy này?')) return;
-  api('logout', null, true).catch(() => {});
+  api('logout', null, true).catch(() => {}); try { stationStop(); } catch (e) {}
   location.hash = ''; ls('bh_boot', ''); showLogin();
 }
 async function reloadData() { await run(async () => { await loadAll(false, true); refreshScreen(); toast('Đã tải lại dữ liệu'); }); }
@@ -1715,8 +1722,9 @@ async function submitOrder(mode, opt = {}) {
       ${r.newProducts && r.newProducts.length ? `<div class="mut org-t" style="margin-top:.3rem">Đã tạo ${r.newProducts.length} mã hàng mới: ${r.newProducts.map(p => esc(p.MaSP + ' ' + p.TenSP)).join(', ')}</div>` : ''}
     </div>
     <label>Khổ in</label><select id="okPaper">${paperOpts(paper)}</select>
-    <div class="btns"><button class="sec" onclick="printDoc(S.lastDoc,$('okPaper').value)">${icon('print')} In</button>
-      <button class="sec" onclick="previewDoc(S.lastDoc,$('okPaper').value)">${icon('share')} Gửi / PDF</button></div>
+    <div class="btns">${can('xem_gia') ? `<button class="sec" onclick="printDoc(S.lastDoc,$('okPaper').value,false,'gia')">${icon('print')} In đơn có giá</button>` : ''}
+      <button class="sec" onclick="printDoc(S.lastDoc,$('okPaper').value,false,'sl')">📦 In đơn số lượng</button></div>
+    <div class="btns" style="margin-top:.4rem"><button class="sec" onclick="previewDoc(S.lastDoc,$('okPaper').value)">${icon('share')} Xem / Gửi / PDF</button></div>
     <div class="btns" style="margin-top:.5rem"><button class="grn lg" onclick="closeModal();posTab('pick')">Bán đơn mới</button></div>`);
   });
   if (!$('modal').classList.contains('hide') && $('payTM')) { document.querySelectorAll('.paybtns button').forEach(b => b.disabled = false); payCalc(); }
@@ -1762,6 +1770,21 @@ function docBody(doc, paper) {
     : `<table class="ainfo">${rows.filter(r => r[1] !== undefined).reduce((a, r, i) => { if (i % 2 === 0) a.push([r]); else a[a.length - 1].push(r); return a; }, [])
         .map(p => `<tr>${p.map(r => `<td style="width:15%">${r[0]}:</td><td${p.length === 1 ? ' colspan="3"' : ''}><b>${r[1] || ''}</b></td>`).join('')}</tr>`).join('')}</table>`;
 
+  if (doc.kind === 'HD' && doc.noPrice) {
+    // PHIẾU SỐ LƯỢNG: chỉ tên hàng, ĐVT, số lượng – không giá, không tiền (giao hàng / soạn hàng / thợ nhận hàng)
+    const o = doc.order, items = doc.items;
+    const head = info([['Số', esc(o.MaDon || '')], ['Ngày', dt(o.ThoiGian)], ['Khách hàng', esc(o.TenKH)], ['Điện thoại', esc(kh.SoDienThoai || '')],
+      ['Địa chỉ', esc(kh.DiaChi || '')], ['Nhân viên', esc(o.NhanVien)]]);
+    const note = o.GhiChu ? (thermal ? `<div>Ghi chú: ${esc(o.GhiChu)}</div>` : `<div style="margin-top:1.5mm">Ghi chú: ${esc(o.GhiChu)}</div>`) : '';
+    if (thermal) return `${head}<div class="line"></div>
+      <table>${items.map((l, i) => `<tr><td>${i + 1}. ${esc(l.TenSP)}</td><td class="r b" style="white-space:nowrap;vertical-align:top;padding-left:2mm">${qtyStr(l.SoLuong)} ${esc(l.DonVi)}</td></tr>`).join('')}</table>
+      <div class="line"></div><div>Số mặt hàng: <b>${items.length}</b></div>${note}${thanks}`;
+    return `${head}
+      <table class="aitems"><thead><tr><th style="width:8%">STT</th><th>Tên hàng</th><th style="width:13%">ĐVT</th><th style="width:15%">Số lượng</th></tr></thead>
+      <tbody>${items.map((l, i) => `<tr><td class="c">${i + 1}</td><td>${esc(l.TenSP)}</td><td class="c">${esc(l.DonVi)}</td><td class="r b">${qtyStr(l.SoLuong)}</td></tr>`).join('')}</tbody>
+      <tfoot><tr class="tot"><td colspan="3" class="r">Số mặt hàng</td><td class="r">${items.length}</td></tr></tfoot></table>${note}
+      ${sign('Người nhận hàng', 'Người giao hàng')}${thanks}`;
+  }
   if (doc.kind === 'HD') {
     const o = doc.order, items = doc.items, cash = doc.cash || 0;
     const rows = payRows(doc);
@@ -1855,7 +1878,7 @@ function payRows(doc) {
     o.MaKH && !doc.draft && doc.No !== undefined && doc.No !== 0 ? [doc.No > 0 ? 'Tổng nợ hiện tại' : 'Khách trả trước', money(Math.abs(doc.No)), 1] : null,
   ].filter(Boolean);
 }
-const docTitle = doc => doc.draft ? 'ĐƠN ĐẶT HÀNG' : doc.kind === 'HD' ? (S.config.TieuDeHD || 'HOÁ ĐƠN BÁN HÀNG') : doc.kind === 'PT' ? 'PHIẾU THU' : doc.kind === 'CN' ? 'BẢNG KÊ CÔNG NỢ' : 'PHIẾU NHẬN TRẢ HÀNG';
+const docTitle = doc => doc.draft ? 'ĐƠN ĐẶT HÀNG' : doc.noPrice && doc.kind === 'HD' ? 'PHIẾU GIAO HÀNG' : doc.kind === 'HD' ? (S.config.TieuDeHD || 'HOÁ ĐƠN BÁN HÀNG') : doc.kind === 'PT' ? 'PHIẾU THU' : doc.kind === 'CN' ? 'BẢNG KÊ CÔNG NỢ' : 'PHIẾU NHẬN TRẢ HÀNG';
 const docCode = doc => doc.kind === 'HD' ? doc.order.MaDon : doc.kind === 'CN' ? 'CN-' + doc.st.customer.MaKH : doc.phieu.MaPhieu;
 const dday = t => dt(t).slice(0, 10);
 /** Các dòng tổng hợp bảng kê công nợ: [nhãn, số tiền hiển thị, đậm, to, số] */
@@ -1885,8 +1908,16 @@ function pageCSS(paper) {
   const P = PAPERS[paper], m = S.pr.margin !== undefined && S.pr.margin !== '' ? Number(S.pr.margin) : P.m;
   return P.h ? `@page{size:${paper} portrait;margin:${m}mm}` : `@page{size:${P.w}mm auto;margin:${m}mm}`;
 }
-async function printDoc(doc, paper, auto) {
-  paper = paper || defPaper();
+/** Mẫu in: có giá (hoá đơn) hoặc chỉ số lượng (phiếu giao hàng). Người không được xem giá luôn in phiếu số lượng. */
+function withMode(doc, mode) {
+  if (doc.kind !== 'HD') return doc;
+  const np = !can('xem_gia') || (mode || S.pr.mode) === 'sl';
+  return np === !!doc.noPrice ? doc : Object.assign({}, doc, { noPrice: np });
+}
+async function printDoc(doc, paper, auto, mode, here) {
+  paper = paper || defPaper(); doc = withMode(doc, mode);
+  // Có trạm in (máy tính nối máy in) đang bật → gửi lệnh in sang đó, in ngay. Điện thoại mặc định đi đường này.
+  if (!here && !ST.on && stationUse()) return sendToStation(doc, paper, auto);
   // Điện thoại (nhất là iPhone cài app ra màn hình): lệnh in không chạy → xuất PDF đúng khổ rồi mở bảng chia sẻ (chọn In / app máy in).
   // Tự in sau khi lưu thì bỏ qua – bấm nút In ở bảng thành công.
   if (isMobilePrint()) { if (auto) return; return exportDoc(doc, paper, 'pdf', true); }
@@ -1896,14 +1927,17 @@ async function printDoc(doc, paper, auto) {
   pa.innerHTML = Array.from({ length: n }, (_, i) => `<div style="${z !== 1 ? `zoom:${z};` : ''}${i < n - 1 ? 'break-after:page;page-break-after:always;' : ''}">${one}</div>`).join('');
   await waitImgs(pa); setTimeout(() => window.print(), 80);
 }
-function previewDoc(doc, paper) {
-  paper = paper || defPaper(); S.pvDoc = doc;
-  const sh = !!navigator.share, x = can('xuat_file');
-  openModal(`<h3 style="margin:0">${esc(docTitle(doc))} ${esc(docCode(doc))}</h3>
+function previewDoc(doc, paper, mode) {
+  paper = paper || defPaper(); doc = withMode(doc, mode); S.pvDoc = doc;
+  const sh = !!navigator.share, x = can('xuat_file'), hd = doc.kind === 'HD' && can('xem_gia');
+  stationRefresh(true);
+  openModal(`<h3 style="margin:0" id="pvTitle">${esc(docTitle(doc))} ${esc(docCode(doc))}</h3>
+    ${hd ? `<div class="seg2" id="pvMode"><button class="${doc.noPrice ? '' : 'on'}" onclick="pvMode('gia')">💰 Đơn có giá</button><button class="${doc.noPrice ? 'on' : ''}" onclick="pvMode('sl')">📦 Đơn số lượng</button></div>` : ''}
     <div class="row" style="margin-top:.5rem"><select id="pvPaper" onchange="renderPreview()">${paperOpts(paper)}</select></div>
     <div class="pvwrap" id="pvWrap"><div class="mut c" style="color:#fff">Đang dựng…</div></div>
     <div class="btns">
-      <button onclick="printDoc(S.pvDoc,$('pvPaper').value)">${icon('print')} In</button>
+      <button onclick="printDoc(S.pvDoc,$('pvPaper').value,false,S.pvDoc.noPrice?'sl':'gia')"><span id="pvPrintLbl">${icon('print')} ${stationUse() && !ST.on ? 'In ở ' + esc(S.station.name) : 'In'}</span></button>
+      ${stationUse() && !ST.on && !isMobilePrint() ? `<button class="sec" onclick="printDoc(S.pvDoc,$('pvPaper').value,false,S.pvDoc.noPrice?'sl':'gia',true)">${icon('print')} In ở máy này</button>` : ''}
       ${x ? `<button class="grn" onclick="exportDoc(S.pvDoc,$('pvPaper').value,'img',true)">${icon('share')} ${sh ? 'Gửi ảnh (Zalo)' : 'Tải ảnh'}</button>` : ''}
     </div>
     ${x ? `<div class="btns" style="margin-top:.5rem">${sh ? `<button class="sec" onclick="exportDoc(S.pvDoc,$('pvPaper').value,'pdf',true)">${icon('share')} Gửi PDF</button>` : ''}
@@ -1912,6 +1946,8 @@ function previewDoc(doc, paper) {
     <div class="btns" style="margin-top:.5rem"><button class="ghost" onclick="closeModal()">Đóng</button></div>`, true);
   renderPreview();
 }
+function pvMode(m) { S.pvDoc = withMode(S.pvDoc, m); document.querySelectorAll('#pvMode button').forEach((b, i) => b.classList.toggle('on', (i === 1) === !!S.pvDoc.noPrice));
+  $('pvTitle').textContent = docTitle(S.pvDoc) + ' ' + docCode(S.pvDoc); renderPreview(); }
 let pvSeq = 0;
 async function renderPreview() {
   const seq = ++pvSeq, paper = $('pvPaper').value;
@@ -2385,6 +2421,7 @@ function openProduct(ma) {
     <label>Tên hàng *</label><input id="pTen" value="${esc(p.TenSP)}" ${dis} autofocus>
     <div class="row"><div><label>Nhóm hàng</label><input id="pNhom" list="dlNhom" value="${esc(p.NhomHang)}" placeholder="Dây điện, Ống nước…" ${dis}></div>
       <div><label>Thương hiệu</label><input id="pHang" list="dlHang" value="${esc(p.ThuongHieu)}" placeholder="Cadivi, Bình Minh…" ${dis}></div></div>
+    <div class="tenluu" id="pTenLuu"></div>
     <datalist id="dlNhom">${groups.map(g => `<option value="${esc(g)}">`).join('')}</datalist><datalist id="dlHang">${brands.map(g => `<option value="${esc(g)}">`).join('')}</datalist>
     <div class="row" style="align-items:flex-start"><div><label>Đơn vị tính</label>${unitSelect('pDv', p.DonVi || 'Cái').replace('pkCalc()', '')}</div>
       ${seeCost ? `<div><label>Giá nhập (đ)</label><input id="pGn" type="number" inputmode="numeric" min="0" value="${p.GiaNhap === null || p.GiaNhap === undefined || p.GiaNhap === '' ? '' : num(p.GiaNhap)}" placeholder="Để tính lợi nhuận" ${dis}></div>` : '<div></div>'}</div>
@@ -2399,7 +2436,16 @@ function openProduct(ma) {
     <label style="display:flex;gap:.5rem;align-items:center;color:var(--txt)"><input type="checkbox" id="pHd" ${p.HoatDong ? 'checked' : ''} ${dis}> Đang kinh doanh</label>
     <div class="btns">${ma && can('xoa_du_lieu') ? `<button class="red" onclick="delProduct('${esc(ma)}')">Xoá</button>` : ''}<button class="sec" onclick="closeModal()">${edit ? 'Huỷ' : 'Đóng'}</button>${edit ? `<button onclick="saveProduct(${ma ? 'false' : 'true'})">Lưu</button>` : ''}</div>`);
   if (!edit) { $('pDv').disabled = true; }
+  S.pOldBrand = p.ThuongHieu || ''; ['pTen', 'pHang'].forEach(i => $(i).addEventListener('input', pTenLuu)); pTenLuu();
 }
+/** Tên lưu = tên hàng + thương hiệu (giống máy chủ) – hiện trước để người nhập thấy */
+function withBrand(ten, brand, old) {
+  ten = String(ten || '').replace(/\s+/g, ' ').trim(); brand = String(brand || '').replace(/\s+/g, ' ').trim(); old = String(old || '').replace(/\s+/g, ' ').trim();
+  if (old && norm(old) !== norm(brand)) { const n = old.split(' ').length, tw = ten.split(' '); if (tw.length > n && norm(tw.slice(-n).join(' ')) === norm(old)) ten = tw.slice(0, -n).join(' '); }
+  if (brand && (' ' + norm(ten) + ' ').indexOf(' ' + norm(brand) + ' ') < 0) ten += ' ' + brand;
+  return ten;
+}
+function pTenLuu() { const t = withBrand($('pTen').value, $('pHang').value, S.pOldBrand); $('pTenLuu').innerHTML = t ? `Tên lưu (hiện ở danh mục & in đơn): <b>${esc(t)}</b>` : ''; }
 async function genOneBarcode(ma) {
   await run(async () => { const r = await api('genBarcodes', { MaSP: ma }); if (r.products[0]) { setProducts(S.products.map(p => p.MaSP === ma ? r.products[0] : p)); openProduct(ma); toast('Đã tạo mã vạch ' + r.products[0].MaVach); } else toast('Hàng đã có mã vạch'); });
 }
@@ -2716,13 +2762,14 @@ async function delFace(id, un) {
 
 /* Máy in (lưu riêng từng máy) */
 function renderPrinter() {
-  const p = S.pr;
+  const p = S.pr; renderStation();
+  $('prMode').value = p.mode === 'sl' ? 'sl' : 'gia'; $('prMode').disabled = !can('xem_gia');
   $('prPaper').innerHTML = `<option value="">Theo cài đặt cửa hàng (${PAPERS[PAPERS[S.config.KhoGiay] ? S.config.KhoGiay : '80'].name})</option>` + paperOpts(p.paper);
   $('prPaper').value = p.paper || ''; $('prMargin').value = p.margin ?? ''; $('prScale').value = String(p.scale || 100);
   $('prCopies').value = String(p.copies || 1); $('prAuto').value = p.auto ? '1' : '0';
 }
 function savePrinter(test) {
-  S.pr = { paper: $('prPaper').value, margin: $('prMargin').value, scale: Number($('prScale').value), copies: Number($('prCopies').value), auto: $('prAuto').value === '1' };
+  S.pr = { paper: $('prPaper').value, margin: $('prMargin').value, scale: Number($('prScale').value), copies: Number($('prCopies').value), auto: $('prAuto').value === '1', mode: $('prMode').value, via: S.pr.via || '' };
   ls('bh_printer', JSON.stringify(S.pr));
   if (!test) return toast('Đã lưu cài đặt in cho máy này');
   printDoc({ kind: 'HD', cash: 500000, No: 0, customer: { SoDienThoai: '0912 345 678', DiaChi: 'Cửa Tùng, Quảng Trị' },
@@ -2987,7 +3034,14 @@ function buildBlocks(doc, paper, k, qrImg) {
   /* ----- THÂN ----- */
   const kh = doc.customer || S.customers.find(x => x.MaKH === (doc.order || doc.phieu || {}).MaKH) || {};
   const thanks = () => { if (c.LoiCamOn) { if (thermal) dash(); else gap(2); text(c.LoiCamOn, { al: 'c', i: !thermal }); } };
-  if (doc.kind === 'HD') {
+  if (doc.kind === 'HD' && doc.noPrice) {
+    const o = doc.order, items = doc.items;
+    info([['Số', o.MaDon || ''], ['Ngày', dt(o.ThoiGian)], ['Khách hàng', o.TenKH], ['Điện thoại', kh.SoDienThoai], ['Địa chỉ', kh.DiaChi], ['Nhân viên', o.NhanVien]]);
+    if (thermal) { dash(); items.forEach((l, i) => kv(`${i + 1}. ${l.TenSP}`, `${qtyStr(l.SoLuong)} ${l.DonVi}`, { vb: true })); dash(); kv('Số mặt hàng', String(items.length), { b: true }); if (o.GhiChu) text('Ghi chú: ' + o.GhiChu); }
+    else { table(['STT', 'Tên hàng', 'ĐVT', 'Số lượng'], [.08, .64, .13, .15], ['c', 'l', 'c', 'r'], items.map((l, i) => [String(i + 1), l.TenSP, l.DonVi, qtyStr(l.SoLuong)]));
+      gap(1); text('Số mặt hàng: ' + items.length, { b: true, al: 'r' }); if (o.GhiChu) text('Ghi chú: ' + o.GhiChu); gap(3); sign('Người nhận hàng', 'Người giao hàng'); }
+    thanks();
+  } else if (doc.kind === 'HD') {
     const o = doc.order, items = doc.items, cash = doc.cash || 0;
     info([['Số', o.MaDon], ['Ngày', dt(o.ThoiGian)], ['Khách hàng', o.TenKH], ['Điện thoại', kh.SoDienThoai], ['Địa chỉ', kh.DiaChi], ['Nhân viên', o.NhanVien]]);
     if (o.TrangThai === 'HUY') text('*** HOÁ ĐƠN ĐÃ HUỶ ***', { b: true, al: 'c' });
@@ -3314,12 +3368,13 @@ function mapImport(rows) {
 function downloadTemplate() {
   downloadBlob(makeXlsx([
     { name: 'Hàng hoá', rows: [['Mã hàng', 'Tên hàng', 'Nhóm hàng', 'Thương hiệu', 'ĐVT', 'Giá nhập', 'Giá lẻ', 'Giá sỉ', 'Tồn kho', 'Mã vạch'],
-      ['', 'Dây điện Cadivi CV 2.5', 'Dây điện', 'Cadivi', 'M', 12500, 15000, 13500, 500, ''],
-      ['', 'Ống PVC Bình Minh phi 27', 'Ống nước', 'Bình Minh', 'Ống', 35000, 42000, 38000, 80, ''],
-      ['CT01', 'Công tắc Panasonic 1 chiều', 'Thiết bị điện', 'Panasonic', 'Cái', 19000, 25000, 21000, '', '8935012345678']] },
+      ['', 'Dây điện CV 2.5', 'Dây điện', 'Cadivi', 'M', 12500, 15000, 13500, 500, ''],
+      ['', 'Ống PVC phi 27', 'Ống nước', 'Bình Minh', 'Ống', 35000, 42000, 38000, 80, ''],
+      ['CT01', 'Công tắc 1 chiều', 'Thiết bị điện', 'Panasonic', 'Cái', 19000, 25000, 21000, '', '8935012345678']] },
     { name: 'Hướng dẫn', rows: [['Cột', 'Cách điền'], ['Mã hàng', 'Để trống: hệ thống tự tạo mã (SP00001…). Nếu điền mã đã có, dòng đó sẽ CẬP NHẬT hàng cũ.'],
       ['Tên hàng', 'Bắt buộc. Nếu trùng tên với hàng đã có (không phân biệt dấu/hoa thường) sẽ cập nhật hàng đó.'],
       ['ĐVT', 'Cái, M, Ống, Kg, Lạng, Bộ, Con… hoặc đơn vị bất kỳ. Quy đổi tự động theo quy ước: Ống → 1 Ống = 4 M; Kg → 1 Kg = 10 Lạng.'],
+      ['Thương hiệu', 'Tên hãng (Bình Minh, Cadivi…). Tên lưu = Tên hàng + Thương hiệu, VD: Ống PVC phi 27 + Bình Minh → "Ống PVC phi 27 Bình Minh" (hiện ở danh mục và in đơn). Tên đã có thương hiệu thì giữ nguyên.'],
       ['Giá nhập', 'Giá vốn 1 ĐVT – dùng để tính lợi nhuận. Chỉ người sửa hàng / xem báo cáo mới thấy.'], ['Giá lẻ, Giá sỉ', 'Chỉ nhập số, ví dụ 15000 (không gõ chữ “đ”)'],
       ['Mã vạch', 'Để trống: hệ thống tự tạo mã EAN-13.'],
       ['Tồn kho', 'Số tồn hiện có. Để trống = không theo dõi tồn hoặc giữ nguyên số tồn cũ.'],
@@ -3539,6 +3594,103 @@ function renderNoticeSet() {
     • App đang đóng: ${S.pushAppId ? 'nhận <b>thông báo đẩy</b> của app Bán hàng (OneSignal) – nhắc lại mỗi phút tới khi bấm Đã biết. Cần bấm <b>Bật thông báo</b> ở trên trên từng máy.' : 'chưa cài thông báo đẩy cho app Bán hàng → hệ thống nhờ <b>app chấm công</b> đẩy thay (cần số điện thoại trùng với tài khoản chấm công).'}<br>
     • iPhone: thêm app bán hàng vào Màn hình chính để nhận thông báo hệ thống.</div>`;
 }
+
+/* ======================= TRẠM IN =======================
+ * Máy tính nối máy in: Setting → Máy in → bật "Máy này là trạm in". App hỏi máy chủ mỗi ~3 giây (chạy trong Worker để
+ * không bị trình duyệt làm chậm khi cửa sổ nằm sau). Có lệnh → in ngay bằng máy in mặc định.
+ * Điện thoại / máy khác: bấm In → gửi chứng từ sang trạm in (nếu trạm đang bật), không thì mở PDF như cũ. */
+const ST = { on: false, w: null, n: 0, log: [], err: '', busy: false };
+S.station = { on: false }; S.stationAt = 0;
+const stCfg = () => { try { return JSON.parse(localStorage.getItem('bh_station') || '{}'); } catch (e) { return {}; } };
+/** Có nên gửi lệnh in sang trạm không (máy này không phải trạm, trạm đang bật, người dùng không chọn "luôn in tại máy này") */
+function stationUse() { return !ST.on && S.pr.via !== 'here' && S.station && S.station.on && Date.now() - S.stationAt < 120000; }
+async function stationRefresh(quiet) {
+  if (ST.on || !S.token) return;
+  try { S.station = await api('printInfo', null, true); S.stationAt = Date.now(); } catch (e) { return; }
+  const l = $('pvPrintLbl'); if (l && quiet) l.innerHTML = `${icon('print')} ${stationUse() ? 'In ở ' + esc(S.station.name) : 'In'}`;
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.stationAt > 60000) stationRefresh(); });
+async function sendToStation(doc, paper, auto) {
+  const send = () => api('printSend', { doc, paper, copies: S.pr.copies || 1 }, true);
+  try { const r = await send(); toast(`🖨 Đã gửi lệnh in tới ${r.station}`); }
+  catch (e) {
+    S.station = { on: false }; S.stationAt = Date.now();
+    if (auto) return toast(e.message, true);
+    toast(e.message + ' → mở PDF trên máy này', true);
+    if (isMobilePrint()) return exportDoc(doc, paper, 'pdf', false);
+    return printDoc(doc, paper, false, doc.noPrice ? 'sl' : 'gia', true);
+  }
+}
+/* ---- phía máy tính trạm in ---- */
+function stationAuto() { const c = stCfg(); if (c.on && can('tram_in') && !ST.on) stationStart(); else if ((!c.on || !can('tram_in')) && ST.on) stationStop(); }
+function stationStart() {
+  stationStop(); ST.on = true; ST.err = '';
+  const code = `let cfg=null,t=0;onmessage=e=>{const f=!cfg;cfg=e.data;if(cfg.stop){cfg=null;return}if(f)loop()};
+    async function loop(){if(!cfg)return;let ms=cfg.ms||3000;try{const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'printPoll',token:cfg.token,data:{name:cfg.name}})});
+    const j=await r.json();postMessage(j);if(j.data&&j.data.jobs&&j.data.jobs.length)ms=800}catch(e){postMessage({ok:false,error:String(e.message||e),net:1});ms=8000}setTimeout(loop,ms)}`;
+  try { ST.w = new Worker(URL.createObjectURL(new Blob([code], { type: 'text/javascript' }))); }
+  catch (e) { ST.on = false; return toast('Trình duyệt không hỗ trợ trạm in', true); }
+  ST.w.onmessage = e => stationMsg(e.data);
+  ST.w.postMessage({ url: API_URL, token: S.token, name: stCfg().name || 'Máy tính quầy' });
+  stationBadge();
+}
+function stationStop() { if (ST.w) { try { ST.w.postMessage({ stop: 1 }); ST.w.terminate(); } catch (e) {} } ST.w = null; ST.on = false; stationBadge(); }
+async function stationMsg(j) {
+  if (!j.ok) { ST.err = j.net ? 'Mất mạng – đang thử lại…' : j.error; if (j.code === 'AUTH' || /quyền/.test(j.error || '')) stationStop(); stationBadge(); return; }
+  ST.err = ''; ST.last = Date.now();
+  const jobs = (j.data && j.data.jobs) || [];
+  for (const job of jobs) await stationPrint(job);
+  stationBadge();
+}
+async function stationPrint(job) {
+  const c = stCfg(), paper = c.paper || job.paper || defPaper(), n = Math.max(1, Math.min(5, Math.max(job.copies || 1, S.pr.copies || 1)));
+  const keep = S.pr.copies; S.pr.copies = n;
+  try { await printDoc(job.doc, paper, false, job.doc.noPrice ? 'sl' : 'gia', true); await new Promise(r => setTimeout(r, 1500)); }
+  finally { S.pr.copies = keep; }
+  ST.n++; ST.log.unshift({ t: new Date(), code: docCode(job.doc), title: docTitle(job.doc), from: job.from, paper });
+  ST.log = ST.log.slice(0, 15); toast(`🖨 In ${docTitle(job.doc)} ${docCode(job.doc)} (từ ${job.from})`);
+  if (S.screen === 'set-printer') renderStation();
+}
+function stationBadge() {
+  let b = $('stBadge');
+  if (!ST.on) { if (b) b.remove(); return; }
+  if (!b) { b = document.createElement('div'); b.id = 'stBadge'; b.onclick = () => go('set-printer'); document.body.appendChild(b); }
+  b.className = ST.err ? 'err' : ''; b.innerHTML = `🖨 Trạm in ${ST.err ? '· ' + esc(ST.err) : 'đang chờ lệnh'}${ST.n ? ' · đã in ' + ST.n : ''}`;
+  if (S.screen === 'set-printer') renderStation();
+}
+function renderStation() {
+  const box = $('stBox'); if (!box) return;
+  const c = stCfg(), me = can('tram_in');
+  box.innerHTML = `<h4>🖨 In từ điện thoại qua máy tính (trạm in)</h4>
+    ${me ? `<label class="chk"><input type="checkbox" id="stOn" ${c.on ? 'checked' : ''} onchange="stationSave()"><span><b>Máy này là trạm in</b> – nhận lệnh in từ điện thoại và in ngay bằng máy in mặc định</span></label>
+      <div class="row"><div><label>Tên trạm (hiện trên điện thoại)</label><input id="stName" value="${esc(c.name || 'Máy tính quầy')}" onchange="stationSave()"></div>
+        <div><label>Khổ in ở trạm</label><select id="stPaper" onchange="stationSave()"><option value="">Theo lệnh từ điện thoại</option>${paperOpts('')}</select></div></div>
+      ${ST.on ? `<div class="card" style="margin-top:.6rem;background:var(--soft)">${ST.err ? `<span class="red-t b">${esc(ST.err)}</span>` : '<span class="grn-t b">● Đang chờ lệnh in</span>'} · đã in ${ST.n} lệnh
+        ${ST.log.length ? `<div class="mut" style="margin-top:.3rem">${ST.log.map(l => `${String(l.t.getHours()).padStart(2, '0')}:${String(l.t.getMinutes()).padStart(2, '0')} ${esc(l.title)} ${esc(l.code)} – ${esc(l.from)}`).join('<br>')}</div>` : ''}</div>` : ''}
+      <details class="box2" style="margin-top:.6rem"><summary><b>In tự động, không hiện hộp thoại in (nên làm)</b></summary><ol style="padding-left:1.2rem;margin:.3rem 0 .6rem">
+        <li>Đặt máy in cần dùng làm <b>máy in mặc định</b> của Windows.</li>
+        <li>Chuột phải màn hình → <b>New → Shortcut</b>, dán dòng sau (sửa địa chỉ app cho đúng):<br><code style="user-select:all;word-break:break-all">"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" --kiosk-printing --user-data-dir="C:\\TramIn" --app=${esc(location.href.split('#')[0])}</code></li>
+        <li>Đặt tên "Trạm in" → mở bằng biểu tượng này, đăng nhập, bật <b>Máy này là trạm in</b>.</li>
+        <li>Để cửa sổ đó luôn mở (có thể để phía sau), tắt chế độ ngủ của máy tính.</li></ol>
+        <div class="mut">Không làm bước này vẫn in được nhưng mỗi lệnh sẽ hiện hộp thoại in, phải bấm "In".</div></details>` : ''}
+    <label>Khi bấm In trên máy này</label><select id="prVia" onchange="S.pr.via=this.value;ls('bh_printer',JSON.stringify(S.pr));renderStation()">
+      <option value="">Gửi sang trạm in nếu đang bật (khuyên dùng cho điện thoại)</option><option value="here" ${S.pr.via === 'here' ? 'selected' : ''}>Luôn in / mở PDF ngay trên máy này</option></select>
+    <div class="mut" style="margin-top:.3rem">Trạm in hiện tại: ${ST.on ? '<b>chính máy này</b>' : S.station && S.station.on ? `<b class="grn-t">● ${esc(S.station.name)}</b> đang bật` : '<span class="red-t">chưa có máy tính nào bật trạm in</span>'}
+      <a href="#" onclick="stationRefresh().then(renderStation);return false">↻</a></div>
+    ${!ST.on ? `<div class="btns"><button class="sec" onclick="stationTest()">🖨 Gửi trang in thử sang trạm</button></div>` : ''}`;
+  if ($('stPaper')) $('stPaper').value = c.paper || '';
+}
+function stationSave() {
+  const c = { on: $('stOn').checked, name: $('stName').value.trim() || 'Máy tính quầy', paper: $('stPaper').value };
+  ls('bh_station', JSON.stringify(c)); stationStop(); if (c.on) stationStart(); renderStation();
+  toast(c.on ? 'Đã bật trạm in trên máy này – để cửa sổ app luôn mở' : 'Đã tắt trạm in');
+}
+async function stationTest() {
+  await stationRefresh(); if (!stationUse()) { renderStation(); return toast('Chưa có trạm in nào đang bật', true); }
+  sendToStation({ kind: 'HD', noPrice: true, customer: {}, order: { MaDon: 'IN-THU', ThoiGian: new Date().toISOString(), TenKH: 'In thử từ ' + S.user.name, NhanVien: S.user.name },
+    items: [{ TenSP: 'Trang in thử – trạm in hoạt động tốt', DonVi: 'Tờ', SoLuong: 1 }] }, '', false);
+}
+
 </script>
 </body>
 </html>
