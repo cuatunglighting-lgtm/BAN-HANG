@@ -1594,6 +1594,7 @@ function loadDraft(ma) {
   if (S.cart.length && S.draftId !== ma && !confirm('Đơn đang bán sẽ bị thay bằng đơn nháp. Tiếp tục?')) return;
   S.cart = d.items.map(l => ({ ...l, moi: !l.MaSP })); $('ckInput').value = d.ChietKhau || 0;
   S.kh = null; setKh(S.customers.find(c => c.MaKH === d.MaKH) || null, true); S.draftId = ma;
+  if (d.Nguon === 'App chấm công') api('draftSeen', { MaNhap: ma }, true).catch(() => {}); // đánh dấu đã xem → nhân viên không sửa nữa
   S.priceMode = S.cart.length && S.cart.every(l => l.Gia === 'SI' || l.manual || !l.MaSP) && S.cart.some(l => l.Gia === 'SI') ? 'SI' : (S.kh && S.kh.LoaiGia === 'SI' ? 'SI' : 'LE');
   S.cart.forEach(l => { if (!l.Gia) l.Gia = S.priceMode; }); renderPriceMode();
   closeModal(); renderCart(); searchProducts(); posTab('cart'); toast('Đã mở đơn ' + ma + ' – có thể thêm/bớt hàng, đổi số lượng' + (can('ban_hang') ? ', rồi Thanh toán' : ''));
