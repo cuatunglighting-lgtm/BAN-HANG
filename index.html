@@ -378,6 +378,14 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
 @keyframes dpulse{50%{box-shadow:0 0 0 6px rgba(255,200,61,.12)}}
 @media(max-width:899px){.bar-top .act.draftbtn .dl{display:none}.bar-top .act.draftbtn{padding:.55rem .75rem}}
 .mbar #mbDraft{flex:0 0 auto;min-width:10.5rem;font-size:1.15rem;font-weight:800;padding:.8rem 1.1rem}
+.dtag .dfrom{margin:.2rem 0 .15rem;font-size:.98rem;color:var(--txt)}.dtag .dfrom b{color:var(--accT)}.dtag .dfrom .badge{font-size:.72rem;vertical-align:1px}
+/* bản 31: nút sửa nổi bật, nút xoá nhỏ (nút phụ – tránh bấm nhầm) */
+.ract{align-items:center;gap:.5rem}
+.ract .ib:not(.del){width:2.6rem;height:2.6rem;border-radius:.75rem;background:#0e7c86;color:#fff;border:0;font-size:1.2rem;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.ract .ib:not(.del):active{filter:brightness(.9)}
+.ract .ib.del{width:1.8rem;height:1.8rem;border-radius:.5rem;font-size:.78rem;background:transparent;border:1px solid var(--bd);opacity:.6;margin-left:.15rem}
+.ract .ib.del:hover{opacity:1}
+@media(max-width:899px){.dtag{flex-wrap:wrap}.dtag .m{flex:1 1 100%}.dtag>button{flex:1}}
 </style>
 </head>
 <body>
@@ -411,7 +419,7 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
     <div class="hello">
       <div><div class="s" id="hmDate"></div><div class="n" id="hmName"></div></div>
       <div class="hmr"><span class="badge" id="hmRole" style="background:rgba(255,255,255,.18);color:var(--hdrInk);border-color:rgba(255,255,255,.3)"></span>
-        <button class="gear" title="Setting" onclick="go('setting')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/></svg></button></div>
+        <button class="gear" title="Setting" onclick="go('setting')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></div>
     </div>
   </div>
   <div class="tiles" id="tiles"></div>
@@ -725,7 +733,7 @@ const IC = {
   chart: '<path d="M3 20h18"/><rect x="5" y="11" width="3" height="7" rx="1"/><rect x="10.5" y="6" width="3" height="12" rx="1"/><rect x="16" y="9" width="3" height="9" rx="1"/>',
   cash: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>',
   ret: '<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
-  gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.6 4.6l1.6 1.6M17.8 17.8l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.6 19.4l1.6-1.6M17.8 6.2l1.6-1.6"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   store: '<path d="M3 9.5 4.5 4h15L21 9.5"/><path d="M3 9.5a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 12v8h14v-8M10 20v-5h4v5"/>',
   shield: '<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z"/><path d="m9 12 2 2 4-4"/>',
   palette: '<path d="M12 3a9 9 0 0 0 0 18c1.4 0 2-.9 2-1.8 0-1.3-1.2-1.7-1.2-2.9 0-1 .8-1.8 1.9-1.8H17a4 4 0 0 0 4-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10" cy="7" r="1.2"/><circle cx="15" cy="7" r="1.2"/>',
@@ -1490,13 +1498,13 @@ function renderTotals() {
 }
 function clearCart(ask = true) {
   if (ask && S.cart.length && !confirm('Xoá toàn bộ đơn đang bán?')) return;
-  S.cart = []; S.draftId = ''; S.editOrder = null; $('ckInput').value = 0; $('ckRow').classList.add('hide'); $('ckLink').classList.remove('hide');
+  S.cart = []; S.draftId = ''; S.draftFrom = ''; S.editOrder = null; $('ckInput').value = 0; $('ckRow').classList.add('hide'); $('ckLink').classList.remove('hide');
   setKh(null, true); setPriceMode('LE', true); renderCart(); if (S.screen === 'ban') searchProducts();
 }
-function saveCart() { ls('bh_cart', JSON.stringify({ cart: S.cart, ck: $('ckInput').value, kh: S.kh && S.kh.MaKH, draftId: S.draftId, pm: S.priceMode, eo: S.editOrder || null })); renderDraftTag(); }
+function saveCart() { ls('bh_cart', JSON.stringify({ cart: S.cart, ck: $('ckInput').value, kh: S.kh && S.kh.MaKH, draftId: S.draftId, df: S.draftFrom || '', pm: S.priceMode, eo: S.editOrder || null })); renderDraftTag(); }
 function restoreCart() {
   try { const c = JSON.parse(ls('bh_cart') || 'null'); if (!c) return;
-    S.cart = c.cart || []; $('ckInput').value = c.ck || 0; S.draftId = c.draftId || '';
+    S.cart = c.cart || []; $('ckInput').value = c.ck || 0; S.draftId = c.draftId || ''; S.draftFrom = S.draftId ? c.df || '' : '';
     S.kh = c.kh ? S.customers.find(x => x.MaKH === c.kh) || null : null; S.priceMode = c.pm === 'SI' ? 'SI' : 'LE'; S.editOrder = c.eo || null;
   } catch (e) {}
 }
@@ -1543,11 +1551,17 @@ function renderKhInfo() {
 /* ================= ĐƠN NHÁP ================= */
 function setDraftCount(n) { const ch = S.draftCountN !== (n || 0); S.draftCountN = n || 0; const e = $('draftCount2'); if (e) { e.textContent = S.draftCountN; e.className = 'badge' + (S.draftCountN ? ' red' : ''); } const b = $('draftBtnTop'); if (b) b.classList.toggle('has', !!S.draftCountN); if (ch && S.user && $('side').innerHTML) renderSide(); }
 /** Thanh báo đang mở đơn nháp / đang sửa hoá đơn – luôn có nút thoát rõ ràng (không bị "mắc" trong đơn) */
+/** Người gửi đơn nháp: tên người dùng (họ tên) – đơn từ app chấm công ghi rõ nguồn */
+function draftFromHtml() {
+  const f = String(S.draftFrom || ''); if (!f) return '';
+  const cc = / \(chấm công\)$/.test(f), nm = f.replace(/ \(chấm công\)$/, '');
+  return `<div class="dfrom">👤 ${cc ? 'Nhân viên gửi' : 'Người lên đơn'}: <b>${esc(nm)}</b>${cc ? ' <span class="badge org">App chấm công</span>' : ''}</div>`;
+}
 function renderDraftTag() {
   const box = $('draftTag');
   if (S.editOrder) box.innerHTML = `<div class="dtag org"><div class="m">✎ Đang <b>sửa hoá đơn ${esc(S.editOrder.MaDon)}</b><div class="mut">Sửa xong bấm Thanh toán để lưu lại</div></div>
       <button class="sec sm auto" onclick="closeDraft('edit')">✕ Bỏ sửa</button></div>`;
-  else if (S.draftId) box.innerHTML = `<div class="dtag"><div class="m">📝 Đang mở đơn nháp <b>${esc(S.draftId)}</b><div class="mut">Sửa xong bấm ${can('ban_hang') ? 'Lưu nháp / Thanh toán' : 'Cập nhật đơn'}</div></div>
+  else if (S.draftId) box.innerHTML = `<div class="dtag"><div class="m">📝 Đang mở đơn nháp <b>${esc(S.draftId)}</b>${draftFromHtml()}<div class="mut">Sửa xong bấm ${can('ban_hang') ? 'Lưu nháp / Thanh toán' : 'Cập nhật đơn'}</div></div>
       <button class="sec sm auto" onclick="closeDraft('close')">✕ Đóng</button><button class="red sm auto" onclick="closeDraft('del')">🗑 Xoá đơn</button></div>`;
   else box.innerHTML = '';
   draftBtnLabel();
@@ -1593,7 +1607,7 @@ function loadDraft(ma) {
   const d = (S.drafts || []).find(x => x.MaNhap === ma); if (!d) return;
   if (S.cart.length && S.draftId !== ma && !confirm('Đơn đang bán sẽ bị thay bằng đơn nháp. Tiếp tục?')) return;
   S.cart = d.items.map(l => ({ ...l, moi: !l.MaSP })); $('ckInput').value = d.ChietKhau || 0;
-  S.kh = null; setKh(S.customers.find(c => c.MaKH === d.MaKH) || null, true); S.draftId = ma;
+  S.kh = null; setKh(S.customers.find(c => c.MaKH === d.MaKH) || null, true); S.draftId = ma; S.draftFrom = d.NhanVien || '';
   if (d.Nguon === 'App chấm công') api('draftSeen', { MaNhap: ma }, true).catch(() => {}); // đánh dấu đã xem → nhân viên không sửa nữa
   S.priceMode = S.cart.length && S.cart.every(l => l.Gia === 'SI' || l.manual || !l.MaSP) && S.cart.some(l => l.Gia === 'SI') ? 'SI' : (S.kh && S.kh.LoaiGia === 'SI' ? 'SI' : 'LE');
   S.cart.forEach(l => { if (!l.Gia) l.Gia = S.priceMode; }); renderPriceMode();
@@ -1757,7 +1771,7 @@ async function editOrder(ma) {
   const o = v.order;
   S.cart = v.items.map(l => { const p = l.MaSP && S.products.find(x => x.MaSP === l.MaSP), g = p && hasSi(p) && num(l.DonGia) === priceFor(p, l.DonVi, 'SI') ? 'SI' : 'LE';
     return { MaSP: l.MaSP, TenSP: l.TenSP, DonVi: l.DonVi, SoLuong: num(l.SoLuong), DonGia: num(l.DonGia), Gia: g, manual: !p || num(l.DonGia) !== priceFor(p, l.DonVi, g) }; });
-  S.draftId = ''; $('ckInput').value = num(o.ChietKhau);
+  S.draftId = ''; S.draftFrom = ''; $('ckInput').value = num(o.ChietKhau);
   S.kh = null; setKh(S.customers.find(c => c.MaKH === o.MaKH) || null, true);
   S.priceMode = S.cart.length && S.cart.every(l => l.Gia === 'SI' || !l.MaSP) ? 'SI' : 'LE';
   S.editOrder = { MaDon: o.MaDon, TienMat: num(o.TienMat), ChuyenKhoan: num(o.ChuyenKhoan), GhiChu: o.GhiChu || '' };
