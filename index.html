@@ -373,6 +373,9 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
 .doc .aitems th{font-weight:700;text-align:center;background:#eee;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .doc .aitems tbody tr{break-inside:avoid}
 .doc .aitems .tot td{font-weight:800;font-size:1.12em}
+.doc .ahq .ainfo td:nth-child(odd){white-space:nowrap;padding-right:1.5mm}
+.doc .ahq{display:flex;gap:3mm;align-items:flex-start}.doc .ahq-i{flex:1;min-width:0}.doc .ahq-q{flex:0 0 auto;text-align:center;font-size:.78em;line-height:1.25;margin-top:1.5mm}
+.doc.pA5 .ahq-q img{width:22mm}.doc.pA4 .ahq-q img{width:26mm}.doc .ahq-q img{display:block;margin:0 auto .5mm}
 .doc .apay{display:flex;justify-content:space-between;gap:5mm;align-items:flex-start;margin-top:1.5mm}.doc .apay table{width:58%}
 .doc .asign{margin-top:4mm}.doc .asign td{width:50%;text-align:center;height:24mm}
 .doc .money{font-size:1.5em;font-weight:800}
@@ -1666,8 +1669,6 @@ function openPay(mode) {
     </div>
     <div id="payInfo" style="margin-top:.5rem"></div><div id="payAsk"></div><div id="payQR"></div>
     <label>Ghi chú</label><input id="payNote" placeholder="VD: giao tới công trình…" value="${esc(ed ? ed.GhiChu || '' : '')}">
-    <div class="row" style="align-items:flex-end"><div><label>Khổ in</label><select id="payPaper">${paperOpts(defPaper())}</select></div>
-      <label class="auto" style="display:flex;gap:.4rem;align-items:center;margin:0 0 .6rem;color:var(--txt)"><input type="checkbox" id="payPrint" ${ls('bh_payprint') === '0' ? '' : 'checked'} onchange="ls('bh_payprint',this.checked?'1':'0')"> In hoá đơn</label></div>
     <div class="btns paybtns">
       <button class="sec" onclick="closeModal()">Quay lại</button>
       ${canNo ? `<button id="btnDebt" class="org" onclick="submitOrder('no')">GHI CÔNG NỢ</button>` : ''}
@@ -1721,8 +1722,14 @@ function payCalc() {
   if ($('btnDebt')) { $('btnDebt').disabled = !(s.no > 0) || (num(S.kh.HanMucNo) > 0 && S.kh.No + s.no > num(S.kh.HanMucNo) && !can('vuot_han_muc')); $('btnDebt').textContent = s.no > 0 ? 'GHI CÔNG NỢ ' + money(s.no) : 'GHI CÔNG NỢ'; }
 }
 /** mode 'tt' = khách trả đủ; 'no' = phần còn thiếu ghi công nợ */
+/** Bấm In ở bảng "Đã lưu": đóng bảng, về trang chủ rồi in (gửi trạm / in máy này / PDF) */
+function printHome(mode) {
+  const p = $('okPaper') ? $('okPaper').value : defPaper(), d = S.lastDoc; if (!d) return;
+  closeModal(); go('');
+  setTimeout(() => printDoc(d, p, false, mode), 60);
+}
 async function submitOrder(mode, opt = {}) {
-  let s = payState(); const paper = $('payPaper').value, print = $('payPrint').checked;
+  let s = payState(); const paper = defPaper(), print = false; // Bản 33: thanh toán chỉ lưu, KHÔNG tự in – bấm In ở bảng kết quả
   if (mode === 'tt' && s.no > 0) {
     if (s.paid === 0) { if (!confirm(`Khách trả đủ ${money(s.total)} bằng TIỀN MẶT?`)) return; $('payTM').value = s.total; payCalc(); s = payState(); }
     else return payAsk('thieu');
@@ -1767,8 +1774,8 @@ async function submitOrder(mode, opt = {}) {
       ${r.newProducts && r.newProducts.length ? `<div class="mut org-t" style="margin-top:.3rem">Đã tạo ${r.newProducts.length} mã hàng mới: ${r.newProducts.map(p => esc(p.MaSP + ' ' + p.TenSP)).join(', ')}</div>` : ''}
     </div>
     <label>Khổ in</label><select id="okPaper">${paperOpts(paper)}</select>
-    <div class="btns">${can('xem_gia') ? `<button class="sec" onclick="printDoc(S.lastDoc,$('okPaper').value,false,'gia')">${icon('print')} In đơn có giá</button>` : ''}
-      <button class="sec" onclick="printDoc(S.lastDoc,$('okPaper').value,false,'sl')">📦 In đơn số lượng</button></div>
+    <div class="btns">${can('xem_gia') ? `<button onclick="printHome('gia')">${icon('print')} In đơn có giá</button>` : ''}
+      <button class="sec" onclick="printHome('sl')">📦 In đơn số lượng</button></div>
     <div class="btns" style="margin-top:.4rem"><button class="sec" onclick="previewDoc(S.lastDoc,$('okPaper').value)">${icon('share')} Xem / Gửi / PDF</button></div>
     <div class="btns" style="margin-top:.5rem"><button class="grn lg" onclick="closeModal();posTab('pick')">Bán đơn mới</button></div>`);
   });
@@ -1811,6 +1818,8 @@ function docBody(doc, paper) {
   const kh = doc.customer || S.customers.find(x => x.MaKH === (doc.order || doc.phieu || {}).MaKH) || {};
   const sign = (a, b) => thermal ? '' : `<table class="asign"><tr><td><b>${a}</b><br><i>(Ký, ghi rõ họ tên)</i></td><td><b>${b}</b><br><i>(Ký, ghi rõ họ tên)</i></td></tr></table>`;
   const thanks = c.LoiCamOn ? (thermal ? `<div class="line"></div><div class="c">${esc(c.LoiCamOn)}</div>` : `<div class="c" style="margin-top:2mm"><i>${esc(c.LoiCamOn)}</i></div>`) : '';
+  /** Bản 33: khổ A – mã QR nhỏ nằm bên phải khối thông tin (Số/Ngày/Khách…) → tiết kiệm phần dưới tờ in */
+  const qrSide = (headHtml, iq) => !iq ? headHtml : `<div class="ahq"><div class="ahq-i">${headHtml}</div><div class="ahq-q"><img src="${iq.url}"><div>Quét để chuyển khoản<br><b>${money(iq.amt)}</b></div></div></div>`;
   const info = (rows) => thermal ? rows.filter(r => r[1]).map(r => `<div>${r[0]}: ${r[1]}</div>`).join('')
     : `<table class="ainfo">${rows.filter(r => r[1] !== undefined).reduce((a, r, i) => { if (i % 2 === 0) a.push([r]); else a[a.length - 1].push(r); return a; }, [])
         .map(p => `<tr>${p.map(r => `<td style="width:15%">${r[0]}:</td><td${p.length === 1 ? ' colspan="3"' : ''}><b>${r[1] || ''}</b></td>`).join('')}</tr>`).join('')}</table>`;
@@ -1844,7 +1853,7 @@ function docBody(doc, paper) {
       ${rows.map(r => `<tr${r[3] ? ' style="font-size:1.2em"' : ''}><td${r[2] ? ' class="b"' : ''}>${r[0]}</td><td class="r${r[2] ? ' b' : ''}">${r[1]}</td></tr>`).join('')}</table>
       <div style="font-style:italic;margin-top:2px">(${docSo(docGrand(o))})</div>
       ${qr ? `<div class="c" style="margin-top:3px">Quét mã để chuyển khoản <b>${money(iq.amt)}</b><img src="${qr}" style="width:62%;margin:2px auto;display:block">${esc(BANK_NAME(c.NganHangBIN))} · ${esc(c.SoTaiKhoan)}${c.TenTaiKhoan ? '<br>' + esc(c.TenTaiKhoan) : ''}</div>` : ''}${thanks}`;
-    return `${head}${huy}
+    return `${qrSide(head, iq)}${huy}
       <table class="aitems"><thead><tr><th style="width:7%">STT</th><th>Tên hàng</th><th style="width:9%">ĐVT</th><th style="width:9%">SL</th><th style="width:15%">Đơn giá</th><th style="width:17%">Thành tiền</th></tr></thead>
       <tbody>${items.map((l, i) => `<tr><td class="c">${i + 1}</td><td>${esc(l.TenSP)}</td><td class="c">${esc(l.DonVi)}</td><td class="r">${qtyStr(l.SoLuong)}</td><td class="r">${money(l.DonGia)}</td><td class="r">${money(l.ThanhTien)}</td></tr>`).join('')}</tbody>
       <tfoot>${showHang(o) ? `<tr><td colspan="5" class="r">Tiền hàng</td><td class="r">${money(o.TongTienHang)}</td></tr>` : ''}
@@ -1854,7 +1863,7 @@ function docBody(doc, paper) {
         <tr class="tot"><td colspan="5" class="r">TỔNG THANH TOÁN</td><td class="r">${money(docGrand(o))}</td></tr>` : `<tr class="tot"><td colspan="5" class="r">TỔNG CỘNG</td><td class="r">${money(o.TongCong)}</td></tr>`}</tfoot></table>
       <div style="margin:1.5mm 0"><i>Bằng chữ: ${docSo(docGrand(o))}</i></div>
       <div class="apay"><table>${rows.filter(r => !IN_TABLE.includes(r[0])).map(r => `<tr${r[3] ? ' style="font-size:1.15em"' : ''}><td${r[2] ? ' class="b"' : ''}>${r[0]}</td><td class="r${r[2] ? ' b' : ''}">${r[1]}</td></tr>`).join('')}</table>
-        ${qr ? `<div class="c"><img src="${qr}" style="width:${paper === 'A5' ? 28 : 34}mm;display:block;margin:0 auto"><div style="font-size:.85em">Quét để chuyển khoản<br><b>${money(iq.amt)}</b></div></div>` : ''}</div>
+</div>
       ${o.GhiChu ? `<div style="margin-top:1mm">Ghi chú: ${esc(o.GhiChu)}</div>` : ''}
       ${sign('Người mua hàng', 'Người bán hàng')}${thanks}`;
   }
@@ -1870,13 +1879,13 @@ function docBody(doc, paper) {
       ${sum}${so}
       ${qr ? `<div class="c" style="margin-top:3px">Quét mã để chuyển khoản <b>${money(iq.amt)}</b><img src="${qr}" style="width:62%;margin:2px auto;display:block">${esc(BANK_NAME(c.NganHangBIN))} · ${esc(c.SoTaiKhoan)}${c.TenTaiKhoan ? '<br>' + esc(c.TenTaiKhoan) : ''}</div>` : ''}${thanks}`;
     let n = 0;
-    return `${head}
+    return `${qrSide(head, iq)}
       <table class="aitems"><thead><tr><th style="width:7%">STT</th><th>Tên hàng</th><th style="width:9%">ĐVT</th><th style="width:9%">SL</th><th style="width:15%">Đơn giá</th><th style="width:17%">Thành tiền</th></tr></thead>
       <tbody>${st.orders.map(o => `<tr style="background:#eee"><td colspan="6"><b>${esc(o.MaDon)}</b> · ${dday(o.ThoiGian)} · tổng ${money(o.TongCong)}${o.DaTra ? ' · đã trả ' + money(o.DaTra) : ''}</td></tr>
         ${o.items.map(l => `<tr><td class="c">${++n}</td><td>${esc(l.TenSP)}</td><td class="c">${esc(l.DonVi)}</td><td class="r">${qtyStr(l.SoLuong)}</td><td class="r">${money(l.DonGia)}</td><td class="r">${money(l.ThanhTien)}</td></tr>`).join('')}
         <tr><td colspan="5" class="r b">Ghi nợ ${esc(o.MaDon)}</td><td class="r b">${money(o.GhiNo)}</td></tr>`).join('') || '<tr><td colspan="6" class="c">Không có hoá đơn còn nợ</td></tr>'}</tbody></table>
       <div class="apay" style="margin-top:1.5mm">${sum}
-        ${qr ? `<div class="c"><img src="${qr}" style="width:${paper === 'A5' ? 28 : 34}mm;display:block;margin:0 auto"><div style="font-size:.85em">Quét để chuyển khoản<br><b>${money(iq.amt)}</b></div></div>` : ''}</div>${so}
+</div>${so}
       ${sign('Khách hàng', 'Người lập')}${thanks}`;
   }
   if (doc.kind === 'PT') {
@@ -1985,7 +1994,7 @@ async function printDoc(doc, paper, auto, mode, here) {
   if (!here && !ST.on && stationUse()) return sendToStation(doc, paper, auto);
   // Điện thoại (nhất là iPhone cài app ra màn hình): lệnh in không chạy → xuất PDF đúng khổ rồi mở bảng chia sẻ (chọn In / app máy in).
   // Tự in sau khi lưu thì bỏ qua – bấm nút In ở bảng thành công.
-  if (isMobilePrint()) { if (auto) return; return exportDoc(doc, paper, 'pdf', true); }
+  if (isMobilePrint()) { if (auto) return; closeModal(); return exportDoc(doc, paper, 'pdf', true); } // đóng màn hình in, mở bảng chia sẻ PDF
   let ps = $('pageStyle'); if (!ps) { ps = document.createElement('style'); ps.id = 'pageStyle'; document.head.appendChild(ps); }
   ps.textContent = pageCSS(paper);
   const pa = $('printArea'), one = docHTML(doc, paper), n = Math.max(1, Math.min(3, S.pr.copies || 1)), z = (S.pr.scale || 100) / 100;
@@ -1995,10 +2004,16 @@ async function printDoc(doc, paper, auto, mode, here) {
   // Giấy cuộn (K58/K80): đo chiều dài phiếu rồi đặt đúng khổ trang (CSS "80mm auto" Chrome không hiểu → in ra khổ Letter)
   if (!PAPERS[paper].h) {
     const old = pa.getAttribute('style') || ''; pa.setAttribute('style', `display:block;position:absolute;left:-9999px;top:0;width:${PAPERS[paper].w}mm`);
-    const hmm = Math.ceil(pa.querySelector('.psheet').getBoundingClientRect().height * 25.4 / 96) + 2; // 1 liên pa.setAttribute('style', old);
+    const hmm = Math.ceil(pa.querySelector('.psheet').getBoundingClientRect().height * 25.4 / 96) + 2; pa.setAttribute('style', old); // đo 1 liên
     ps.textContent = `@page{size:${PAPERS[paper].w}mm ${Math.max(40, hmm)}mm;margin:0}`;
   }
   setTimeout(() => window.print(), 80);
+}
+/** In từ màn xem trước: đóng màn hình in ngay; đang ở màn bán hàng thì về trang chủ */
+function pvPrint(here) {
+  const d = S.pvDoc, p = $('pvPaper').value, m = d.noPrice ? 'sl' : 'gia';
+  closeModal(); if (S.screen === 'ban') go('');
+  setTimeout(() => printDoc(d, p, false, m, here), 60);
 }
 function previewDoc(doc, paper, mode) {
   paper = paper || defPaper(); doc = withMode(doc, mode); S.pvDoc = doc;
@@ -2009,8 +2024,8 @@ function previewDoc(doc, paper, mode) {
     <div class="row" style="margin-top:.5rem"><select id="pvPaper" onchange="renderPreview()">${paperOpts(paper)}</select></div>
     <div class="pvwrap" id="pvWrap"><div class="mut c" style="color:#fff">Đang dựng…</div></div>
     <div class="btns">
-      <button onclick="printDoc(S.pvDoc,$('pvPaper').value,false,S.pvDoc.noPrice?'sl':'gia')"><span id="pvPrintLbl">${icon('print')} ${stationUse() && !ST.on ? 'In ở ' + esc(S.station.name) : 'In'}</span></button>
-      ${stationUse() && !ST.on && !isMobilePrint() ? `<button class="sec" onclick="printDoc(S.pvDoc,$('pvPaper').value,false,S.pvDoc.noPrice?'sl':'gia',true)">${icon('print')} In ở máy này</button>` : ''}
+      <button onclick="pvPrint(false)"><span id="pvPrintLbl">${icon('print')} ${stationUse() && !ST.on ? 'In ở ' + esc(S.station.name) : 'In'}</span></button>
+      ${stationUse() && !ST.on && !isMobilePrint() ? `<button class="sec" onclick="pvPrint(true)">${icon('print')} In ở máy này</button>` : ''}
       ${x ? `<button class="grn" onclick="exportDoc(S.pvDoc,$('pvPaper').value,'img',true)">${icon('share')} ${sh ? 'Gửi ảnh (Zalo)' : 'Tải ảnh'}</button>` : ''}
     </div>
     ${x ? `<div class="btns" style="margin-top:.5rem">${sh ? `<button class="sec" onclick="exportDoc(S.pvDoc,$('pvPaper').value,'pdf',true)">${icon('share')} Gửi PDF</button>` : ''}
@@ -3069,8 +3084,23 @@ function buildBlocks(doc, paper, k, qrImg) {
       ctx.fillRect(X0, y + h + 1.5 * k, CW, .5 * k); } });
     gap(2); text(title, { b: true, al: 'c', sz: 1.75 }); gap(1);
   }
-  const info = rows => {
+  const info = (rows, qr) => {
     rows = rows.filter(r => r[1] !== undefined && r[1] !== null && r[1] !== '');
+    // Bản 33: khổ A – QR nhỏ bên phải khối thông tin
+    if (qr && qr.img && !thermal) {
+      const qw = (paper === 'A5' ? 22 : 26) * k, ls = LH(.78), qh = qw + 2.4 * ls + 1.5 * k, IW = CW - qw - 3 * k, start = B.length, cw = IW / 2, lh = LH();
+      for (let i = 0; i < rows.length; i += 2) {
+        const cells = rows.slice(i, i + 2).map(r => ({ l: r[0] + ':', v: wrap(r[1], F(1, true), cw * .62) }));
+        B.push({ h: Math.max(...cells.map(x => x.v.length)) * lh + .6 * k, draw(ctx, y) { cells.forEach((x, j) => { const bx = X0 + j * cw; ctx.fillStyle = '#000'; ctx.font = F(); ctx.fillText(x.l, bx, y + lh * .78);
+          ctx.font = F(1, true); x.v.forEach((l, li) => ctx.fillText(l, bx + cw * .34, y + li * lh + lh * .78)); }); } });
+      }
+      const sum = B.slice(start).reduce((s, b) => s + b.h, 0); if (sum < qh) B.push({ h: qh - sum, draw() {} });
+      const first = B[start], d0 = first.draw;
+      first.draw = (ctx, y) => { d0(ctx, y); const qx = X0 + CW - qw, qy = y + 1.5 * k; ctx.drawImage(qr.img, qx, qy, qw, qw); ctx.fillStyle = '#000';
+        ctx.font = F(.78); let t = 'Quét để chuyển khoản', w = ctx.measureText(t).width; ctx.fillText(t, qx + (qw - w) / 2, qy + qw + ls * .85);
+        ctx.font = F(.85, true); t = money(qr.amt); w = ctx.measureText(t).width; ctx.fillText(t, qx + (qw - w) / 2, qy + qw + ls * 1.95); };
+      return;
+    }
     if (thermal) return rows.forEach(r => text(`${r[0]}: ${r[1]}`));
     for (let i = 0; i < rows.length; i += 2) {
       const pair = rows.slice(i, i + 2), cw = CW / 2, lh = LH();
@@ -3118,7 +3148,7 @@ function buildBlocks(doc, paper, k, qrImg) {
     thanks();
   } else if (doc.kind === 'HD') {
     const o = doc.order, items = doc.items, cash = doc.cash || 0;
-    info([['Số', o.MaDon], ['Ngày', dt(o.ThoiGian)], ['Khách hàng', o.TenKH], ['Điện thoại', kh.SoDienThoai], ['Địa chỉ', kh.DiaChi], ['Nhân viên', o.NhanVien]]);
+    info([['Số', o.MaDon], ['Ngày', dt(o.ThoiGian)], ['Khách hàng', o.TenKH], ['Điện thoại', kh.SoDienThoai], ['Địa chỉ', kh.DiaChi], ['Nhân viên', o.NhanVien]], qrImg && { img: qrImg, amt: num(o.TongCong) + num(o.NoCu) });
     if (o.TrangThai === 'HUY') text('*** HOÁ ĐƠN ĐÃ HUỶ ***', { b: true, al: 'c' });
     const pay = payRows(doc);
     if (thermal) {
@@ -3137,19 +3167,18 @@ function buildBlocks(doc, paper, k, qrImg) {
         [...(showHang(o) ? [{ l: 'Tiền hàng', v: money(o.TongTienHang) }] : []), ...(num(o.ChietKhau) ? [{ l: 'Chiết khấu', v: '-' + money(o.ChietKhau) }] : []), ...(num(o.NoCu) > 0 ? [{ l: 'TIỀN HÀNG ĐƠN NÀY', v: money(o.TongCong), b: true }, { l: 'Nợ cũ', v: money(o.NoCu) }, { l: 'TỔNG THANH TOÁN', v: money(docGrand(o)), b: true, sz: 1.12 }]
           : [{ l: 'TỔNG CỘNG', v: money(o.TongCong), b: true, sz: 1.12 }])]);
       gap(1); text('Bằng chữ: ' + docSo(docGrand(o)), { i: true }); gap(1);
-      const rows = pay.filter(r => !IN_TABLE.includes(r[0])), lh = LH(), qw = (paper === 'A5' ? 28 : 34) * k;
-      const h = Math.max(rows.length * lh, qrImg ? qw + LH(.85) * 2 : 0);
+      const rows = pay.filter(r => !IN_TABLE.includes(r[0])), lh = LH();
+      const h = rows.length * lh;
       B.push({ h: h + 1 * k, draw(ctx, y) { rows.forEach((r, i) => { ctx.font = F(1, !!r[2]); ctx.fillStyle = '#000'; ctx.fillText(r[0], X0, y + i * lh + lh * .78);
           const w = ctx.measureText(r[1]).width; ctx.fillText(r[1], X0 + CW * .58 - w, y + i * lh + lh * .78); });
-        if (qrImg) { ctx.drawImage(qrImg, X0 + CW - qw, y, qw, qw); ctx.font = F(.85); const t = 'Quét để chuyển khoản', w = ctx.measureText(t).width; ctx.fillText(t, X0 + CW - qw + (qw - w) / 2, y + qw + LH(.85) * .8);
-          ctx.font = F(.9, true); const t2 = money(num(o.TongCong) + num(o.NoCu)), w2 = ctx.measureText(t2).width; ctx.fillText(t2, X0 + CW - qw + (qw - w2) / 2, y + qw + LH(.85) * 1.8); } } });
+      } });
       if (o.GhiChu) text('Ghi chú: ' + o.GhiChu);
       gap(3); sign('Người mua hàng', 'Người bán hàng');
     }
     thanks();
   } else if (doc.kind === 'CN') {
     const st = doc.st, rows = cnRows(st), amt = st.No;
-    info([['Khách hàng', kh.TenKH], ['Điện thoại', kh.SoDienThoai], ['Địa chỉ', kh.DiaChi], ['Ngày lập', dt(st.ThoiGian)], ['Kê từ ngày', st.since ? dday(st.since) : ''], ['Người lập', S.user.name]]);
+    info([['Khách hàng', kh.TenKH], ['Điện thoại', kh.SoDienThoai], ['Địa chỉ', kh.DiaChi], ['Ngày lập', dt(st.ThoiGian)], ['Kê từ ngày', st.since ? dday(st.since) : ''], ['Người lập', S.user.name]], qrImg && { img: qrImg, amt: amt });
     if (thermal) {
       dash();
       st.orders.forEach(o => { text(`${o.MaDon} · ${dday(o.ThoiGian)}`, { b: true });
@@ -3169,14 +3198,13 @@ function buildBlocks(doc, paper, k, qrImg) {
       if (!tr.length) tr.push({ t: 'Không có hoá đơn còn nợ', al: 'c' });
       table(['STT', 'Tên hàng', 'ĐVT', 'SL', 'Đơn giá', 'Thành tiền'], [.07, .43, .09, .09, .15, .17], ['c', 'l', 'c', 'r', 'r', 'r'], tr);
       gap(1.5);
-      const lh = LH(), qw = (paper === 'A5' ? 28 : 34) * k, lw = qrImg ? CW - qw - 4 * k : CW;
+      const lh = LH(), lw = CW * .62;
       const wr = rows.map(r => ({ ls: wrap(r[0], F(r[3] ? 1.15 : 1, !!r[2]), lw * .7), r }));
       const rh = wr.reduce((s, x) => s + x.ls.length * LH(x.r[3] ? 1.15 : 1), 0);
-      const h = Math.max(rh, qrImg ? qw + LH(.85) * 2 : 0);
+      const h = rh;
       B.push({ h: h + 1 * k, draw(ctx, y) { let yy = y; wr.forEach(({ ls, r }) => { const sz = r[3] ? 1.15 : 1, l2 = LH(sz); ctx.font = F(sz, !!r[2]); ctx.fillStyle = '#000';
           ls.forEach((t, i) => ctx.fillText(t, X0, yy + i * l2 + l2 * .78)); const w = ctx.measureText(r[1]).width; ctx.fillText(r[1], X0 + lw - w, yy + (ls.length - 1) * l2 + l2 * .78); yy += ls.length * l2; });
-        if (qrImg) { ctx.drawImage(qrImg, X0 + CW - qw, y, qw, qw); ctx.font = F(.85); const t = 'Quét để chuyển khoản', w = ctx.measureText(t).width; ctx.fillText(t, X0 + CW - qw + (qw - w) / 2, y + qw + LH(.85) * .8);
-          ctx.font = F(.9, true); const t2 = money(amt), w2 = ctx.measureText(t2).width; ctx.fillText(t2, X0 + CW - qw + (qw - w2) / 2, y + qw + LH(.85) * 1.8); } } });
+      } });
       if (amt > 0) text('Bằng chữ: ' + docSo(amt), { i: true });
       gap(3); sign('Khách hàng', 'Người lập');
     }
@@ -3690,10 +3718,16 @@ async function stationRefresh(quiet) {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - S.stationAt > 60000) stationRefresh(); });
 async function sendToStation(doc, paper, auto) {
+  // Bản 33: bấm In là đóng màn hình in ngay + chặn bấm lặp (cùng chứng từ trong 10 giây) → không in trùng
+  let key = doc.kind || ''; try { key += ':' + docCode(doc) + ':' + (doc.noPrice ? 'sl' : 'gia'); } catch (e) {}
+  if (S.lastPrint && S.lastPrint.k === key && Date.now() - S.lastPrint.t < 10000) return toast('Lệnh in này vừa gửi rồi – chờ máy in chạy nhé');
+  S.lastPrint = { k: key, t: Date.now() };
+  if (!auto) closeModal();
+  toast('⏳ Đang gửi lệnh in…');
   const send = () => api('printSend', { doc, paper, copies: S.pr.copies || 1 }, true);
   try { const r = await send(); toast(`🖨 Đã gửi lệnh in tới ${r.station}`); }
   catch (e) {
-    S.station = { on: false }; S.stationAt = Date.now();
+    S.lastPrint = null; S.station = { on: false }; S.stationAt = Date.now();
     if (auto) return toast(e.message, true);
     toast(e.message + ' → mở PDF trên máy này', true);
     if (isMobilePrint()) return exportDoc(doc, paper, 'pdf', false);
