@@ -3585,6 +3585,27 @@ paintLogos();
     try { await loadAll(); restoreCart(); route(); if (S.user.mustChange) forcePw(); } catch (e) { showLogin(); if (!/hết hạn/.test(e.message)) toast(e.message, true); }
   }
 })();
+/* Bản 35: TỰ CẬP NHẬT – app (kể cả máy trạm in luôn mở) tự phát hiện bản mới trên GitHub và tải lại, không cần tắt/mở 2 lần */
+const APP_BUILD = 'banhang-v36';
+let updBusy = false;
+function updIdle() { return $('modal').classList.contains('hide') && !(typeof ST !== 'undefined' && ST.busy); }
+async function checkUpdate() {
+  if (updBusy || !/^https?:/.test(location.protocol)) return;
+  updBusy = true;
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const b = (await r.json()).b; if (!b || b === APP_BUILD) { sessionStorage.removeItem('upd_try'); return; }
+    let tr = {}; try { tr = JSON.parse(sessionStorage.getItem('upd_try') || '{}'); } catch (e) {}
+    if (tr.b !== b || Date.now() - (tr.t || 0) > 20 * 60000) tr = { b, n: 0, t: Date.now() };
+    const tries = tr.n; if (tries >= 2) return; // tránh tải lại liên tục khi máy chủ GitHub còn trả bản cũ (thử lại sau 20 phút)
+    try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
+    const go = () => { tr.n = tries + 1; sessionStorage.setItem('upd_try', JSON.stringify(tr)); try { saveCart(); } catch (e) {} location.reload(); };
+    if (updIdle()) { toast('⬆ Đang cập nhật bản mới…'); setTimeout(go, 900); }
+    else { const t = $('toast'); t.textContent = '⬆ Có bản cập nhật mới – chạm vào đây để tải lại'; t.className = ''; t.onclick = go; }
+  } catch (e) {} finally { updBusy = false; }
+}
+setTimeout(checkUpdate, 4000); setInterval(checkUpdate, 5 * 60000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdate(); });
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   navigator.serviceWorker.register('sw.js').then(reg => {
     reg.addEventListener('updatefound', () => { const w = reg.installing; w && w.addEventListener('statechange', () => {
@@ -3597,7 +3618,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
 /* ================= BÁO ĐỘNG ĐƠN MỚI TỪ APP CHẤM CÔNG =================
  * Kiểm tra máy chủ mỗi 15 giây (rất nhẹ – chỉ so số phiên bản). Có đơn chưa xác nhận:
  * chuông + rung + thông báo hệ thống lặp lại 5 giây/lần cho tới khi bấm "ĐÃ BIẾT". */
-const AL = { v: '', list: [], ring: null, poll: null, audio: null, busy: false };
+const AL = { v: '', list: [], ring: null, poll: null, audio: null, busy: false, acked: new Set(), ackT: 0 };
 function alertStart() {
   alertStop();
   if (!S.user || !can('nhan_tb_don')) return;
@@ -3610,9 +3631,10 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && AL
 async function alertPoll(force) {
   if (AL.busy || !S.token) return; AL.busy = true;
   try {
-    const r = await api('alertCheck', { v: AL.v, force: !!force }, true);
+    const t0 = Date.now(), r = await api('alertCheck', { v: AL.v, force: !!force }, true);
+    if (t0 < AL.ackT) return; // kết quả cũ (hỏi trước lúc bấm Đã biết) → bỏ, không kêu lại
     AL.v = r.v;
-    if (!r.same) { const before = new Set(AL.list.map(x => x.MaNhap)); AL.list = r.alerts || [];
+    if (!r.same) { const before = new Set(AL.list.map(x => x.MaNhap)); AL.list = (r.alerts || []).filter(x => !AL.acked.has(x.MaNhap));
       if (AL.list.some(x => !before.has(x.MaNhap)) && S.screen === 'ban') refreshDraftCount(); alertRender(); }
   } catch (e) { /* mất mạng: thử lại lần sau */ } finally { AL.busy = false; }
 }
@@ -3627,7 +3649,7 @@ function alertRender() {
       <div class="mut">${x.items.map(i => esc(i.TenSP) + ' ×' + qtyStr(i.SoLuong) + ' ' + esc(i.DonVi)).join(', ')}${x.SoDong > x.items.length ? '…' : ''}</div>${x.GhiChu ? `<div class="mut">📝 ${esc(x.GhiChu)}</div>` : ''}</div>
       ${sell ? `<button class="sm" onclick="alertOpen('${esc(x.MaNhap)}')">Mở đơn</button>` : ''}</div>`).join('')}</div>
     <button class="grn lg" style="width:100%;margin-top:.8rem" onclick="alertAckAll()">✓ ĐÃ BIẾT</button>
-    <div class="mut c" style="margin-top:.4rem">Chuông nhắc lại mỗi 5 giây cho tới khi bấm Đã biết</div></div>`;
+    <div class="mut c" style="margin-top:.4rem">Chuông nhắc lại mỗi 5 giây cho tới khi bấm Đã biết · 1 người bấm là tắt trên mọi máy</div></div>`;
   if (!AL.ring) { alertRing(); AL.ring = setInterval(alertRing, 5000); }
 }
 function beep() {
@@ -3652,11 +3674,13 @@ async function alertRing() {
     } catch (e) {}
   }
 }
-async function closeSysNotice() { try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) (await reg.getNotifications({ tag: 'don-moi' })).forEach(n => n.close()); } catch (e) {} }
+async function closeSysNotice() { try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) (await reg.getNotifications()).forEach(n => n.close()); /* cả thông báo đẩy (OneSignal) đã hiện */ } catch (e) {} }
 async function alertAckAll(ids) {
   ids = ids || AL.list.map(x => x.MaNhap);
-  AL.list = AL.list.filter(x => !ids.includes(x.MaNhap)); alertRender(); // tắt chuông ngay
-  try { const r = await api('alertAck', { ids }, true); AL.v = r.v; AL.list = r.alerts || []; alertRender(); } catch (e) { toast(e.message, true); }
+  ids.forEach(i => AL.acked.add(i)); AL.ackT = Date.now();
+  AL.list = AL.list.filter(x => !ids.includes(x.MaNhap)); alertRender(); closeSysNotice(); // tắt chuông ngay
+  try { const r = await api('alertAck', { ids }, true); AL.ackT = Date.now(); AL.v = r.v; AL.list = (r.alerts || []).filter(x => !AL.acked.has(x.MaNhap)); alertRender(); }
+  catch (e) { toast('Chưa báo được lên máy chủ (' + e.message + ') – chuông đã tắt trên máy này', true); }
 }
 async function alertOpen(ma) {
   await alertAckAll([ma]);
