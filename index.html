@@ -336,10 +336,17 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
 .pvwrap.thermal canvas{max-width:21rem}
 #printArea{display:none}
 @media print{
-  html,body{background:#fff!important}
+  html,body{background:#fff!important;margin:0!important;padding:0!important;height:auto!important;min-height:0!important;overflow:visible!important;zoom:1!important}
+  #printArea{position:static!important;margin:0!important;padding:0!important;transform:none!important}
+  .psheet{box-sizing:border-box;width:100%;-webkit-box-decoration-break:clone;box-decoration-break:clone}
   body>*:not(#printArea){display:none!important}
   #printArea{display:block}
 }
+/* trang căn lề */
+.cal{position:relative;box-sizing:border-box;border:.4mm solid #000;font-family:Arial,sans-serif;color:#000;overflow:hidden}
+.cal .cx{position:absolute;top:0;bottom:0;border-left:.2mm dashed #000}.cal .cy{position:absolute;left:0;right:0;border-top:.2mm dashed #000}
+.cal>b{position:absolute;font-size:8pt}.cal .c1{left:1mm;top:1mm}.cal .c2{right:1mm;top:1mm}.cal .c3{left:1mm;bottom:1mm}.cal .c4{right:1mm;bottom:1mm}
+.cal .cmid{position:absolute;left:6mm;right:6mm;top:50%;transform:translateY(-50%);background:#fff;text-align:center;padding:2mm;font-size:9.5pt}
 /* mẫu chứng từ – dùng chung cho in, xem trước, PDF */
 .doc{font-family:Arial,"Helvetica Neue",sans-serif;color:#000;width:100%;line-height:1.35}
 .doc table{width:100%;border-collapse:collapse}.doc td,.doc th{border:0;padding:1px 0;font-size:inherit;text-transform:none;letter-spacing:0;color:#000;vertical-align:top}
@@ -658,10 +665,13 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
         <label>Khổ giấy mặc định trên máy này</label><select id="prPaper"></select>
         <div class="row"><div><label>Lề giấy (mm)</label><select id="prMargin"><option value="">Tự động theo khổ</option><option>0</option><option>1</option><option>2</option><option>3</option><option>5</option><option>8</option><option>10</option><option>12</option><option>15</option></select></div>
           <div><label>Cỡ chữ khi in</label><select id="prScale"><option value="85">Nhỏ (85%)</option><option value="100">Chuẩn (100%)</option><option value="115">Lớn (115%)</option><option value="130">Rất lớn (130%)</option></select></div></div>
+        <div class="row"><div><label>Dịch ngang (− trái / + phải)</label><select id="prDx"><option value="-10">-10 mm</option><option value="-9">-9 mm</option><option value="-8">-8 mm</option><option value="-7">-7 mm</option><option value="-6">-6 mm</option><option value="-5">-5 mm</option><option value="-4">-4 mm</option><option value="-3">-3 mm</option><option value="-2">-2 mm</option><option value="-1">-1 mm</option><option value="0">0 mm (chuẩn)</option><option value="1">+1 mm</option><option value="2">+2 mm</option><option value="3">+3 mm</option><option value="4">+4 mm</option><option value="5">+5 mm</option><option value="6">+6 mm</option><option value="7">+7 mm</option><option value="8">+8 mm</option><option value="9">+9 mm</option><option value="10">+10 mm</option></select></div>
+          <div><label>Dịch dọc (− lên / + xuống)</label><select id="prDy"><option value="-20">-20 mm</option><option value="-19">-19 mm</option><option value="-18">-18 mm</option><option value="-17">-17 mm</option><option value="-16">-16 mm</option><option value="-15">-15 mm</option><option value="-14">-14 mm</option><option value="-13">-13 mm</option><option value="-12">-12 mm</option><option value="-11">-11 mm</option><option value="-10">-10 mm</option><option value="-9">-9 mm</option><option value="-8">-8 mm</option><option value="-7">-7 mm</option><option value="-6">-6 mm</option><option value="-5">-5 mm</option><option value="-4">-4 mm</option><option value="-3">-3 mm</option><option value="-2">-2 mm</option><option value="-1">-1 mm</option><option value="0">0 mm (chuẩn)</option><option value="1">+1 mm</option><option value="2">+2 mm</option><option value="3">+3 mm</option><option value="4">+4 mm</option><option value="5">+5 mm</option><option value="6">+6 mm</option><option value="7">+7 mm</option><option value="8">+8 mm</option><option value="9">+9 mm</option><option value="10">+10 mm</option><option value="11">+11 mm</option><option value="12">+12 mm</option><option value="13">+13 mm</option><option value="14">+14 mm</option><option value="15">+15 mm</option><option value="16">+16 mm</option><option value="17">+17 mm</option><option value="18">+18 mm</option><option value="19">+19 mm</option><option value="20">+20 mm</option></select></div></div>
+        <div class="mut" style="margin:-.2rem 0 .4rem">Tờ in bị lệch vài mm thì chỉnh ở đây rồi in <b>trang căn lề</b> để kiểm tra. Lệch nhiều / chữ to bất thường = khổ giấy trong máy in Windows chưa đúng.</div>
         <div class="row"><div><label>Số liên in mỗi lần</label><select id="prCopies"><option value="1">1 liên</option><option value="2">2 liên (khách + cửa hàng)</option><option value="3">3 liên</option></select></div>
           <div><label>Lưu hoá đơn xong</label><select id="prAuto"><option value="0">Hỏi rồi mới in</option><option value="1">Tự in ngay</option></select></div></div>
         <label>Mẫu in mặc định của hoá đơn</label><select id="prMode"><option value="gia">💰 Đơn có giá (hoá đơn bán hàng)</option><option value="sl">📦 Đơn số lượng (phiếu giao hàng – không giá)</option></select>
-        <div class="btns"><button class="sec" onclick="savePrinter(true)">🖨 In thử</button><button onclick="savePrinter()">Lưu cài đặt in</button></div>
+        <div class="btns"><button class="sec" onclick="savePrinter(true)">🖨 In thử</button><button class="sec" onclick="savePrinter('cal')">📐 In trang căn lề</button><button onclick="savePrinter()">Lưu cài đặt in</button></div>
       </div>
       <div class="card" id="stBox"></div>
       <div class="card"><h4>Hướng dẫn cài máy in</h4>
@@ -1934,15 +1944,35 @@ function docQR(doc) {
   if (doc.kind === 'CN' && doc.st.No > 0 && S.config.InQR !== 'KHONG') { const url = qrUrl(doc.st.No, 'TT no ' + doc.st.customer.MaKH); return url ? { url, amt: doc.st.No } : null; }
   return null;
 }
-const docHTML = (doc, paper) => `<div class="doc p${paper}">${docHead(paper, docTitle(doc))}${docBody(doc, paper)}</div>`;
+const docHTML = (doc, paper) => doc.kind === 'CAL' ? calHTML(paper) : `<div class="doc p${paper}">${docHead(paper, docTitle(doc))}${docBody(doc, paper)}</div>`;
+/** Trang căn lề: khung cách mép giấy đúng 5mm + dấu tâm → nhìn tờ in là biết máy in đặt sai khổ / bị lệch bao nhiêu */
+function calHTML(paper) {
+  const P = PAPERS[paper] || PAPERS.A5, pd = sheetPadMM(paper, true), H = P.h ? P.h - pd[0] - pd[2] - 1 : 60, W = P.w - pd[1] - pd[3] - 0.5, big = !!P.h;
+  return `<div class="cal" style="width:${W}mm;height:${H}mm">
+    <i class="cx" style="left:${W / 2}mm"></i><i class="cy" style="top:${H / 2}mm"></i>
+    <b class="c1">↖ 5mm</b><b class="c2">5mm ↗</b><b class="c3">↙ 5mm</b><b class="c4">5mm ↘</b>
+    <div class="cmid"><div style="font-size:${big ? 15 : 10}pt;font-weight:800">TRANG CĂN LỀ – ${esc(P.name)}</div>
+      ${big ? `<div style="margin-top:3mm;line-height:1.5">✓ Đúng: khung cách đều 4 mép giấy ~5mm, chữ cỡ vừa, không mất góc nào.<br>
+      ✗ Chữ to bất thường / mất góc / lệch nhiều → <b>khổ giấy trong máy in đang sai</b>:<br>Windows → Máy in → Tuỳ chọn in (Printing preferences) → Khổ giấy = <b>${paper}</b>, hướng Dọc.<br>
+      ✗ Lệch ít (vài mm) → App: Cài đặt → Máy in → <b>Dịch ngang / Dịch dọc</b>.</div>` : '<div style="margin-top:2mm">Khung phải cách đều 2 mép giấy</div>'}
+      <div style="margin-top:3mm;font-size:8pt">${esc(new Date().toLocaleString('vi-VN'))} · ${esc(S.user ? S.user.name : '')}</div></div></div>`;
+}
 function waitImgs(el) {
   const imgs = [...el.querySelectorAll('img')];
   return Promise.all(imgs.map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; setTimeout(r, 4000); })));
 }
 function pageCSS(paper) {
   const P = PAPERS[paper], m = S.pr.margin !== undefined && S.pr.margin !== '' ? Number(S.pr.margin) : P.m;
-  return P.h ? `@page{size:${paper} portrait;margin:${m}mm}` : `@page{size:${P.w}mm auto;margin:${m}mm}`;
+  // Bản 32: lề trang = 0 (Chrome không in dòng tiêu đề/ngày/đường link ở mép giấy); lề thật nằm trong khung .psheet
+  return P.h ? `@page{size:${paper} portrait;margin:0}` : `@page{size:${P.w}mm auto;margin:0}`;
 }
+/** Lề + dịch chỉnh (mm) của máy này → padding khung in */
+function sheetPadMM(paper, cal) { // [trên, phải, dưới, trái]
+  const P = PAPERS[paper] || PAPERS.A5, m = cal ? 5 : (S.pr.margin !== undefined && S.pr.margin !== '' ? Number(S.pr.margin) : P.m);
+  const dx = Number(S.pr.dx) || 0, dy = Number(S.pr.dy) || 0;
+  return [m + dy, m - dx, m - dy, m + dx].map(v => Math.max(0, v));
+}
+function sheetPad(paper, cal) { return 'padding:' + sheetPadMM(paper, cal).map(v => v + 'mm').join(' '); }
 /** Mẫu in: có giá (hoá đơn) hoặc chỉ số lượng (phiếu giao hàng). Người không được xem giá luôn in phiếu số lượng. */
 function withMode(doc, mode) {
   if (doc.kind !== 'HD') return doc;
@@ -1959,8 +1989,16 @@ async function printDoc(doc, paper, auto, mode, here) {
   let ps = $('pageStyle'); if (!ps) { ps = document.createElement('style'); ps.id = 'pageStyle'; document.head.appendChild(ps); }
   ps.textContent = pageCSS(paper);
   const pa = $('printArea'), one = docHTML(doc, paper), n = Math.max(1, Math.min(3, S.pr.copies || 1)), z = (S.pr.scale || 100) / 100;
-  pa.innerHTML = Array.from({ length: n }, (_, i) => `<div style="${z !== 1 ? `zoom:${z};` : ''}${i < n - 1 ? 'break-after:page;page-break-after:always;' : ''}">${one}</div>`).join('');
-  await waitImgs(pa); setTimeout(() => window.print(), 80);
+  const cal = doc.kind === 'CAL', pad = sheetPad(paper, cal);
+  pa.innerHTML = Array.from({ length: cal ? 1 : n }, (_, i) => `<div class="psheet" style="${pad};${i < n - 1 && !cal ? 'break-after:page;page-break-after:always;' : ''}"><div style="${z !== 1 && !cal ? `zoom:${z};` : ''}">${one}</div></div>`).join('');
+  await waitImgs(pa);
+  // Giấy cuộn (K58/K80): đo chiều dài phiếu rồi đặt đúng khổ trang (CSS "80mm auto" Chrome không hiểu → in ra khổ Letter)
+  if (!PAPERS[paper].h) {
+    const old = pa.getAttribute('style') || ''; pa.setAttribute('style', `display:block;position:absolute;left:-9999px;top:0;width:${PAPERS[paper].w}mm`);
+    const hmm = Math.ceil(pa.querySelector('.psheet').getBoundingClientRect().height * 25.4 / 96) + 2; // 1 liên pa.setAttribute('style', old);
+    ps.textContent = `@page{size:${PAPERS[paper].w}mm ${Math.max(40, hmm)}mm;margin:0}`;
+  }
+  setTimeout(() => window.print(), 80);
 }
 function previewDoc(doc, paper, mode) {
   paper = paper || defPaper(); doc = withMode(doc, mode); S.pvDoc = doc;
@@ -2595,8 +2633,8 @@ async function printLabels() {
   if (!all.length) return toast('Chưa có tem nào để in – nhập số tem cho từng hàng', true);
   const [w, h] = LABELS[o.size];
   let ps = $('pageStyle'); if (!ps) { ps = document.createElement('style'); ps.id = 'pageStyle'; document.head.appendChild(ps); }
-  ps.textContent = o.size === 'A4' ? '@page{size:A4 portrait;margin:6mm 0 0 0}' : `@page{size:${w}mm ${h}mm;margin:0}`;
-  $('printArea').innerHTML = `<style>${LBL_CSS}.lbgrid{display:grid;grid-template-columns:repeat(3,70mm);justify-content:center}.lbone .lbl{break-after:page;page-break-after:always}</style>` +
+  ps.textContent = o.size === 'A4' ? '@page{size:A4 portrait;margin:0}' : `@page{size:${w}mm ${h}mm;margin:0}`;
+  $('printArea').innerHTML = `<style>${LBL_CSS}.lbgrid{display:grid;grid-template-columns:repeat(3,70mm);justify-content:center;padding-top:6mm}.lbone .lbl{break-after:page;page-break-after:always}</style>` +
     (o.size === 'A4' ? `<div class="lbgrid">${all.join('')}</div>` : `<div class="lbone">${all.join('')}</div>`);
   setTimeout(() => window.print(), 120);
 }
@@ -2802,11 +2840,13 @@ function renderPrinter() {
   $('prPaper').innerHTML = `<option value="">Theo cài đặt cửa hàng (${PAPERS[PAPERS[S.config.KhoGiay] ? S.config.KhoGiay : '80'].name})</option>` + paperOpts(p.paper);
   $('prPaper').value = p.paper || ''; $('prMargin').value = p.margin ?? ''; $('prScale').value = String(p.scale || 100);
   $('prCopies').value = String(p.copies || 1); $('prAuto').value = p.auto ? '1' : '0';
+  $('prDx').value = String(Number(p.dx) || 0); $('prDy').value = String(Number(p.dy) || 0);
 }
 function savePrinter(test) {
-  S.pr = { paper: $('prPaper').value, margin: $('prMargin').value, scale: Number($('prScale').value), copies: Number($('prCopies').value), auto: $('prAuto').value === '1', mode: $('prMode').value, via: S.pr.via || '' };
+  S.pr = { paper: $('prPaper').value, margin: $('prMargin').value, scale: Number($('prScale').value), copies: Number($('prCopies').value), auto: $('prAuto').value === '1', mode: $('prMode').value, via: S.pr.via || '', dx: Number($('prDx').value) || 0, dy: Number($('prDy').value) || 0 };
   ls('bh_printer', JSON.stringify(S.pr));
   if (!test) return toast('Đã lưu cài đặt in cho máy này');
+  if (test === 'cal') return isMobilePrint() ? toast('Trang căn lề in từ máy tính (hoặc bấm "Gửi trang căn lề sang trạm")', true) : printDoc({ kind: 'CAL' }, S.pr.paper || defPaper(), false, null, true);
   printDoc({ kind: 'HD', cash: 500000, No: 0, customer: { SoDienThoai: '0912 345 678', DiaChi: 'Cửa Tùng, Quảng Trị' },
     order: { MaDon: 'IN-THU', ThoiGian: new Date().toISOString(), TenKH: 'Khách in thử', NhanVien: S.user.name, TongTienHang: 456000, ChietKhau: 0, TongCong: 456000, TienMat: 456000, ChuyenKhoan: 0, GhiNo: 0 },
     items: [{ TenSP: 'Ống PVC Bình Minh phi 27', DonVi: 'Ống', SoLuong: 12, DonGia: 38000, ThanhTien: 456000 }] });
@@ -3716,7 +3756,7 @@ function renderStation() {
       <option value="">Gửi sang trạm in nếu đang bật (khuyên dùng cho điện thoại)</option><option value="here" ${S.pr.via === 'here' ? 'selected' : ''}>Luôn in / mở PDF ngay trên máy này</option></select>
     <div class="mut" style="margin-top:.3rem">Trạm in hiện tại: ${ST.on ? '<b>chính máy này</b>' : S.station && S.station.on ? `<b class="grn-t">● ${esc(S.station.name)}</b> đang bật` : '<span class="red-t">chưa có máy tính nào bật trạm in</span>'}
       <a href="#" onclick="stationRefresh().then(renderStation);return false">↻</a></div>
-    ${!ST.on ? `<div class="btns"><button class="sec" onclick="stationTest()">🖨 Gửi trang in thử sang trạm</button></div>` : ''}`;
+    ${!ST.on ? `<div class="btns"><button class="sec" onclick="stationTest()">📐 Gửi trang căn lề sang trạm</button></div>` : ''}`;
   if ($('stPaper')) $('stPaper').value = c.paper || '';
 }
 function stationSave() {
@@ -3726,8 +3766,8 @@ function stationSave() {
 }
 async function stationTest() {
   await stationRefresh(); if (!stationUse()) { renderStation(); return toast('Chưa có trạm in nào đang bật', true); }
-  sendToStation({ kind: 'HD', noPrice: true, customer: {}, order: { MaDon: 'IN-THU', ThoiGian: new Date().toISOString(), TenKH: 'In thử từ ' + S.user.name, NhanVien: S.user.name },
-    items: [{ TenSP: 'Trang in thử – trạm in hoạt động tốt', DonVi: 'Tờ', SoLuong: 1 }] }, '', false);
+  // Bản 32: in thử = trang căn lề (khung cách mép 5mm) → nhìn tờ giấy biết ngay máy in đặt đúng khổ chưa
+  await run(async () => { const r = await api('printSend', { doc: { kind: 'CAL' }, paper: '', copies: 1 }); toast('📐 Đã gửi trang căn lề tới ' + r.station); });
 }
 
 </script>
