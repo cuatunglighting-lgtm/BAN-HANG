@@ -721,6 +721,7 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 <div id="printArea"></div>
 <script>
+const APP_BUILD = 'banhang-v37'; // bản dựng giao diện (build.py điền) – dùng để tự cập nhật + so với máy chủ
 /* ================= CẤU HÌNH ================= */
 const API_URL = 'https://script.google.com/macros/s/AKfycbyWzuEdb0e4OWteI2AFFp4LqMe7_QBgJMFDZ4aWJQpci9MMqU4B90WQl-jTF3a4CcZj/exec';
 const UNITS = ['Cái', 'M', 'Ống', 'Kg', 'Lạng', 'Bộ', 'Con'];
@@ -983,7 +984,7 @@ function showLogin() {
 function applyBoot(d) {
   const prevUser = S.user && S.user.username;
   S.user = d.user; S.config = d.config; S.pushAppId = d.pushAppId || ''; S.catalog = d.permCatalog; S.presets = d.rolePreset; S.roleNames = d.roleNames;
-  setProducts(d.products); S.customers = d.customers; setDraftCount(d.draftCount); S.station = d.station || { on: false }; S.stationAt = Date.now(); setTimeout(() => { try { stationAuto(); } catch (e) {} }, 500); // stationAuto nằm ở script sau – gọi trễ, không được làm hỏng màn hình
+  setProducts(d.products); S.customers = d.customers; setDraftCount(d.draftCount); S.serverBuild = d.server || ''; S.station = d.station || { on: false }; S.stationAt = Date.now(); setTimeout(() => { try { stationAuto(); } catch (e) {} }, 500); // stationAuto nằm ở script sau – gọi trễ, không được làm hỏng màn hình
   document.body.classList.toggle('noprice', !can('xem_gia')); document.body.classList.toggle('nosell', !can('ban_hang'));
   setTimeout(() => { if (prevUser !== S.user.username || !AL.poll) alertStart(); }, 300); // AL nằm ở script sau
   if (prevUser !== S.user.username) { S.mem = {}; prefetch(); }
@@ -2772,6 +2773,9 @@ function renderSetMenu() {
   $('setMenu').innerHTML = items.map(([k, ic, t, d]) => `<div class="list-item" onclick="go('${k}')"><div class="row" style="gap:.8rem">${icon(ic, 'auto')}<div><div class="t">${t}</div><div class="mut">${esc(d)}</div></div></div>${icon('chev')}</div>`).join('') +
     `<div class="list-item" onclick="reloadData()"><div class="row" style="gap:.8rem"><span class="auto" style="font-size:1.3rem;color:var(--pri)">⟳</span><div><div class="t">Tải lại dữ liệu</div><div class="mut">Cập nhật hàng hoá, khách hàng mới nhất</div></div></div></div>` +
     `<div class="list-item" onclick="doLogout()"><div class="row red-t" style="gap:.8rem">${icon('out', 'auto')}<div><div class="t">Đăng xuất</div><div class="mut">${esc(S.user.name)} · ${esc(S.roleNames[S.user.role] || '')}</div></div></div></div>`;
+  // Bản 37: hiện phiên bản giao diện + máy chủ – lệch nhau là Code.gs chưa "Triển khai phiên bản mới"
+  const sv = S.serverBuild || '(cũ)', ok = sv === APP_BUILD;
+  $('setMenu').insertAdjacentHTML('beforeend', `<div class="mut" style="padding:.7rem .9rem;font-size:.85rem">Phiên bản: giao diện <b>${esc(APP_BUILD.replace('banhang-', ''))}</b> · máy chủ <b class="${ok ? 'grn-t' : 'red-t'}">${esc(sv.replace('banhang-', ''))}</b>${ok ? ' ✓' : '<br><span class="red-t">⚠ Máy chủ chưa cập nhật: dán Code.gs mới → Triển khai → Quản lý → Phiên bản mới</span>'}</div>`);
 }
 const CFK = ['TenCuaHang','QC1','QC2','DiaChi','SoDienThoai','TieuDeHD','LoiCamOn','InLogo','InSTK','InQR','KhoGiay','NganHangBIN','SoTaiKhoan','TenTaiKhoan'];
 function renderStore() {
@@ -3586,7 +3590,6 @@ paintLogos();
   }
 })();
 /* Bản 35: TỰ CẬP NHẬT – app (kể cả máy trạm in luôn mở) tự phát hiện bản mới trên GitHub và tải lại, không cần tắt/mở 2 lần */
-const APP_BUILD = 'banhang-v36';
 let updBusy = false;
 function updIdle() { return $('modal').classList.contains('hide') && !(typeof ST !== 'undefined' && ST.busy); }
 async function checkUpdate() {
@@ -3624,7 +3627,8 @@ function alertStart() {
   if (!S.user || !can('nhan_tb_don')) return;
   pushInit();
   alertPoll(true);
-  AL.poll = setInterval(() => { if (!document.hidden) alertPoll(); }, 15000);
+  // Bản 37: đang kêu thì hỏi máy chủ cả khi app chạy nền (máy khác bấm Đã biết là máy này tắt theo)
+  AL.poll = setInterval(() => { if (!document.hidden || AL.ring) alertPoll(); }, 15000);
 }
 function alertStop() { clearInterval(AL.poll); clearInterval(AL.ring); AL.poll = AL.ring = null; AL.list = []; AL.v = ''; const b = $('alertBox'); if (b) b.remove(); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && AL.poll) alertPoll(); });
@@ -3641,7 +3645,7 @@ async function alertPoll(force) {
 async function refreshDraftCount() { try { setDraftCount((await api('listDrafts', null, true)).length); } catch (e) {} }
 function alertRender() {
   let b = $('alertBox');
-  if (!AL.list.length) { if (b) b.remove(); clearInterval(AL.ring); AL.ring = null; closeSysNotice(); return; }
+  if (!AL.list.length) { if (b) b.remove(); clearInterval(AL.ring); AL.ring = null; AL.rings = 0; closeSysNotice(); return; }
   if (!b) { b = document.createElement('div'); b.id = 'alertBox'; document.body.appendChild(b); }
   const sell = can('ban_hang');
   b.innerHTML = `<div class="al-card"><div class="al-bell">🔔</div><h3>ĐƠN MỚI TỪ APP CHẤM CÔNG (${AL.list.length})</h3>
@@ -3664,6 +3668,7 @@ function beep() {
 document.addEventListener('pointerdown', () => { try { const C = window.AudioContext || window.webkitAudioContext; if (C && !AL.audio) { AL.audio = new C(); } if (AL.audio && AL.audio.state === 'suspended') AL.audio.resume(); } catch (e) {} }, { capture: true });
 async function alertRing() {
   if (!AL.list.length) return;
+  AL.rings = (AL.rings || 0) + 1; if (AL.rings % 2 === 0) alertPoll(); // 10 giây hỏi lại 1 lần: người khác đã bấm Đã biết chưa
   beep(); try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {}
   const b = $('alertBox'); if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
   if ('Notification' in window && Notification.permission === 'granted') {
