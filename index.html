@@ -396,6 +396,16 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
 .ract .ib.del{width:1.8rem;height:1.8rem;border-radius:.5rem;font-size:.78rem;background:transparent;border:1px solid var(--bd);opacity:.6;margin-left:.15rem}
 .ract .ib.del:hover{opacity:1}
 @media(max-width:899px){.dtag{flex-wrap:wrap}.dtag .m{flex:1 1 100%}.dtag>button{flex:1}}
+/* bản 34: ô tìm kiếm to hơn, nền màu nhẹ, viền màu nhấn – dễ thấy */
+.search input,#cpQ{min-height:3.25rem;font-size:1.08rem;border-radius:.85rem;background:var(--soft);border:1.6px solid color-mix(in srgb,var(--accT) 38%,var(--bd));box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.search input::placeholder,#cpQ::placeholder{color:color-mix(in srgb,var(--accT) 55%,var(--mut))}
+.search input:focus,#cpQ:focus{background:var(--field);border-color:var(--accT);box-shadow:0 0 0 3px color-mix(in srgb,var(--accT) 22%,transparent)}
+.search>svg{color:var(--accT);width:1.35rem;height:1.35rem}
+.search.big input{min-height:3.4rem;font-size:1.12rem}
+/* bản 34: thùng rác hoá đơn */
+.trashbar{display:flex;justify-content:flex-end;margin:-.2rem 0 .6rem}
+.trashbar button{font-size:.92rem;padding:.45rem .85rem}
+.tr-left{font-size:.82rem;color:var(--org,#c2410c);font-weight:700}
 </style>
 </head>
 <body>
@@ -2086,9 +2096,9 @@ function renderDocs(d, t, q) {
     S.docData = d;
     const st = d.stats, k = (a, b, cls = '') => `<div class="kpi"><div class="mut">${a}</div><div class="v ${cls}">${b}</div></div>`;
     $('docStats').innerHTML = `<div class="kpis">${t === 'HD'
-      ? k('Số hoá đơn', st.SoPhieu + (st.Huy ? ` <span class="mut">(${st.Huy} huỷ)</span>` : '')) + k('Doanh thu', money(st.TongTien)) + k('Ghi nợ mới', money(st.GhiNo), 'red-t') + k('Trả hàng', money(st.TraHang), 'org-t')
+      ? k('Số hoá đơn', st.SoPhieu) + k('Doanh thu', money(st.TongTien)) + k('Ghi nợ mới', money(st.GhiNo), 'red-t') + k('Trả hàng', money(st.TraHang), 'org-t')
       : k(t === 'PT' ? 'Số phiếu thu' : 'Số phiếu trả', st.SoPhieu) + k(t === 'PT' ? 'Tổng đã thu' : 'Tổng hoàn trả', money(st.TongTien), t === 'PT' ? 'grn-t' : 'org-t') + k('Tiền mặt', money(st.TienMat)) + k('Chuyển khoản', money(st.ChuyenKhoan))}
-      ${k('Tổng công nợ khách', money(d.TongNoKhach), 'red-t')}</div>`;
+      ${k('Tổng công nợ khách', money(d.TongNoKhach), 'red-t')}</div>${t === 'HD' && d.trash ? `<div class="trashbar"><button class="sec" onclick="openTrash()">🗑 Đã huỷ gần đây (${d.trash}) · khôi phục</button></div>` : ''}`;
     $('docCus').innerHTML = d.customers.length ? `<div class="card"><h4>Khách hàng khớp tìm kiếm</h4>${d.customers.map(c => `
       <div class="list-item" onclick="viewCustomer('${esc(c.MaKH)}')"><div><div class="t">${esc(c.TenKH)}</div><div class="mut">${esc(c.SoDienThoai)} · ${esc(c.MaKH)}</div></div>
       <div class="r">${c.No > 0 ? `<div class="b red-t">Nợ ${money(c.No)}</div>${can('thu_no') ? `<button class="sm grn" style="margin-top:.3rem" onclick="event.stopPropagation();openCollect('${esc(c.MaKH)}')">Lập phiếu thu</button>` : ''}` : '<span class="badge grn">Hết nợ</span>'}</div></div>`).join('')}</div>` : '';
@@ -2137,12 +2147,29 @@ function showOrder(g) {
         ${can('sua_don') && can('ban_hang') && o.TrangThai !== 'HUY' && !num(o.TraHang) ? `<button class="sec" onclick="editOrder('${esc(o.MaDon)}')">✎ Sửa đơn</button>` : ''}
         ${o.MaKH && g.No > 0 && can('thu_no') ? `<button class="grn" onclick="openCollect('${esc(o.MaKH)}')">Thu nợ</button>` : ''}
         ${can('huy_don') && o.TrangThai !== 'HUY' && !num(o.TraHang) ? `<button class="red" onclick="cancelOrder('${esc(o.MaDon)}')">Huỷ HĐ</button>` : ''}
+        ${can('huy_don') && o.TrangThai === 'HUY' ? `<button class="grn" onclick="restoreOrder('${esc(o.MaDon)}')">↩ Khôi phục</button>` : ''}
       </div><div class="btns" style="margin-top:.4rem"><button class="sec" onclick="closeModal()">Đóng</button></div>`);
   }
 }
+/** Bản 34: hoá đơn đã huỷ – giữ 3 ngày để khôi phục, quá hạn tự xoá hẳn */
+async function openTrash() {
+  await run(async () => {
+    const L = await api('trashOrders', {});
+    const left = ms => { const h = Math.floor(ms / 3600000); return h >= 24 ? `còn ${Math.floor(h / 24)} ngày ${h % 24} giờ` : `còn ${Math.max(1, h)} giờ`; };
+    openModal(`<h3>🗑 Hoá đơn đã huỷ</h3><div class="mut" style="margin-bottom:.5rem">Không còn trong danh sách hoá đơn. Giữ <b>3 ngày</b> để khôi phục, quá hạn tự xoá hẳn.</div>
+      ${L.map(o => `<div class="list-item" style="cursor:default"><div style="min-width:0"><div class="t">${esc(o.MaDon)} · ${money(o.TongCong)}</div>
+        <div class="mut">${dt(o.ThoiGian)} · ${esc(o.TenKH)}</div><div class="tr-left">⏳ ${left(o.ConLai)} sẽ xoá hẳn</div></div>
+        <div style="display:flex;flex-direction:column;gap:.3rem;flex:0 0 auto"><button class="sm sec" onclick="viewOrder('${esc(o.MaDon)}')">Xem</button>${can('huy_don') ? `<button class="sm grn" onclick="restoreOrder('${esc(o.MaDon)}')">↩ Khôi phục</button>` : ''}</div></div>`).join('') || '<div class="empty">Không có hoá đơn nào đã huỷ.</div>'}
+      <div class="btns" style="margin-top:.6rem"><button class="sec" onclick="closeModal()">Đóng</button></div>`);
+  });
+}
+async function restoreOrder(ma) {
+  if (!confirm(`Khôi phục hoá đơn ${ma}? Hàng sẽ trừ lại kho, công nợ (nếu có) tính lại.`)) return;
+  await run(async () => { await api('restoreOrder', { MaDon: ma }); toast('↩ Đã khôi phục hoá đơn ' + ma); await refreshLists(); if (S.screen === 'hoadon') loadDocs(); openTrash(); });
+}
 async function cancelOrder(ma) {
   const lyDo = prompt('Lý do huỷ hoá đơn ' + ma + '?'); if (lyDo === null) return;
-  await run(async () => { await api('cancelOrder', { MaDon: ma, LyDo: lyDo }); toast('Đã huỷ hoá đơn, hàng đã cộng lại kho'); closeModal(); await refreshLists(); if (S.screen === 'hoadon') loadDocs(); });
+  await run(async () => { await api('cancelOrder', { MaDon: ma, LyDo: lyDo }); toast('Đã huỷ hoá đơn, hàng đã cộng lại kho. Khôi phục được trong 3 ngày (mục 🗑 Đã huỷ)'); closeModal(); await refreshLists(); if (S.screen === 'hoadon') loadDocs(); });
 }
 async function refreshLists() { const d = await api('bootstrap', null, true); S.customers = d.customers; setProducts(d.products); }
 
