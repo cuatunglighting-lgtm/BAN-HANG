@@ -1,7 +1,7 @@
 // Thông báo đẩy OneSignal chạy chung trong service worker này (mỗi phạm vi chỉ có 1 worker)
 try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) {}
 /* Service worker: mở app tức thì (dùng bản đã lưu), tải bản mới ngầm cho lần mở sau */
-const CACHE = 'banhang-v37';
+const CACHE = 'banhang-v38';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './favicon-64.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -30,6 +30,9 @@ self.addEventListener('fetch', e => {
 
 // Bấm vào thông báo "Đơn mới" -> mở / đưa app bán hàng lên trước
 self.addEventListener('notificationclick', e => {
+  // Bản 38: chỉ xử lý thông báo do app tự hiện (chuông đơn mới). Thông báo đẩy OneSignal để OneSignal tự mở đúng link app
+  // (trước: 2 bộ xử lý cùng mở cửa sổ → có lúc mở trang mặc định của OneSignal → trang trắng báo lỗi).
+  if (!(e.notification.data && e.notification.data.bhLocal)) return;
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
     const c = list.find(w => w.url.startsWith(self.registration.scope));

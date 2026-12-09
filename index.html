@@ -721,7 +721,7 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 <div id="printArea"></div>
 <script>
-const APP_BUILD = 'banhang-v37'; // bản dựng giao diện (build.py điền) – dùng để tự cập nhật + so với máy chủ
+const APP_BUILD = 'banhang-v38'; // bản dựng giao diện (build.py điền) – dùng để tự cập nhật + so với máy chủ
 /* ================= CẤU HÌNH ================= */
 const API_URL = 'https://script.google.com/macros/s/AKfycbyWzuEdb0e4OWteI2AFFp4LqMe7_QBgJMFDZ4aWJQpci9MMqU4B90WQl-jTF3a4CcZj/exec';
 const UNITS = ['Cái', 'M', 'Ống', 'Kg', 'Lạng', 'Bộ', 'Con'];
@@ -992,7 +992,8 @@ function applyBoot(d) {
 }
 function cacheBoot(d) { try { localStorage.setItem('bh_boot', JSON.stringify(d)); } catch (e) { /* đầy bộ nhớ -> bỏ qua */ } }
 const tapMode = () => ls('bh_tap') || 'open';
-async function loadAll(quiet, fresh) { const d = await api('bootstrap', fresh ? { fresh: true } : null, quiet); applyBoot(d); cacheBoot(d); return d; }
+const APP_URL_SELF = location.origin + location.pathname.replace(/[^/]*$/, ''); // địa chỉ app này – máy chủ dùng cho link thông báo đẩy
+async function loadAll(quiet, fresh) { const d = await api('bootstrap', Object.assign({ appUrl: APP_URL_SELF }, fresh ? { fresh: true } : {}), quiet); applyBoot(d); cacheBoot(d); return d; }
 async function afterLogin(r, password) {
   S.token = r.token; ls('bh_token', r.token);
   applyBoot(r.boot); cacheBoot(r.boot); restoreCart();
@@ -1049,7 +1050,7 @@ async function fgReset() {
 }
 async function doLogout() {
   if (!confirm('Đăng xuất khỏi máy này?')) return;
-  api('logout', null, true).catch(() => {}); try { stationStop(); } catch (e) {}
+  api('logout', null, true).catch(() => {}); try { stationStop(); } catch (e) {} try { pushLogout(); } catch (e) {} // gỡ máy này khỏi tài khoản nhận thông báo
   location.hash = ''; ls('bh_boot', ''); showLogin();
 }
 async function reloadData() { await run(async () => { await loadAll(false, true); refreshScreen(); toast('Đã tải lại dữ liệu'); }); }
@@ -3674,7 +3675,7 @@ async function alertRing() {
   if ('Notification' in window && Notification.permission === 'granted') {
     const x = AL.list[0], body = `${x.NhanVien} · ${x.TenKH} · ${x.SoDong} mặt hàng${AL.list.length > 1 ? ` (+${AL.list.length - 1} đơn khác)` : ''}`;
     try { const reg = await navigator.serviceWorker.getRegistration();
-      const opt = { body, tag: 'don-moi', renotify: true, requireInteraction: true, icon: 'icon-192.png', badge: 'favicon-64.png', vibrate: [300, 150, 300] };
+      const opt = { body, tag: 'don-moi', renotify: true, requireInteraction: true, icon: 'icon-192.png', badge: 'favicon-64.png', vibrate: [300, 150, 300], data: { bhLocal: 1 } };
       if (reg) reg.showNotification('🛒 Đơn mới ' + x.MaNhap, opt); else new Notification('🛒 Đơn mới ' + x.MaNhap, opt);
     } catch (e) {}
   }
@@ -3728,7 +3729,7 @@ async function enableNotice() {
 function alertTest() {
   beep(); try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {}
   if ('Notification' in window && Notification.permission === 'granted') navigator.serviceWorker.getRegistration().then(reg => {
-    const o = { body: 'Thử chuông báo đơn mới', tag: 'thu', icon: 'icon-192.png' }; reg ? reg.showNotification('🔔 Thử thông báo', o) : new Notification('🔔 Thử thông báo', o); });
+    const o = { body: 'Thử chuông báo đơn mới', tag: 'thu', icon: 'icon-192.png', data: { bhLocal: 1 } }; reg ? reg.showNotification('🔔 Thử thông báo', o) : new Notification('🔔 Thử thông báo', o); });
 }
 async function renderPushAdmin() {
   const box = $('pushAdmin'); if (!box) return;
