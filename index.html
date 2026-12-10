@@ -406,6 +406,7 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
 .trashbar{display:flex;justify-content:flex-end;margin:-.2rem 0 .6rem}
 .trashbar button{font-size:.92rem;padding:.45rem .85rem}
 .tr-left{font-size:.82rem;color:var(--org,#c2410c);font-weight:700}
+#alertBox .al-mute{margin:.4rem 0 .2rem;padding:.55rem .7rem;border-radius:.7rem;background:#fff4d6;color:#8a5a00;font-weight:800;text-align:center;cursor:pointer;animation:dpulse 1.2s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -721,7 +722,7 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 <div id="printArea"></div>
 <script>
-const APP_BUILD = 'banhang-v38'; // bản dựng giao diện (build.py điền) – dùng để tự cập nhật + so với máy chủ
+const APP_BUILD = 'banhang-v39'; // bản dựng giao diện (build.py điền) – dùng để tự cập nhật + so với máy chủ
 /* ================= CẤU HÌNH ================= */
 const API_URL = 'https://script.google.com/macros/s/AKfycbyWzuEdb0e4OWteI2AFFp4LqMe7_QBgJMFDZ4aWJQpci9MMqU4B90WQl-jTF3a4CcZj/exec';
 const UNITS = ['Cái', 'M', 'Ống', 'Kg', 'Lạng', 'Bộ', 'Con'];
@@ -3592,7 +3593,7 @@ paintLogos();
 })();
 /* Bản 35: TỰ CẬP NHẬT – app (kể cả máy trạm in luôn mở) tự phát hiện bản mới trên GitHub và tải lại, không cần tắt/mở 2 lần */
 let updBusy = false;
-function updIdle() { return $('modal').classList.contains('hide') && !(typeof ST !== 'undefined' && ST.busy); }
+function updIdle() { return $('modal').classList.contains('hide') && !(typeof ST !== 'undefined' && ST.busy) && !(typeof AL !== 'undefined' && AL.list.length); } // đang kêu báo đơn thì không tự tải lại
 async function checkUpdate() {
   if (updBusy || !/^https?:/.test(location.protocol)) return;
   updBusy = true;
@@ -3650,6 +3651,7 @@ function alertRender() {
   if (!b) { b = document.createElement('div'); b.id = 'alertBox'; document.body.appendChild(b); }
   const sell = can('ban_hang');
   b.innerHTML = `<div class="al-card"><div class="al-bell">🔔</div><h3>ĐƠN MỚI TỪ APP CHẤM CÔNG (${AL.list.length})</h3>
+    ${audioOk() ? '' : '<div class="al-mute" onclick="beep()">🔇 Chạm vào đây để bật chuông</div>'}
     <div class="al-list">${AL.list.map(x => `<div class="al-it"><div><b>${esc(x.MaNhap)}</b> · ${esc(x.TenKH)}<div class="mut">${esc(x.NhanVien)} · ${dt(x.ThoiGian)}</div>
       <div class="mut">${x.items.map(i => esc(i.TenSP) + ' ×' + qtyStr(i.SoLuong) + ' ' + esc(i.DonVi)).join(', ')}${x.SoDong > x.items.length ? '…' : ''}</div>${x.GhiChu ? `<div class="mut">📝 ${esc(x.GhiChu)}</div>` : ''}</div>
       ${sell ? `<button class="sm" onclick="alertOpen('${esc(x.MaNhap)}')">Mở đơn</button>` : ''}</div>`).join('')}</div>
@@ -3666,7 +3668,12 @@ function beep() {
       o.connect(g).connect(ctx.destination); o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + .2); });
   } catch (e) {}
 }
-document.addEventListener('pointerdown', () => { try { const C = window.AudioContext || window.webkitAudioContext; if (C && !AL.audio) { AL.audio = new C(); } if (AL.audio && AL.audio.state === 'suspended') AL.audio.resume(); } catch (e) {} }, { capture: true });
+// Mở app mới (từ thông báo / tự cập nhật) trình duyệt khoá âm thanh tới lần chạm đầu → chạm là mở khoá + kêu ngay nếu đang có đơn chờ
+function audioOk() { return !!(AL.audio && AL.audio.state === 'running'); }
+document.addEventListener('pointerdown', () => { try { const C = window.AudioContext || window.webkitAudioContext; if (C && !AL.audio) { AL.audio = new C(); }
+  if (AL.audio && AL.audio.state === 'suspended') AL.audio.resume().then(() => { if (AL.list.length) { beep(); alertRender(); } }).catch(() => {}); } catch (e) {} }, { capture: true, passive: true });
+// Bấm thông báo khi app đang mở: SW đưa app lên + báo → hỏi máy chủ ngay
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', ev => { if (ev.data && ev.data.type === 'ntf-click' && S.user) { alertPoll(true); if (AL.list.length) beep(); } });
 async function alertRing() {
   if (!AL.list.length) return;
   AL.rings = (AL.rings || 0) + 1; if (AL.rings % 2 === 0) alertPoll(); // 10 giây hỏi lại 1 lần: người khác đã bấm Đã biết chưa
