@@ -12,7 +12,7 @@ self.addEventListener('notificationclick', e => {
 // Thông báo đẩy OneSignal chạy chung trong service worker này (mỗi phạm vi chỉ có 1 worker)
 try { importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); } catch (e) {}
 /* Service worker: mở app tức thì (dùng bản đã lưu), tải bản mới ngầm cho lần mở sau */
-const CACHE = 'banhang-v39';
+const CACHE = 'banhang-v40';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './apple-touch-icon.png', './icon-192.png', './favicon-64.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

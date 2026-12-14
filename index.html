@@ -20,7 +20,7 @@
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,500&display=swap" rel="stylesheet"></noscript>
 <style>
 /* ================== BỘ MÀU ================== */
 :root{--r:.85rem;--f-cond:"Saira Condensed","Arial Narrow",system-ui,sans-serif;--f-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
@@ -407,6 +407,21 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
 .trashbar button{font-size:.92rem;padding:.45rem .85rem}
 .tr-left{font-size:.82rem;color:var(--org,#c2410c);font-weight:700}
 #alertBox .al-mute{margin:.4rem 0 .2rem;padding:.55rem .7rem;border-radius:.7rem;background:#fff4d6;color:#8a5a00;font-weight:800;text-align:center;cursor:pointer;animation:dpulse 1.2s ease-in-out infinite}
+
+/* bản 40: nút + màn quét mã vạch */
+.search.big input#posSearch{padding-right:6.2rem}
+.search.big #posClr{right:3.35rem}
+.scanbtn{position:absolute;right:.35rem;top:50%;transform:translateY(-50%);width:2.75rem;height:2.6rem;display:flex;align-items:center;justify-content:center;border:0;border-radius:.65rem;background:var(--pri,#0a8f9c);color:#fff;padding:0;cursor:pointer}
+.scanbtn svg{width:1.45rem;height:1.45rem;position:static;transform:none;color:#fff}
+.scanbtn:active{transform:translateY(-50%) scale(.94)}
+.scanwrap{position:fixed;inset:0;z-index:90;background:#000;display:flex;flex-direction:column;color:#fff;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.scanhd{display:flex;align-items:center;gap:.6rem;padding:.7rem .9rem}.scanhd>b{font-size:1.05rem}.scanhd span{flex:1;text-align:right;font-size:.95rem;opacity:.9}
+.scanbox{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+#scanCam{width:100%;max-width:640px}#scanCam video{width:100%!important;height:auto!important;border-radius:.6rem}
+.scanaim{position:absolute;left:8%;right:8%;top:50%;height:0;border-top:2px solid rgba(255,70,70,.85);pointer-events:none}
+.scanmsg{margin:.6rem .9rem;padding:.7rem .85rem;border-radius:.7rem;background:rgba(255,255,255,.12);font-size:1rem;line-height:1.4;min-height:3rem}
+.scanmsg.ok{background:#0f7a43}.scanmsg.bad{background:#9b1c1c}.scanmsg .sec{margin-left:.4rem}
+.scanman{display:flex;gap:.5rem;padding:0 .9rem .9rem}.scanman input{flex:1;min-height:2.8rem;font-size:16px;border-radius:.6rem;border:0;padding:0 .8rem}
 </style>
 </head>
 <body>
@@ -466,6 +481,7 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
           <div class="search big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="posSearch" placeholder="Tìm tên hàng, mã, mã vạch, hãng…" autocomplete="off" enterkeyhint="search">
             <button class="clr hide" id="posClr" onclick="$('posSearch').value='';searchProducts();$('posSearch').focus()">✕</button>
+            <button class="scanbtn" id="posScan" type="button" onclick="openScanner()" aria-label="Quét mã vạch" title="Quét mã vạch bằng camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M16.5 8v8"/></svg></button>
             <div class="sug hide" id="posSug" role="listbox"></div></div>
           <div class="hscroll" id="posGroups"></div>
           <div class="pgrid" id="posResults"></div>
@@ -722,7 +738,7 @@ details.box2 summary{cursor:pointer;padding:.5rem 0;font-weight:600}
 <div id="modal" class="modal hide" onclick="if(event.target===this)closeModal()"><div class="box" id="modalBox"></div></div>
 <div id="printArea"></div>
 <script>
-const APP_BUILD = 'banhang-v39'; // bản dựng giao diện (build.py điền) – dùng để tự cập nhật + so với máy chủ
+const APP_BUILD = 'banhang-v40'; // bản dựng giao diện (build.py điền) – dùng để tự cập nhật + so với máy chủ
 /* ================= CẤU HÌNH ================= */
 const API_URL = 'https://script.google.com/macros/s/AKfycbyWzuEdb0e4OWteI2AFFp4LqMe7_QBgJMFDZ4aWJQpci9MMqU4B90WQl-jTF3a4CcZj/exec';
 const UNITS = ['Cái', 'M', 'Ống', 'Kg', 'Lạng', 'Bộ', 'Con'];
@@ -1808,6 +1824,65 @@ async function editOrder(ma) {
   closeModal(); saveCart(); go('ban'); setTimeout(() => { posTab('cart'); renderCart(); }, 60);
   toast('Đang sửa ' + ma + ' – sửa hàng, số lượng, giá rồi bấm Thanh toán để lưu lại');
 }
+
+/* ================= QUÉT MÃ VẠCH BẰNG CAMERA (bản 40) =================
+   Bấm 📷 cạnh ô tìm hàng → quét liên tục: mỗi mã đúng cộng 1 món vào đơn + tiếng tít. Bộ quét chỉ tải khi bấm nút (không làm chậm lúc mở app). */
+const SCAN = { lib: null, h: null, last: '', lastAt: 0, n: 0, busy: false };
+function scanLib() {
+  if (window.Html5Qrcode) return Promise.resolve(window.Html5Qrcode);
+  if (SCAN.lib) return SCAN.lib;
+  SCAN.lib = new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js'; s.async = true;
+    s.onload = () => window.Html5Qrcode ? ok(window.Html5Qrcode) : no(new Error('Không tải được bộ quét'));
+    s.onerror = () => { SCAN.lib = null; no(new Error('Không tải được bộ quét mã vạch – kiểm tra mạng (chỉ cần mạng lần đầu).')); }; document.head.appendChild(s); });
+  return SCAN.lib;
+}
+function scanTick(ok) {
+  try { const C = window.AudioContext || window.webkitAudioContext; if (!C) return; AL.audio = AL.audio || new C(); const c = AL.audio; if (c.state === 'suspended') c.resume();
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = ok ? 1760 : 330; g.gain.setValueAtTime(.0001, c.currentTime); g.gain.exponentialRampToValueAtTime(.4, c.currentTime + .01); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + (ok ? .12 : .3)); o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + (ok ? .13 : .32)); } catch (e) {}
+  try { navigator.vibrate && navigator.vibrate(ok ? 40 : [60, 60, 60]); } catch (e) {}
+}
+function scanFind(code) {
+  const v = String(code || '').trim(); if (!v) return null; const z = v.replace(/^0+/, ''), lv = v.toLowerCase();
+  return S.products.find(p => p.HoatDong && (String(p.MaVach || '') === v || String(p.MaSP).toLowerCase() === lv)) ||
+         S.products.find(p => p.HoatDong && p.MaVach && String(p.MaVach).replace(/^0+/, '') === z) || null;
+}
+function scanGot(code) {
+  code = String(code || '').trim(); const now = Date.now();
+  if (!code || (code === SCAN.last && now - SCAN.lastAt < 1600)) return; SCAN.last = code; SCAN.lastAt = now;
+  const p = scanFind(code), msg = $('scanMsg');
+  if (p) { addLine(p, 1, p.DonVi, priceFor(p)); SCAN.n++; scanTick(true); if (msg) { msg.className = 'scanmsg ok'; msg.innerHTML = `✓ <b>${esc(p.TenSP)}</b> · ${money(priceFor(p))}`; } const c = $('scanCount'); if (c) c.textContent = SCAN.n; return; }
+  scanTick(false);
+  if (msg) { msg.className = 'scanmsg bad'; msg.innerHTML = `Không có hàng mã <b>${esc(code)}</b>. <button type="button" class="sec sm auto" onclick="scanFindManual('${esc(code)}')">Tìm / tạo hàng</button>`; }
+}
+function scanFindManual(code) { closeScanner(); $('posSearch').value = code; searchProducts(); $('posSearch').focus(); }
+async function openScanner() {
+  if (SCAN.busy) return; SCAN.n = 0; SCAN.last = '';
+  const m = document.createElement('div'); m.className = 'scanwrap'; m.id = 'scanWrap';
+  m.innerHTML = `<div class="scanhd"><b>📷 Quét mã vạch</b><span>Đã thêm <b id="scanCount">0</b> món</span><button type="button" class="pri sm auto" onclick="closeScanner()">XONG</button></div>
+    <div class="scanbox"><div id="scanCam"></div><div class="scanaim"></div></div>
+    <div class="scanmsg" id="scanMsg">Đưa mã vạch vào giữa khung. Mỗi lần quét đúng cộng 1 món vào đơn.</div>
+    <div class="scanman"><input id="scanCode" inputmode="numeric" placeholder="Hoặc gõ mã vạch / mã hàng" autocomplete="off"><button type="button" class="sec sm auto" onclick="scanGot($('scanCode').value);$('scanCode').value=''">THÊM</button></div>`;
+  document.body.appendChild(m);
+  $('scanCode').addEventListener('keydown', e => { if (e.key === 'Enter') { scanGot(e.target.value); e.target.value = ''; } });
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('scanMsg').textContent = 'Máy / trình duyệt này không mở được camera. Gõ mã ở ô dưới.'; return; }
+  SCAN.busy = true;
+  try {
+    const H = await scanLib(); if (!$('scanWrap')) { SCAN.busy = false; return; }
+    const F = window.Html5QrcodeSupportedFormats || {}, fm = ['EAN_13', 'EAN_8', 'UPC_A', 'UPC_E', 'CODE_128', 'CODE_39', 'ITF', 'QR_CODE'].map(k => F[k]).filter(v => v !== undefined);
+    SCAN.h = new H('scanCam', { verbose: false, formatsToSupport: fm.length ? fm : undefined, useBarCodeDetectorIfSupported: true, experimentalFeatures: { useBarCodeDetectorIfSupported: true } });
+    await SCAN.h.start({ facingMode: 'environment' }, { fps: 12, qrbox: (w, h) => ({ width: Math.floor(w * .88), height: Math.max(80, Math.floor(Math.min(h, w) * .45)) }), aspectRatio: 1.333, disableFlip: true }, txt => scanGot(txt), () => {});
+  } catch (e) {
+    const msg = $('scanMsg'); const t = String(e && (e.message || e) || '');
+    if (msg) { msg.className = 'scanmsg bad'; msg.textContent = /Permission|NotAllowed|denied/i.test(t) ? 'Máy đang chặn camera cho app này. iPhone: Cài đặt → Safari → Camera → Cho phép, rồi mở lại. Vẫn gõ mã được ở ô dưới.' : (t || 'Không mở được camera.') + ' Gõ mã ở ô dưới.'; }
+    SCAN.h = null;
+  }
+  SCAN.busy = false;
+}
+async function closeScanner() {
+  const h = SCAN.h; SCAN.h = null; try { if (h) { await h.stop(); h.clear && h.clear(); } } catch (e) {}
+  const m = $('scanWrap'); if (m) m.remove(); if (SCAN.n) toast(`Đã thêm ${SCAN.n} món bằng quét mã`);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && $('scanWrap')) closeScanner(); });
 </script>
 <script>
 /* ================= MẪU CHỨNG TỪ (hoá đơn / phiếu thu / phiếu trả) ================= */
